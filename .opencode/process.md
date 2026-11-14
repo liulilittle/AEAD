@@ -994,6 +994,16 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：native x86（非真硅片）；交叉/aarch64 65/66（pq_slhdsa 环境限制，轮 387）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 409（自动续推）tests/pq 剩余 7 脚本全验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「PQ 工具脚本完备性」。
+  - **验证** [BASH:run_mut_mldsa.sh + run_mut_others.sh + run_pq_rest.sh:输出]：7 脚本全 PASS——
+    ① mutate_mldsa.sh：6 变异全 RED（KAT 权威）；② kat/mutate.sh：ALL MUTATIONS RED；
+    ③ kat/mutate_slhdsa.sh：4 caught / 0 missed；④ kat/ab_ct.sh：A/B 分支自由 vs cmov（rc=0）；
+    ⑤ kat/bench_min.sh：min-of-N（rc=0）；⑥ kat/seed_contract_probe.sh：契约验证（header 声明复现 + clean）；
+    ⑦ run_mldsa_sanitize.sh：11/11 + 0/18000 failures（clean）。
+  - **意义**：全部 33 个 scripts/ + 7 个 tests/pq 脚本均已验证（无未验证脚本）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：PQ 变异为 native x86（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

@@ -177,3 +177,5 @@
 - ㊿**补六十四 / build-wsl debug native（轮 407）**：debug 构建成功；ctest 67/68 Passed / 0 Failed（pq_slhdsa 因 -O0 极慢未跑完，环境限制）。经验：① debug -O0 下 PQ 签名极慢，须预期超时；② debug 构建验证须与 release 对照（release 已全绿）；③ 未跑完的测试须诚实标注（不得报全绿）。
 
 - ㊿**补六十五 / native release ctest 全量验收（轮 408）**：100% tests passed, 0 tests failed out of 68（rc=0）——目标「cmake+ctest 全绿」直接证据。经验：① 全量 ctest 是目标核心验收项（须定期复跑确认无回归）；② 68/68 覆盖 soft/modes/aead/api/digest/pq/pubkey/cxx 全部套件；③ native 全绿不覆盖交叉（aarch64 65/66，pq_slhdsa 环境限制）。
+
+- ㊿**补六十六 / tests/pq 剩余 7 脚本全验证（轮 409）**：mutate_mldsa（6 RED）/ mutate（ALL RED）/ mutate_slhdsa（4 caught 0 missed）/ab_ct / bench_min / seed_contract_probe（契约复现+clean）/ run_mldsa_sanitize（11/11+0/18000）。意义：33 scripts/ + 7 tests/pq 脚本全部已验证（无未验证脚本）。经验：① PQ 工具脚本须逐个验证（变异/基准/契约探针）；② KAT 权威是变异判据（round-trip 不抓常量错）；③ seed 契约探针用 ASan 复现 header 声明（短 buffer OOB）。
