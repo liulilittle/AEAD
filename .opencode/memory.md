@@ -135,3 +135,5 @@
 - ㊿**补四十三 / build-all aarch64 交叉阶段验证（轮 387）**：aarch64 交叉构建成功；ctest 65/66 Passed / 0 Failed。唯一缺 pq_slhdsa——SLH-DSA 签名固有昂贵（native ~426s，设计预算 900s，见 tests/pq/CMakeLists.txt:23-28），qemu-aarch64 模拟下更慢超 900s——已知环境限制非产品缺陷。经验：① qemu 模拟下慢测试（PQ）可能超 ctest 预算，须与 native 对照；② SLH-DSA 12 参数集 hypertree 签名是固有开销，预算须显式（AEAD_TEST_TIMEOUT_SECONDS）；③ 交叉构建验证须区分「产品缺陷」与「模拟环境限制」。
 
 - ㊿**补四十四 / install-consume-selftest.sh 验证（轮 388）**：RESULT 7 as expected / 0 unexpected——基线 rc=0；5 负控（config 未装/版本不符/C++ 目标名错/VERSION 空/头文件未装）全 rc=1；恢复后基线 rc=0。经验：① gate 须有负控证明非空转（每个缺陷曾真实存在）；② 负控恢复后须复跑基线（证明无残留）；③ install-consume 验证包导出/版本/目标名/头文件 4 类契约。
+
+- ㊿**补四十五 / qemu-refused-selftest.sh 验证（轮 389）**：RESULT PASS——无 manifest 时无 REFUSED（0）；refuse probe 为 plain FAIL(3) x7；fallback/silent probe 为 plain PASS x14。经验：① REFUSED 判定须有 manifest 驱动（无 manifest 时不得误判 REFUSED）；② 期望清单（.expect）是 REFUSED 语义的唯一依据；③ refuse/fallback/silent 三类 probe 须分别验证。
