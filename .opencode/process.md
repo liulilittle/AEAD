@@ -1113,6 +1113,15 @@
   - 偏差自纠 2 项：① 初版 glob 只匹配 1 文件 → 显式枚举；② .sh 语法报错 → 查明内容实为 Python。
   - 诚实边界：恢复脚本为历史快照（未接入 ctest）；当前 doc 门禁以 check-doc-snippets.sh + ctest 为准；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 425（自动续推）db write 全量分类审计 + tier_probe.h 恢复**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（4785eea）。G4b 换维度到「剩余丢失资产排查」。
+  - **审计** [BASH:db_audit_all.py:输出]：按顶层目录分类 db write——build 245/0、scripts 27/0、docs 1/0、src 1/0、tests 1/**1**、.opencode 1601/**1903**（tmp 临时目录，非工程资产）。
+  - **发现** [BASH:db_tier.py + recover_tier.py:输出]：`tests/digest/tier_probe.h`（6782 字节）缺失；db 快照称被两测试共享引用，但**当前树两测试不引用**（已内联演进）——历史设计。
+  - **恢复** [BASH:git commit:输出]：`tests/digest/tier_probe.h` 入库（5c47e3e），标注「历史快照，当前树未引用」。
+  - **无回归** [BASH:ctest:输出]：digest_kat + digest_dispatch 2/2 PASS。
+  - **判定**：`.opencode/tmp/` 1903 份为 gitignore 临时工作目录（非工程资产），**不恢复**；工程资产（build/scripts/docs/src/tests）已全量核对，仅 tier_probe.h 1 份缺失（已恢复）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：tier_probe.h 为历史快照（当前树未引用）；`.opencode/tmp/` 临时产物不恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
