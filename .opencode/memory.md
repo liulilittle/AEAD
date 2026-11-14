@@ -165,3 +165,5 @@
 - ㊿**补五十八 / qemu-matrix soft 部分运行（轮 401）**：矩阵被工具 600s 时限截断；已完成 41 PASS / 1 TIMEOUT（test_aead_diff @ Skylake-Client）。TIMEOUT 根因：native 37s，qemu 模拟更慢——已知环境限制非产品缺陷。经验：① 长矩阵须拆分子集（--only）避免工具时限；② qemu 模拟下重测试（差分/PQ）易超时，须与 native 对照；③ 部分完成的矩阵须诚实标注（不得报全绿）。
 
 - ㊿**补五十九 / qemu-matrix --only smoke soft（轮 402）**：RESULT PASS——11/11（x86_64 7 CPU + aarch64 4 CPU，soft 后端）。经验：① --only 子集拆分可避免工具时限（轮 401 全矩阵超时）；② smoke 子集覆盖全部 11 CPU 模型（最快全谱）；③ 矩阵结果须与 --backends 组合验证（soft/auto/aesni/vaes）。
+
+- ㊿**补六十 / qemu-matrix smoke auto（轮 403）**：RESULT PASS——11/11（x86_64 7 CPU + aarch64 4 CPU，auto 后端）。经验：① auto 后端须在全 CPU 模型验证选择正确（无 SIGILL/REFUSED）；② soft/auto 两后端是矩阵最小集（build-all 默认）；③ 后端选择为 TCG 行为（非硅片）。
