@@ -214,3 +214,5 @@
 - ㊿**补九十一 / DSA DER/PEM 文档补齐（轮 435）**：缺口：aead_pubkey 的 DSA 段仅有占位句「see the header」（RSA 有完整章节）。修复：新增「DSA DER and PEM」章节（8 函数 + 格式枚举 + 表）；覆盖 43→35。偏差：初版虚构错误码 AEAD_ERR_FORMAT（不存在）→ 核实改 AEAD_ERR_INTERNAL 等。经验：① 文档错误码必须逐个核对头文件枚举（禁虚构）；② 「见头文件」式占位属未完成文档须展开；③ PEM 64 列 CRLF 是实现契约（rsa_soft.c:422），文档须与实现一致。
 
 - ㊿**补九十二 / ascon+便捷函数+EAX/OCB init 文档（轮 436）**：3 项缺口：① AEAD_DIGEST_ASCON_HASH256 不在算法表（16→17）；② 17 个一次性便捷函数无统一章节（aead_sm3 也漏）；③ aead_eax/ocb_stream_init 未显式列出（注释称含、代码块只写 gcm）。修复：补 ascon 行 + 便捷函数表（16+XoF2）+ EAX/OCB init；覆盖 35→30。经验：① 「代码块只写代表、注释声称覆盖全部」是隐性缺口；② 便捷函数须与通用函数同文档化；③ 算法表遗漏新枚举是常见漂移。
+
+- ㊿**补九十三 / TLS 调度与 PRF 文档（轮 437）**：缺口：TLS 1.3 调度 11（状态机 5+单步 6）+ tls10/12_prf + handshake_set_keys。修复：aead_kdf 加 TLS1.3 调度章节 + PRF 小节；aead_tls_handshake 加 set_keys；覆盖 30→16。偏差：RFC 8466 笔误→8446；zh 繁体「兩半」→「两半」。经验：① 文档 RFC 编号须核对；② 繁简混用须检查；③ TLS 调度分「状态机」与「无状态单步」两层须分别文档化；④ 剩余流式 16 个是通配惯例（语义覆盖，非缺口）。

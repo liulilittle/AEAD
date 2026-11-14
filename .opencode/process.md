@@ -1223,6 +1223,13 @@
   - 偏差自纠：无（一次性正确，初版已核对签名）。
   - 诚实边界：仍剩 30（流式通配 16/TLS 14）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 437（自动续推）TLS 密钥调度/PRF/handshake_set_keys 文档（30→16）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（12b9e3e）。G4b 续「文档覆盖对账」。
+  - **缺口** [BASH:tls13_doc.py + tls12_sec.py + hs_init.py:输出]：TLS 1.3 调度 11 个（状态机 5 + 单步 6）+ `aead_tls10_prf`/`aead_tls12_prf` + `aead_tls_handshake_set_keys` 未文档化。
+  - **修复** [WRITE:aead_kdf.en/zh.md + aead_tls_handshake.en/zh.md]：新增「TLS 1.3 key schedule」章节（上下文 + 5 状态机 + 6 单步 + RFC 步骤表）+ TLS 1.2 PRF 小节 + TLS 1.0/1.1 PRF 小节 + `set_keys` 章节。
+  - **验证** [BASH:pub_cover2.py + vurls2.py:输出]：未文档化 30→**16**（余全为流式通配）；4 文档 0 URL；doc 门禁 PASS。
+  - 偏差自纠 2 项：① 初版「RFC 8466」（笔误）→ 8446；② zh 版「兩半」（繁体混入）→ 两半。
+  - 诚实边界：剩 16 个为流式通配（`/* same shape */` 语义覆盖）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
