@@ -1018,6 +1018,12 @@
   - **偏差自纠 1 项**：初版审计按文件名匹配（23 误报）→ 修正为按源文件参数匹配（3 特殊，全部有归属）。
   - 诚实边界：审计为静态（CMakeLists 解析）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 412（自动续推）头文件自包含性验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「头文件自包含性」。
+  - **验证** [BASH:hdr_selfcontained2.sh:输出]：**29/29 OK / 0 FAIL**——每个 `include/aead/*.h` 单独 `#include` 后 `gcc -fsyntax-only -Werror` 0/0。
+  - **偏差自纠 1 项**：初版脚本 `#include "include/aead/xxx.h"` 路径错误（29 误报）→ 修正为 `#include "aead/xxx.h"`。
+  - 关键点：头文件自包含性是包可消费性的基础（install-consume 已验证 headers 安装）。
+  - 诚实边界：仅 C99 语法自包含；C++ 头（aead.hpp）未在此验证（由 check-cxx-matrix 覆盖）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
