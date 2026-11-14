@@ -151,3 +151,5 @@
 - ㊿**补五十一 / native pq_slhdsa 完整运行（轮 395）**：native harness 9 run / 9 passed / 0 failed（rc=0）。对照结论：aarch64 ctest 的 pq_slhdsa 缺口确认为 qemu 模拟环境限制（native 完整通过）。经验：① 交叉/qemu 超时缺口须用 native 完整运行对照确认（区分环境限制与产品缺陷）；② SLH-DSA 12 参数集在 qemu 模拟下远超 900s 预算；③ native 通过不覆盖真硅片。
 
 - ㊿**补五十二 / SP241 验证链修复 + 全 GREEN（轮 396）**：发现两处真实缺口：① STEP4 objdump 0 SVE 指令（grep 模式用 ACLE 名 svxar 等带 sv 前缀，真实助记符 xar/ld1w/st1w，轮 278 已发现但此文件未同步）；② STEP6 cd build-deliver 后执行 scripts/perf-floor-gate.sh（相对路径不存在）→ fail（路径 bug）。修复：STEP4 grep 改真实助记符；STEP6 加 cd $ROOT 回根 + --allow-known-gap + grep 'SUMMARY: PASS'。验证：ALL SP241 CHECKS GREEN（STEP4 320 SVE 指令；STEP5 变异 RED→GREEN；STEP6 68/68 + SUMMARY PASS）。经验：① 验证链脚本的 grep 模式须与真实反汇编助记符一致（ACLE 名≠助记符）；② cd 子目录后执行根目录脚本须回根（路径 bug 高发点）；③ 验证链须端到端跑（STEP1-6），不得只验单步。
+
+- ㊿**补五十三 / install-consume.sh 主门控验证（轮 397）**：RESULT PASS——aeadConfig.cmake/Version 存在；public headers 32/32；下游 consumer find_package 配置+构建+运行 2/2 通过。经验：① 安装包可消费性须用独立下游项目验证（仅用包导出，无自有路径）；② 树内测试直链 aead 目标，无法发现 install 树缺陷；③ 验证 4 类契约：config/version/headers/C++ 目标名。
