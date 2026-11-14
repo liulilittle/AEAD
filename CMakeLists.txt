@@ -338,8 +338,13 @@ function(aead_apply_isa_flags target)
             # SVE2 SHA-256 / ChaCha20 kernels: the base toolchain march
             # (armv8-a+crypto) does not enable SVE2, so without this flag the
             # ACLE intrinsics silently compile to scalar fallbacks (or fail).
-            # +sve2 requires armv8.2-a or later.
-            set(_opts -march=armv8.2-a+crypto+sve2)
+            # +sve2 requires armv8.2-a or later, and SVE2 is AArch64-only --
+            # AArch32 has no SVE, so the flag must not be added there.
+            if(AEAD_ARCH_ARM64)
+                set(_opts -march=armv8.2-a+crypto+sve2)
+            else()
+                set(_opts "")
+            endif()
         elseif(AEAD_ARCH_PPC64LE AND _name MATCHES "^ppc64le\\.c$")
             # POWER8 vector crypto: vcipher/vncipher/vpmsumd.  The table and
             # the shared kernels are compiled without ISA flags on purpose.

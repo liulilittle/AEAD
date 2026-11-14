@@ -365,6 +365,30 @@ typedef struct sm3b_lane {
     uint8_t buf[AEAD_SM3B_BLOCK];
 } sm3b_lane;
 
+/* Type-punning through memcpy: the opaque bytes are 64-byte aligned, but
+ * GCC's -Wcast-align warns on any uint8_t[] -> struct pointer cast because it
+ * cannot see the alignment attribute.  memcpy is the strictly-conforming way
+ * to reinterpret the bytes (and is optimised away at -O2 and above). */
+static void sm3b_hdr_load(sm3b_hdr *h, const uint8_t *p)
+{
+    memcpy(h, p, sizeof(*h));
+}
+
+static void sm3b_hdr_store(uint8_t *p, const sm3b_hdr *h)
+{
+    memcpy(p, h, sizeof(*h));
+}
+
+static void sm3b_lane_load(sm3b_lane *L, const uint8_t *p)
+{
+    memcpy(L, p, sizeof(*L));
+}
+
+static void sm3b_lane_store(uint8_t *p, const sm3b_lane *L)
+{
+    memcpy(p, L, sizeof(*L));
+}
+
 AEAD_STATIC_ASSERT(sizeof(sm3b_hdr) == AEAD_SM3B_HDR_BYTES, sm3b_hdr_size);
 AEAD_STATIC_ASSERT(sizeof(sm3b_lane) == AEAD_SM3B_LANE_BYTES, sm3b_lane_size);
 AEAD_STATIC_ASSERT(AEAD_SM3B_END <= AEAD_SM3_BATCH_CTX_BYTES, sm3b_ctx_fits);
@@ -372,25 +396,27 @@ AEAD_STATIC_ASSERT(AEAD_SM3B_END <= AEAD_SM3_BATCH_CTX_BYTES, sm3b_ctx_fits);
 static int sm3b_hdr_valid(const aead_sm3_batch_ctx *ctx, uint32_t *n_lanes,
                           uint32_t *state)
 {
-    const sm3b_hdr *h = (const sm3b_hdr *)ctx->opaque;
+    sm3b_hdr h;
 
-    if (h->magic != AEAD_SM3B_MAGIC) {
+    sm3b_hdr_load(&h, ctx->opaque);
+
+    if (h.magic != AEAD_SM3B_MAGIC) {
         return 0;
     }
-    *n_lanes = h->n_lanes;
-    *state = h->state;
+    *n_lanes = h.n_lanes;
+    *state = h.state;
     return 1;
 }
 
-static sm3b_lane *sm3b_lane_at(aead_sm3_batch_ctx *ctx, size_t lane)
+static uint8_t *sm3b_lane_at(aead_sm3_batch_ctx *ctx, size_t lane)
 {
-    return (sm3b_lane *)(ctx->opaque + AEAD_SM3B_HDR_BYTES)
-         + lane;
+    return ctx->opaque + AEAD_SM3B_HDR_BYTES + lane * AEAD_SM3B_LANE_BYTES;
 }
 
 aead_status aead_sm3_batch_init(aead_sm3_batch_ctx *ctx, size_t n)
 {
-    sm3b_hdr *h;
+    sm3b_hdr h;
+    sm3b_lane L;
     size_t i;
     unsigned w;
 
@@ -402,20 +428,21 @@ aead_status aead_sm3_batch_init(aead_sm3_batch_ctx *ctx, size_t n)
     }
 
     aead_secure_zero(ctx->opaque, AEAD_SM3_BATCH_CTX_BYTES);
-    h = (sm3b_hdr *)ctx->opaque;
-    h->magic = AEAD_SM3B_MAGIC;
-    h->n_lanes = (uint32_t)n;
-    h->state = AEAD_SM3B_ABSORB;
+    memset(&h, 0, sizeof(h));
+    h.magic = AEAD_SM3B_MAGIC;
+    h.n_lanes = (uint32_t)n;
+    h.state = AEAD_SM3B_ABSORB;
+    sm3b_hdr_store(ctx->opaque, &h);
 
+    memset(&L, 0, sizeof(L));
+    for (w = 0u; w < 8u; w++) {
+        L.state[w] = g_sm3b_iv[w];
+    }
+    L.bits = 0u;
+    L.buflen = 0u;
+    L.done = 0u;
     for (i = 0u; i < n; i++) {
-        sm3b_lane *L = sm3b_lane_at(ctx, i);
-
-        for (w = 0u; w < 8u; w++) {
-            L->state[w] = g_sm3b_iv[w];
-        }
-        L->bits = 0u;
-        L->buflen = 0u;
-        L->done = 0u;
+        sm3b_lane_store(sm3b_lane_at(ctx, i), &L);
     }
     return AEAD_OK;
 }
@@ -423,7 +450,7 @@ aead_status aead_sm3_batch_init(aead_sm3_batch_ctx *ctx, size_t n)
 aead_status aead_sm3_batch_update(aead_sm3_batch_ctx *ctx, size_t lane,
                                   const uint8_t *data, size_t len)
 {
-    sm3b_lane *L;
+    sm3b_lane L;
     uint32_t n_lanes;
     uint32_t state;
     size_t buffered;
@@ -444,47 +471,48 @@ aead_status aead_sm3_batch_update(aead_sm3_batch_ctx *ctx, size_t lane,
         return AEAD_ERR_NULL_PTR;
     }
 
-    L = sm3b_lane_at(ctx, lane);
-    if (L->done != 0u) {
+    sm3b_lane_load(&L, sm3b_lane_at(ctx, lane));
+    if (L.done != 0u) {
         return AEAD_ERR_STATE;
     }
 
-    buffered = L->buflen;
+    buffered = L.buflen;
     if (buffered != 0u && len != 0u) {
         size_t take = AEAD_SM3B_BLOCK - buffered;
 
         if (take > len) {
             take = len;
         }
-        memcpy(L->buf + buffered, data, take);
+        memcpy(L.buf + buffered, data, take);
         buffered += take;
         data += take;
         len -= take;
-        L->bits += (uint64_t)take * 8u;
-        L->buflen = (uint32_t)buffered;
+        L.bits += (uint64_t)take * 8u;
+        L.buflen = (uint32_t)buffered;
         if (buffered == AEAD_SM3B_BLOCK) {
-            aead_sm3_compress(L->state, L->buf);
-            L->buflen = 0u;
+            aead_sm3_compress(L.state, L.buf);
+            L.buflen = 0u;
         }
     }
     while (len >= AEAD_SM3B_BLOCK) {
-        aead_sm3_compress(L->state, data);
+        aead_sm3_compress(L.state, data);
         data += AEAD_SM3B_BLOCK;
         len -= AEAD_SM3B_BLOCK;
-        L->bits += 512u;
+        L.bits += 512u;
     }
     if (len != 0u) {
-        memcpy(L->buf, data, len);
-        L->buflen = (uint32_t)len;
-        L->bits += (uint64_t)len * 8u;
+        memcpy(L.buf, data, len);
+        L.buflen = (uint32_t)len;
+        L.bits += (uint64_t)len * 8u;
     }
+    sm3b_lane_store(sm3b_lane_at(ctx, lane), &L);
     return AEAD_OK;
 }
 
 aead_status aead_sm3_batch_final(aead_sm3_batch_ctx *ctx, size_t lane,
                                  uint8_t out[32])
 {
-    sm3b_lane *L;
+    sm3b_lane L;
     uint32_t n_lanes;
     uint32_t state;
     uint32_t buffered;
@@ -503,35 +531,36 @@ aead_status aead_sm3_batch_final(aead_sm3_batch_ctx *ctx, size_t lane,
         return AEAD_ERR_INVALID_ARG;
     }
 
-    L = sm3b_lane_at(ctx, lane);
-    if (L->done != 0u) {
+    sm3b_lane_load(&L, sm3b_lane_at(ctx, lane));
+    if (L.done != 0u) {
         return AEAD_ERR_STATE;
     }
 
-    buffered = L->buflen;
-    L->buf[buffered] = 0x80u;
+    buffered = L.buflen;
+    L.buf[buffered] = 0x80u;
     buffered++;
     if (buffered > 56u) {
         while (buffered < AEAD_SM3B_BLOCK) {
-            L->buf[buffered] = 0u;
+            L.buf[buffered] = 0u;
             buffered++;
         }
-        aead_sm3_compress(L->state, L->buf);
+        aead_sm3_compress(L.state, L.buf);
         buffered = 0u;
     }
     while (buffered < 56u) {
-        L->buf[buffered] = 0u;
+        L.buf[buffered] = 0u;
         buffered++;
     }
-    sm3b_store_be64(L->buf + 56, L->bits);
-    aead_sm3_compress(L->state, L->buf);
+    sm3b_store_be64(L.buf + 56, L.bits);
+    aead_sm3_compress(L.state, L.buf);
 
     for (w = 0u; w < 8u; w++) {
-        sm3b_store_be32(out + 4u * w, L->state[w]);
+        sm3b_store_be32(out + 4u * w, L.state[w]);
     }
-    L->done = 1u;
-    aead_secure_zero(L->state, sizeof(L->state));
-    aead_secure_zero(L->buf, sizeof(L->buf));
+    L.done = 1u;
+    aead_secure_zero(L.state, sizeof(L.state));
+    aead_secure_zero(L.buf, sizeof(L.buf));
+    sm3b_lane_store(sm3b_lane_at(ctx, lane), &L);
     return AEAD_OK;
 }
 
