@@ -1045,6 +1045,13 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：12/16 日志生成；01/02/07/10 未生成（原因各异，诚实标注）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 416（自动续推）SP241 文档漂移修复（plan.md + README.md 哈希锚）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「文档-资产漂移」。
+  - **发现漂移** [BASH:sha256sum + grep:输出]：① plan.md 哈希锚停在轮 285（`27e9247f…`），轮 396 修复后实际为 `66ae43c1…`（W8 遗漏）；② README §6.4 仍写 `sv*`/`xar`（轮 287 已改 SVE-only 助记符但未落地 README）；③ README §6.6 缺 `--allow-known-gap`（轮 396 修复未同步）。
+  - **修复**（W3 备份 `backups/plan.md.*.pre-hashanchor` + `backups/README.md.sp241.*.pre-driftfix`）：plan.md 追加轮 396 哈希锚记录（第 7 次同步）；README §6.4 改 SVE-only 助记符、§6.6 加 `--allow-known-gap` + `SUMMARY: PASS`。
+  - **验证** [BASH:grep + sha256sum:输出]：README 两处已更新（`SVE-only`/`allow-known-gap`）；plan.md 含轮 396 记录。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：文档漂移为记录层面（不影响产品）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

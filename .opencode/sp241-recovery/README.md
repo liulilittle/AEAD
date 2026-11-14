@@ -78,9 +78,9 @@ void aead_arm_sve2_sha256_blocks(uint8_t state[32], const uint8_t *data, size_t 
 1. `apply_sp241.py` 幂等落地三处（二次运行全 SKIP）。
 2. aarch64 交叉树干净编译（`0 error 0 warning`）。
 3. **4 个 ctest 入口**全绿（`ctest -R '^arm_sve2_sha256'`），并捕获 `raw HWCAP2=0x...` 行。
-4. **objdump SVE 指令证据**：`aarch64-linux-gnu-objdump -d sve2_kernels.c.o` 数出 `sv*`/`xar` 助记符 `N>0`。绿 KAT 本身不能证明 ISA 路径被编进二进制（可能全跑在 soft 回退上而假绿，见 memory.md）。
+4. **objdump SVE 指令证据**：`aarch64-linux-gnu-objdump -d sve2_kernels.c.o` 数出 SVE-only 架构助记符 `N>0`（`xar|revb|ld1w|st1w|ptrue|movprfx|whilelo|sel...`，**不含标量通用 `add/eor/lsr`**；ACLE intrinsic 名带 `sv` 前缀，真实助记符无 `sv`）。绿 KAT 本身不能证明 ISA 路径被编进二进制（可能全跑在 soft 回退上而假绿，见 memory.md）。
 5. **变异红→绿**：把 SVE 消息调度 `SIG0` 的 `rotr 11` 改成 `6` → `arm_sve2_sha256_force_sve` 必须 RED（证明测试真在跑被改路径）→ 还原 → 全 GREEN。
-6. **原生 build-deliver C0**：`cmake --build build-deliver` 零错零警告 + 全量 `ctest` 绿；任一 `src/` 编辑后 **perf-floor-gate 指纹重生成**（`scripts/perf-floor-gate.sh --build-dir build-deliver`）须 PASS。
+6. **原生 build-deliver C0**：`cmake --build build-deliver` 零错零警告 + 全量 `ctest` 绿；任一 `src/` 编辑后 **perf-floor-gate 指纹重生成**（`scripts/perf-floor-gate.sh --build-dir build-deliver --allow-known-gap`）须 `SUMMARY: PASS`（sha-512 为文档化 known-gap）。
 7. **W8 四文件同步**（memory.md / plan.md / process.md / discover.md）。
 8. 产出报告 `build/SP241-SVE2-SHA256-KAT.md`。
 
