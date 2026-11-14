@@ -157,3 +157,5 @@
 - ㊿**补五十四 / test-tls-asio.sh 验证（轮 398）**：SP5b gate PASSED——88/88 构建 0/0；OFF 构建无 Boost 依赖、无 L3/net 目标。经验：① Asio 集成构建须证明 OFF 配置不引入 Boost/L3/net 依赖；② 构建门控（非运行时互操作）须与运行时门控（sp5-tls-gate）区分；③ OFF 配置是依赖隔离的关键验证点。
 
 - ㊿**补五十五 / verify-isa-flags.sh 复现验证（轮 399）**：RESULT PASS——x86-64（libaead.a + shared）；aarch64 交叉（aes_ce.c/ghash_neon.c 含 -march）；空 src/ 回退占位路径。经验：① per-file ISA 标志须在 throw-away 副本验证（不改真实树）；② 验证覆盖 x86-64/aarch64/空 src 三路径；③ ISA 标志是「源码存在」与「编译启用」之间的桥梁（须显式验证）。
+
+- ㊿**补五十六 / perf-floor-gate.sh 完整运行（轮 400）**：SUMMARY PASS——correctness 10 pass；negative 3 pass（sha512-k0/ghash-shl1/aes-sbox 红→绿）；performance 6 pass + 1 known-gap（sha-512 ratio 1.2966，允许）。经验：① 性能下限须有负控（红→绿）证明非空转；② known-gap 须显式允许（--allow-known-gap）并文档化；③ 性能为 native x86 单核 TSC，不可外推真硅片。
