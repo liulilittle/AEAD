@@ -1171,6 +1171,16 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：SVE2 ChaCha20 为标量实现（性能缺口未补，仅文档化）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 431（自动续推）内核-分发-测试三方对账**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（33d77fc）。G4b 换维度到「三方对账」。
+  - **审计** [BASH:census5.sh:输出]：584 个 `src/` 内部 `aead_*` 定义符号，逐一核查引用（同文件非定义行 + 其他文件）→ **0 真零引用**。
+  - **关键符号确认** [BASH:refkey.sh + grep_compress.py:输出]：
+    - `aead_arm_sve2_chacha20`：internal.h + 未注册测试（**无分发**，与轮 430 定案一致）。
+    - `aead_xts_ce_bulk`：internal.h + aes_ce.c（分发）+ parity 测试（**轮 429 闭环**）。
+    - `aead_sha256_compress_sve`：static，L312 同文件调用 → 经 `aead_arm_sve2_sha256_blocks` 接线。
+  - **变异测试**：本轮无被测实现改动（纯审计），不适用；相关变异已在轮 429/430 完成。
+  - 偏差自纠 1 项：初版 census 用 `grep -v 定义文件` 致 static 函数假阳性 232 → 改「同文件非定义行 + 其他文件」→ 0 真零引用。
+  - 诚实边界：static 同文件调用检查依赖行首正则（可能漏宏调用形态）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

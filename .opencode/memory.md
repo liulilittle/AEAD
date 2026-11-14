@@ -202,3 +202,5 @@
 - ㊿**补八十五 / SP157 缺口修复：XTS parity 加 NEON（轮 429）**：缺口：test_xts_backend_parity.c 的 k_backends[] 不含 AEAD_BACKEND_NEON → aead_xts_ce_bulk（已接入分发）零测试覆盖。修复：列表加 NEON（不可用跳过）。变异证明：改坏 xts_ce_mul_alpha 折叠常量 0x87→0x00 → aarch64 parity FAIL，restore PASS。native 68/68 全绿。经验：① 后端 parity 列表遗漏 = 静默无覆盖（同 SP157 compiled-but-never-tested）；② 加后端后必须变异证明真执行（否则可能仍静默跳过）；③ aead_backend_available() 跳过机制使列表可跨平台统一。
 
 - ㊿**补八十六 / SVE2 ChaCha20 定案（轮 430）**：分析：aead_arm_sve2_chacha20 与 chacha20_block_core SVE intrinsic=0（唯一命中是注释文字）；SVE 全在 sha256_compress_sve（30）。.recovered 版同构 → 从未向量化。定案：标量实现名为 SVE2 + 原注释虚假声称 svcntw 分组 → C11；不接分发（同 SP90：标量胜不过 4-way NEON）。修复：注释改为陈述事实（SCALAR/非 SVE2/刻意不接/SVE2 工作在 sha256_compress_sve）；双构建 0 诊断。经验：① 函数名含 ISA 后缀不证明用了该 ISA，须 intrinsic 计数实证；② 注释自称 recovered/reimplemented 时须核对实现与声明一致性（C11）；③ 标量内核接入分发只会选到更慢路径（SP90 判据）。
+
+- ㊿**补八十七 / 内核-分发-测试三方对账（轮 431）**：审计 584 个 src/ 内部 aead_* 定义符号的引用（同文件非定义行 + 其他文件）→ 0 真零引用。关键：sve2_chacha20 无分发（轮 430 一致）；xts_ce_bulk 分发+测试闭环（轮 429）；sha256_compress_sve static L312 同文件调用接线。经验：① 符号覆盖审计须区分 static（同文件调用）与外部符号；② 排除定义文件会误杀 static 调用点（初版 232 假阳性）；③ 三方对账（内核定义→分发引用→测试引用）是静默缺口的有效探测。
