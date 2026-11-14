@@ -1153,6 +1153,15 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：恢复测试为历史快照（未注册）；XTS/SVE2-ChaCha20 真实缺口待办；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 429（自动续推）SP157 缺口修复：XTS parity 加 NEON 后端**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（2ffdc2f）。G4b 换维度到「真实缺口补齐」。
+  - **缺口** [READ:tests/api/test_xts_backend_parity.c:36-39 + cmakelists.txt.recovered:12-13]：XTS parity sweep 的 `k_backends[]` 不含 `AEAD_BACKEND_NEON` → `aead_xts_ce_bulk`（src/arm/xts_ce.c，已接入分发 aes_ce.c:510）**零测试覆盖**。
+  - **修复**（W3 备份 `backups/test_xts_backend_parity.c.*.pre-neon`）：`k_backends[]` 加 `AEAD_BACKEND_NEON`（不可用时由 `aead_backend_available()` 跳过）。
+  - **验证** [BASH:build_native/build_aarch64:输出]：native 0 诊断 + PASS（NEON 跳过）；aarch64 0 诊断 + PASS（2 run，NEON 执行）。
+  - **变异测试**（第16条）[BASH:mut_xts2.sh:输出]：改坏 `xts_ce_mul_alpha` 折叠常量 `0x87u→0x00u` → aarch64 `api_xts_backend_parity` **FAIL**；restore → **PASS**；`0x87u` 恢复 1 处。**证明 NEON 路径真执行（非静默跳过）**。
+  - **无回归** [BASH:ctest:输出]：native **68/68 全绿**。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：aarch64 全量 ctest 超 550s（pq_slhdsa 慢，环境限制）；SVE2 ChaCha20 分发缺口仍待办；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
