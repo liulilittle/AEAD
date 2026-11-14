@@ -209,6 +209,118 @@ aead_status aead_hmac_sha256_verify(const uint8_t *key, size_t key_len,
 
 ---
 
+## 通用 HMAC（任意摘要）
+
+`aead_hmac_*` 家族是上述 HMAC-SHA256 函数的**摘要参数化形式**：同一构造，
+摘要换为任意具有 HMAC 定义的 `aead_digest_alg`。SHA-256 特化版是它的薄封装。
+
+### 上下文
+
+```c
+#define AEAD_HMAC_CTX_BYTES   1088u
+#define AEAD_HMAC_CTX_ALIGN   64u
+
+typedef struct aead_hmac_ctx {
+    AEAD_ALIGN(AEAD_HMAC_CTX_ALIGN)
+        uint8_t opaque[AEAD_HMAC_CTX_BYTES];
+} aead_hmac_ctx;
+```
+
+### `aead_hmac_ctx_bytes`
+
+```c
+size_t aead_hmac_ctx_bytes(aead_digest_alg alg);
+```
+
+算法实际需要的 `ctx` 字节数；若 `alg` 无 HMAC 构造则为 0。
+恒 `<= AEAD_HMAC_CTX_BYTES`。
+
+### `aead_hmac_init` / `aead_hmac_update` / `aead_hmac_final` / `aead_hmac_clear`
+
+```c
+aead_status aead_hmac_init(aead_hmac_ctx *ctx, aead_digest_alg alg,
+                           const uint8_t *key, size_t key_len);
+aead_status aead_hmac_update(aead_hmac_ctx *ctx,
+                             const uint8_t *data, size_t len);
+aead_status aead_hmac_final(aead_hmac_ctx *ctx, uint8_t *mac,
+                            size_t mac_cap, size_t *mac_len);
+void aead_hmac_clear(aead_hmac_ctx *ctx);
+```
+
+| 项 | 说明 |
+| --- | --- |
+| 密钥 | 任意长度；超过摘要块长的密钥先哈希（RFC 2104） |
+| `key` | 当 `key_len == 0` 时可为 NULL |
+| `mac_cap` | 至少为摘要长度 |
+| `mac_len` | 可选；接收写入字节数 |
+| 错误码 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_INVALID_ARG`、`AEAD_ERR_STATE` |
+| 线程安全 | 每对象安全 |
+| 常数时间 | 是 |
+
+### `aead_hmac`（一次性）
+
+```c
+aead_status aead_hmac(aead_digest_alg alg, const uint8_t *key,
+                      size_t key_len, const uint8_t *data, size_t len,
+                      uint8_t *mac, size_t mac_cap, size_t *mac_len);
+```
+
+对 `data` 的 HMAC 一次性计算。参数与错误码同流式形态。
+
+---
+
+## 通用 HKDF（任意摘要）
+
+`aead_hkdf_*` 家族是上述 HKDF-SHA256 函数的**摘要参数化形式**（RFC 5869）。
+
+### 上限
+
+```c
+#define AEAD_HKDF_MAX_OUT_BYTES   (255u * 64u)   /* 16320 */
+```
+
+`okm_len` 超过 `255 * HashLen` 为 `AEAD_ERR_LENGTH_LIMIT`：单字节计数器会回绕。
+
+### `aead_hkdf_extract`
+
+```c
+aead_status aead_hkdf_extract(aead_digest_alg alg,
+                              const uint8_t *salt, size_t salt_len,
+                              const uint8_t *ikm, size_t ikm_len,
+                              uint8_t *prk, size_t prk_cap,
+                              size_t *prk_len);
+```
+
+PRK = HMAC-Hash(salt, IKM)。salt 缺失（NULL 或 `salt_len == 0`）为
+RFC 5869 的 HashLen 个零字节，与空密钥等价。`prk_cap` 至少为摘要长度；
+`prk_len` 接收摘要长度。
+
+### `aead_hkdf_expand`
+
+```c
+aead_status aead_hkdf_expand(aead_digest_alg alg,
+                             const uint8_t *prk, size_t prk_len,
+                             const uint8_t *info, size_t info_len,
+                             uint8_t *okm, size_t okm_len);
+```
+
+OKM = T(1) || T(2) || ... 截断到 `okm_len`，其中
+T(i) = HMAC-Hash(PRK, T(i-1) || info || i)。
+
+### `aead_hkdf`（一次性 extract + expand）
+
+```c
+aead_status aead_hkdf(aead_digest_alg alg,
+                      const uint8_t *salt, size_t salt_len,
+                      const uint8_t *ikm, size_t ikm_len,
+                      const uint8_t *info, size_t info_len,
+                      uint8_t *okm, size_t okm_len);
+```
+
+先 extract 后 expand；返回前 PRK 已清零。
+
+---
+
 ## HKDF-SHA256（RFC 5869）
 
 ```c

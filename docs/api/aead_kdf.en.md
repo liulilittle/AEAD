@@ -211,6 +211,122 @@ aead_status aead_hmac_sha256_verify(const uint8_t *key, size_t key_len,
 
 ---
 
+## Generic HMAC (any digest)
+
+The `aead_hmac_*` family is the digest-parameterised form of the HMAC-SHA256
+functions above: the same construction with any `aead_digest_alg` that has an
+HMAC definition. The SHA-256 specialisations are thin wrappers over it.
+
+### Context
+
+```c
+#define AEAD_HMAC_CTX_BYTES   1088u
+#define AEAD_HMAC_CTX_ALIGN   64u
+
+typedef struct aead_hmac_ctx {
+    AEAD_ALIGN(AEAD_HMAC_CTX_ALIGN)
+        uint8_t opaque[AEAD_HMAC_CTX_BYTES];
+} aead_hmac_ctx;
+```
+
+### `aead_hmac_ctx_bytes`
+
+```c
+size_t aead_hmac_ctx_bytes(aead_digest_alg alg);
+```
+
+Bytes of `ctx` the algorithm actually needs, or 0 when `alg` has no HMAC
+construction. Always `<= AEAD_HMAC_CTX_BYTES`.
+
+### `aead_hmac_init` / `aead_hmac_update` / `aead_hmac_final` / `aead_hmac_clear`
+
+```c
+aead_status aead_hmac_init(aead_hmac_ctx *ctx, aead_digest_alg alg,
+                           const uint8_t *key, size_t key_len);
+aead_status aead_hmac_update(aead_hmac_ctx *ctx,
+                             const uint8_t *data, size_t len);
+aead_status aead_hmac_final(aead_hmac_ctx *ctx, uint8_t *mac,
+                            size_t mac_cap, size_t *mac_len);
+void aead_hmac_clear(aead_hmac_ctx *ctx);
+```
+
+| Item | Description |
+| --- | --- |
+| Key | any length; keys longer than the digest block are hashed first (RFC 2104) |
+| `key` | may be NULL when `key_len == 0` |
+| `mac_cap` | must be at least the digest size |
+| `mac_len` | optional; receives the number of bytes written |
+| Errors | `AEAD_ERR_NULL_PTR`, `AEAD_ERR_INVALID_ARG`, `AEAD_ERR_STATE` |
+| Thread safety | safe per object |
+| Constant time | yes |
+
+### `aead_hmac` (one-shot)
+
+```c
+aead_status aead_hmac(aead_digest_alg alg, const uint8_t *key,
+                      size_t key_len, const uint8_t *data, size_t len,
+                      uint8_t *mac, size_t mac_cap, size_t *mac_len);
+```
+
+Extract-free one-shot: HMAC over `data` with `key`. Same parameters and error
+codes as the streaming form.
+
+---
+
+## Generic HKDF (any digest)
+
+The `aead_hkdf_*` family is the digest-parameterised form of the HKDF-SHA256
+functions above (RFC 5869).
+
+### Limits
+
+```c
+#define AEAD_HKDF_MAX_OUT_BYTES   (255u * 64u)   /* 16320 */
+```
+
+`okm_len` above `255 * HashLen` is `AEAD_ERR_LENGTH_LIMIT`: the one-byte
+counter would wrap.
+
+### `aead_hkdf_extract`
+
+```c
+aead_status aead_hkdf_extract(aead_digest_alg alg,
+                              const uint8_t *salt, size_t salt_len,
+                              const uint8_t *ikm, size_t ikm_len,
+                              uint8_t *prk, size_t prk_cap,
+                              size_t *prk_len);
+```
+
+PRK = HMAC-Hash(salt, IKM). An absent salt (NULL or `salt_len == 0`) is
+RFC 5869's HashLen zero octets, the same HMAC key as an empty one. `prk_cap`
+must be at least the digest size; `prk_len` receives the digest size.
+
+### `aead_hkdf_expand`
+
+```c
+aead_status aead_hkdf_expand(aead_digest_alg alg,
+                             const uint8_t *prk, size_t prk_len,
+                             const uint8_t *info, size_t info_len,
+                             uint8_t *okm, size_t okm_len);
+```
+
+OKM = T(1) || T(2) || ... truncated to `okm_len`, with
+T(i) = HMAC-Hash(PRK, T(i-1) || info || i).
+
+### `aead_hkdf` (one-shot extract + expand)
+
+```c
+aead_status aead_hkdf(aead_digest_alg alg,
+                      const uint8_t *salt, size_t salt_len,
+                      const uint8_t *ikm, size_t ikm_len,
+                      const uint8_t *info, size_t info_len,
+                      uint8_t *okm, size_t okm_len);
+```
+
+Extract then expand; the PRK is zeroised before returning.
+
+---
+
 ## HKDF-SHA256 (RFC 5869)
 
 ```c
