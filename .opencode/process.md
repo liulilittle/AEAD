@@ -951,6 +951,12 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：矩阵未完整运行；qemu 模拟差分测试慢；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 402（自动续推）qemu-matrix --only smoke --backends soft**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 拆分子集（轮 401 教训）。
+  - **验证** [BASH:run_qm_smoke_soft.sh:输出]：**RESULT: PASS**——11/11（x86_64 7 CPU + aarch64 4 CPU，soft 后端）。
+  - 关键点：`--only smoke` 拆分后完整运行（避免轮 401 的工具时限截断）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：qemu 模拟（非硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
