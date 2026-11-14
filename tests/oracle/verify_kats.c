@@ -35,6 +35,7 @@
 #include "kat_siv.h"
 #include "kat_gcmsiv.h"
 #include "kat_sm4.h"
+#include "kat_camellia.h"
 #include "kat_chacha.h"
 #include "kat_poly1305.h"
 #include "kat_sha256.h"
@@ -454,6 +455,46 @@ static void check_sm4_iterated(const kat_sm4_t *v)
     EVP_CIPHER_CTX_free(x);
     hexdump(out, 16, got);
     report("SM4-ECB", v->id, got, v->ct);
+}
+
+/* Camellia-ECB single block, key length derived from the key string. */
+static void check_camellia(const kat_camellia_t *v)
+{
+    unsigned char key[32], in[16], out[16];
+    char got[33];
+    size_t keylen = fromhex(v->key, key);
+    size_t ptlen = fromhex(v->pt, in);
+    EVP_CIPHER_CTX *x = EVP_CIPHER_CTX_new();
+    const EVP_CIPHER *c = NULL;
+    int n = 0;
+
+    if (keylen == 16) {
+        c = EVP_camellia_128_ecb();
+    } else if (keylen == 24) {
+        c = EVP_camellia_192_ecb();
+    } else if (keylen == 32) {
+        c = EVP_camellia_256_ecb();
+    } else {
+        report("Camellia", v->id, "<bad key length>", v->ct);
+        EVP_CIPHER_CTX_free(x);
+        return;
+    }
+    if (EVP_EncryptInit_ex(x, c, NULL, key, NULL) != 1
+        || EVP_CIPHER_CTX_set_padding(x, 0) != 1) {
+        report("Camellia", v->id, "<openssl failure>", v->ct);
+        ERR_clear_error();
+        EVP_CIPHER_CTX_free(x);
+        return;
+    }
+    if (EVP_EncryptUpdate(x, out, &n, in, (int)ptlen) != 1) {
+        report("Camellia", v->id, "<openssl failure>", v->ct);
+        ERR_clear_error();
+        EVP_CIPHER_CTX_free(x);
+        return;
+    }
+    EVP_CIPHER_CTX_free(x);
+    hexdump(out, ptlen, got);
+    report("Camellia", v->id, got, v->ct);
 }
 
 /* CCM with the AAD given as one 16-byte block repeated `rep` times. */
@@ -1032,6 +1073,12 @@ int main(void)
         row_end(v->id);
     }
 
+    for (i = 0; i < KAT_CAMELLIA_COUNT; i++) {
+        row_begin();
+        check_camellia(&kat_camellia[i]);
+        row_end(kat_camellia[i].id);
+    }
+
     for (i = 0; i < KAT_GCM_COUNT; i++) {
         row_begin();
         const kat_gcm_t *v = &kat_gcm[i];
@@ -1184,6 +1231,7 @@ int main(void)
     expected_rows = KAT_AES_COUNT + KAT_XTS_COUNT + KAT_GCM_COUNT +
                     KAT_CCM_COUNT + KAT_EAX_COUNT + KAT_OCB_COUNT +
                     KAT_SIV_COUNT + KAT_GCMSIV_COUNT + KAT_SM4_COUNT +
+                    KAT_CAMELLIA_COUNT +
                     KAT_CHACHA_COUNT + KAT_POLY1305_COUNT +
                     KAT_SHA256_COUNT + KAT_HKDF_COUNT;
     if (g_rows != expected_rows) {
