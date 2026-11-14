@@ -1,4 +1,6 @@
 build/
+build-deliver/
+build-deliver-aarch64/
 .opencode/tmp/
 .opencode/backups/
 *.o

@@ -159,3 +159,5 @@
 - ㊿**补五十五 / verify-isa-flags.sh 复现验证（轮 399）**：RESULT PASS——x86-64（libaead.a + shared）；aarch64 交叉（aes_ce.c/ghash_neon.c 含 -march）；空 src/ 回退占位路径。经验：① per-file ISA 标志须在 throw-away 副本验证（不改真实树）；② 验证覆盖 x86-64/aarch64/空 src 三路径；③ ISA 标志是「源码存在」与「编译启用」之间的桥梁（须显式验证）。
 
 - ㊿**补五十六 / perf-floor-gate.sh 完整运行（轮 400）**：SUMMARY PASS——correctness 10 pass；negative 3 pass（sha512-k0/ghash-shl1/aes-sbox 红→绿）；performance 6 pass + 1 known-gap（sha-512 ratio 1.2966，允许）。经验：① 性能下限须有负控（红→绿）证明非空转；② known-gap 须显式允许（--allow-known-gap）并文档化；③ 性能为 native x86 单核 TSC，不可外推真硅片。
+
+- ㊿**补五十七 / .gitignore 补 build-deliver（轮 400b）**：发现 build-deliver/、build-deliver-aarch64/ 未被 gitignore（只含 build/）→ 修复加两行。验证：两目录已忽略；__LOCK__（11-13 空文件）为历史遗留，保留不删。经验：① 构建目录须全部 gitignore（build/ 前缀不等于 build-deliver/）；② 工作树卫生须定期核验（git status 无未跟踪构建产物）；③ 历史遗留文件不擅自删除。
