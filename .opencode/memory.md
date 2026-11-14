@@ -201,3 +201,5 @@
 - ㊿**补七十六 / aead.h umbrella 措辞缺口修复（轮 419）**：发现 aead.h 文件头声称「pulls in every public declaration」但 digest/PQ 未包含（additive 头，设计独立包含）——措辞过宽。修复：澄清 frozen 1.x 核心 + C++ RAII，additive 头需单独包含；注明 aead.hpp 额外含 digest/PQ。验证：29/29 头自包含；3 用例全绿（无回归）。经验：① umbrella 头措辞须与实际 include 图一致（additive vs 核心）；② 聚合头完整性须用「关键符号可见性」验证（非仅编译）；③ additive 头设计（不改 frozen 1.x）是常见模式，须文档化。
 
 - ㊿**补七十七 / SP241 验证链端到端复核（轮 420，压缩后 W10 恢复）**：重跑 run_sp241_checks.sh 全绿：4 ctest + 320 SVE 指令 + 变异 RED→GREEN + native 68/68 + perf-floor-gate SUMMARY: PASS。验证后 src 无污染（rotr11:1/rotr6:0）、工作树干净、变异备份已清理。经验：① 压缩后须重跑目标直接证据链（防状态丢失）；② 变异脚本自带恢复+断言，跑后须独立核验 src 哈希/内容未污染；③ SP241 链是目标「cmake+ctest 全绿 + 验证链」的完整可执行证据。
+
+- ㊿**补七十八 / build/ 报告资产恢复（轮 421）**：发现 db 记录 245 份 build/SP*.md write，当前仅存 1 份——244 份丢失。从 db 提取 write 内容恢复 245 份（全非空）；ACCEPTANCE.md 仅 25 行分片可恢复；delivery.md/RISCV-KERNEL-PERF.md 无记录不可恢复。经验：① 恢复库 write 记录是「工程资产丢失」的权威检测器（引用审计先查 db write）；② 引用审计须区分临时目录（tmp/，gitignore）与工程资产（build/，工程文件）；③ 部分恢复须显式标注覆盖范围（行号/分片），禁止冒充完整；④ build/ 报告为 gitignore，须独立备份机制防丢。

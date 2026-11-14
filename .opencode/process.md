@@ -1079,6 +1079,14 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：仅验证复核（无代码改动）；C0 由 SP241 链第6步覆盖（native 0/0 + 68/68）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 421（自动续推）build/ 工程报告资产恢复（245 份）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（d7a119f）。G4b 换维度到「记忆-资产漂移终审」。
+  - **发现真实缺口** [BASH:db_wrote_aead.py + db_build_gap.py:输出]：opencode.db 记录 **245** 份 `build/SP*.md` 报告的 write，当前 `build/` 仅存 **1** 份（SP241）——**244 份丢失**。
+  - **恢复** [BASH:db_recover_build.py + land_reports.py:输出]：从 db 提取 write 内容（取最长版本），落地 245 份（含原 SP241），全部非空（size<100 = 0）；抽查 SP240/SP450/SP457 头正确。
+  - **剩余 3 份**（四文件引用但 db 无完整记录）：`ACCEPTANCE.md` 恢复 25 行分片（`build/ACCEPTANCE.md.recovered-fragment.txt`，标注覆盖 268-292）；`delivery.md`/`RISCV-KERNEL-PERF.md` 无 read/write 记录（不可恢复，诚实标注）。
+  - **验证** [BASH:find build -name "SP*.md":输出]：`build/` 现有 **245** 份 SP 报告。
+  - 偏差自纠 2 项：① 初版引用审计正则把 `.opencode/tmp/`（gitignore 临时目录）判为 MISSING（误报）→ 区分临时 vs 工程资产；② 正则把 `cmake/ctest` 等拼接误判 → 改精确匹配。
+  - 诚实边界：`build/` 为 gitignore（报告不入库）；`ACCEPTANCE.md` 仅部分恢复；`delivery.md`/`RISCV-KERNEL-PERF.md` 不可恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
