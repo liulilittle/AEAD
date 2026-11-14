@@ -12,10 +12,17 @@
 - [x] SP240：`aead_ranges_overlap` 回归修复（恢复严格语义，含注释与变异红→绿）；`build-deliver` ctest 124/124、`build-deliver-asio` 123/123、`perf-floor-gate.sh` SUMMARY: PASS，fingerprint `d5763e75ed2a787578d1198b731d92a9d6d601130dc166e2f7012c0b05d724f2`。
 - [x] SP457 soft SHA-3/Keccak FIPS 202：KAT OK，报告 `build/SP457-SOFT-SHA3-FIPS202.md`。
 
-## 当前唯一开放任务：SP241（SVE2 SHA-256 内核直接 KAT）
-**阻塞**：源树 `src/ tests/ include/ CMakeLists.txt` 全缺；所有编译/ctest/objdump/变异均不可执行。
+## 当前状态（2026-11-14 更新）
 
-### 定案（事故前审计结论，待树恢复后落地）
+- [x] **SP241 已完成**：源树已恢复；`run_sp241_checks.sh` **ALL SP241 CHECKS GREEN**（4 ctest 入口 + 320 SVE 指令 + 变异 RED→GREEN + native 68/68 + perf-floor-gate SUMMARY: PASS）；报告 `build/SP241-SVE2-SHA256-KAT.md`。
+- [x] **树恢复完成**：`build-deliver` native ctest **68/68**；`build-deliver-aarch64` ctest **66/66**（-j8 并行 579s）；SP241 验证链全绿。
+- [x] **资产恢复**：db 恢复 245 份 `build/SP*.md` 报告（镜像入 `docs/reports/`）+ 24 份 `scripts/` + `tests/digest/tier_probe.h` + `tests/arm` 两测试。
+- [x] **缺口修复**：SP157（XTS parity 加 NEON，变异证真执行）；SVE2 ChaCha20 定案（标量不接分发，SP90 判据）；aead.h umbrella 措辞；`.recovered` 索引。
+- [x] **文档覆盖**：公共 API 文档 52→16 未文档化（余 16 为流式通配语义覆盖）；补 sm3_batch/KDF/DSA/TLS 调度/ascon 等。
+
+**诚实边界（长期）**：真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4、MSVC 路径、qemu 模拟非真硅片——均 G1 结构性未验证。
+
+### 历史：SP241 定案（事故前审计结论，已落地）
 - 缺口：`aead_arm_sve2_sha256_blocks`（`src/arm/sve2_kernels.c:404`）编进 `libaead.a`（`CMakeLists.txt:453` `-march=armv8.2-a+sve2`）但**零产品调用、零测试调用**；`scripts/isa-dead-kernel.py:75-81` 已登记 `KNOWN_DEAD`，SP90/`build/ACCEPTANCE.md:275-281` 定案「实现存在但不接（SVE 仅向量化消息扩展，SHA-CE 是 wired 加速）」——属 compiled-but-never-selected 正确性盲区。
 - 三处产品源码编辑（树恢复后由 `apply_sp241.py` 幂等落地）：
   1. `src/arm/aead_arm_internal.h`：在 `int aead_arm_sve2_available(void);` 后补 `void aead_arm_sve2_sha256_blocks(uint8_t state[32], const uint8_t *data, size_t nblocks);`

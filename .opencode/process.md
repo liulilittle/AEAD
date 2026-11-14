@@ -1246,6 +1246,14 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：qemu 模拟（非真硅片）；pq_slhdsa 579s 为 qemu 模拟耗时；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 440（自动续推）plan.md 状态刷新**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（a0d17ee）。G4b 换维度到「方案文件时效性」。
+  - **缺口** [READ:plan.md:15-16]：plan.md 顶部仍写「当前唯一开放任务：SP241，阻塞：源树全缺」——与当前状态（树已恢复、SP241 全绿、68/68+66/66）**严重不符**。
+  - **修复**（W3 备份 `backups/plan.md.*.pre-status`）：新增「当前状态（2026-11-14 更新）」段（SP241 完成/树恢复/资产恢复/缺口修复/文档覆盖 + 诚实边界），原「定案」段降级为「历史：SP241 定案（已落地）」。
+  - **验证** [BASH:head -22 plan.md:输出]：状态段准确反映当前；111→118 行；历史审计档案保留。
+  - **变异测试**：本轮无被测实现改动（纯方案文档），不适用。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：R12 性能为混合结果（轮 413）；MSVC 路径未验证；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
