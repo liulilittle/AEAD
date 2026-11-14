@@ -77,3 +77,5 @@
 - ㊿**补十四 / ASan+UBSan 构建验证（轮 358）**：-DAEAD_SANITIZE=ON -DAEAD_BUILD_SHARED=ON 构建 0 error 0 warning；ASan ctest 65/65 全绿 + aead_diff Passed（161s）；constant_time 失败为计时噪声（self-vs-self control 0/5 rounds flagged，无 sanitizer 报告，与 D-492-c 一致）；pq_slhdsa ASan 下超时（>200s，ASan 慢）。经验：① ASan 下计时类测试（constant_time）必失败，须区分内存错误 vs 计时噪声（判据：sanitizer 报告有无 + 控制组是否误标）；② pq_slhdsa 在 ASan 下极慢，须单独排除；③ ASan 仅 native（交叉构建无 ASan）。
 
 - ㊿**补十五 / shared 库 + install-consume 门控（轮 359）**：-DAEAD_BUILD_SHARED=ON 构建 0/0，产物 libaead.a+libaead_shared.so，install 32 头文件；install-consume.sh PASS（config/version/32 头文件/C+C++ 目标/consumer 2/2）；install-consume-selftest 7/7（baseline rc=0 + 5 负控全 rc=1 + 恢复 rc=0）。经验：install-consume 门控是下游可消费性的真门（in-tree 测试全绿≠installed package 可用，T98 已证）；负控 selftest 验证门控活性（改坏一处必须 rc=1）。
+
+- ㊿**补十六 / 跨架构输出一致性（轮 360）**：tests/cross_arch_identity/cross_arch_identity.c 是跨架构输出一致性探针（FNV 摘要），由 scripts/cross-arch-identity.sh 驱动（需 build/wsl-release-* 目录，恢复树不存在）。自建等价 7 架构探针（x86/aarch64/arm32-crypto/arm32-portable/riscv64/ppc64le/s390x/mips64）全部与 x86 逐字节一致（IDENTICAL）——9 算法族摘要全同。经验：① 跨架构一致性是单架构测试无法覆盖的盲区（portable reference 差异）；② 恢复树脚本引用的构建目录可能不存在，须自建等价探针覆盖其验证目标；③ 7 架构字节一致是强互操作证据。
