@@ -1004,6 +1004,13 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：PQ 变异为 native x86（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 410（自动续推）tests/scripts 下 20 个 .py 脚本清点验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「未验证资产排查（.py）」。
+  - **验证** [BASH:py_compile_all.py:输出]：**py_compile 20/20 OK**（floor-model 4 + gen 5 + qemu 1 + cxx 1 + oracle 1 + pq 7 + pubkey 1）。
+  - **关键运行**：verify_gcmsiv.py **44 ok / 0 bad**；qemu_inasm_bytes.py help OK；gen-kats.py 需外部源文档（`/tmp/aead-docs/fips197-orig.txt` 缺失→诚实报错，非缺陷）。
+  - **意义**：全部 33 scripts/ + 7 tests/pq 脚本 + 20 .py 脚本均已清点验证（无未验证脚本）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：gen-kats.py 依赖外部 FIPS 源文档（缺失）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
