@@ -109,3 +109,5 @@
 - ㊿**补三十 / digest-ship-check.sh 验证（轮 374）**：验证 digest 层 11 个 TU（md5/sha1/sha256/sha512/sha3/blake2/digest_api + x86 shani/avx2/avx512）以 shipped flags（-O3 -DNDEBUG -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-align -Wstrict-prototypes -Wmissing-prototypes）编译。结果：RESULT PASS（0 error/0 warning）。经验：① 交付编译检查须用 shipped flags（无 AEAD_TESTING、无 test harness include）；② 仅覆盖 x86_64 digest TUs；ARM/RISCV digest 后端未覆盖。
 
 - ㊿**补三十一 / thread-safety.sh TSan 验证（轮 375）**：TSan 构建（749 instrumentation points），test_aead_thread_safety 4 run/4 passed/0 failed；halt_on_error=1 下 exit 0（无 race）。经验：① TSan 默认 exit 0 即使有 race；门控必须用 halt_on_error=1 + exit status（非日志抓取）；② 注入 race 时 halt_on_error exit 66（红证）。边界：仅覆盖 test_aead_thread_safety 4 用例；真机多节点并发未验证。
+
+- ㊿**补三十二 / backend-gate-selftest.sh 验证（轮 376）**：3 步红/绿证据：① 默认无 hook 必须 FAIL；② --allow-missing-backend-report 豁免 PASS；③ probe 报告 soft 时 PASS 无豁免。qemu64 无 AES/PCLMUL/AVX 指令（静态+动态 0 hits）；后端门控 soft confirmed（calls=1 distinct=1）。经验：① 门控自测须证明「无 hook 时 FAIL」（否则门控形同虚设）；② 豁免路径须有 loud banner；③ scanner capability 须单独证明（--positive-control）。
