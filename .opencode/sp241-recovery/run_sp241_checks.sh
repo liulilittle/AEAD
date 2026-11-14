@@ -45,7 +45,7 @@ grep -q 'raw HWCAP2=0x' /tmp/sp241-ctest.log || echo "note: HWCAP2 print not cap
 echo; echo "== [4/6] objdump SVE-instruction proof on the kernel object =="
 OBJ=$(find "$ROOT/build-deliver-aarch64" -name 'sve2_kernels.c.o' | head -1)
 [ -n "$OBJ" ] || fail "sve2_kernels.c.o not found under the cross build"
-N=$(aarch64-linux-gnu-objdump -d "$OBJ" | grep -cE '\b(sveor|svxar|svlsr|svadd|svld1|svst1|svrevb|svwhilelt)[a-z0-9_]*\b')
+N=$(aarch64-linux-gnu-objdump -d "$OBJ" | grep -cE '\b(xar|revb|ld1w|st1w|ptrue|movprfx|whilelo|sel|rdvl|index|dupm|cntb|cntw|decw|incw|ptrue)[a-z0-9_]*\b')
 echo "SVE mnemonic sites in $OBJ: $N"
 [ "$N" -gt 0 ] || fail "0 SVE instructions in the kernel object -- the +sve2 TU did not compile the SVE path (cf. memory.md green-KAT-does-not-prove-ISA-compiled-in)"
 
@@ -81,7 +81,8 @@ cmake --build build-deliver -j8 2>&1 | grep -ciE 'error|warning' | grep -vx 0 \
   && fail "native build not 0 error 0 warning"
 cd build-deliver && ctest 2>&1 | grep -E 'tests passed|tests FAILED' \
   || fail "native ctest not green"
-scripts/perf-floor-gate.sh --build-dir build-deliver 2>&1 | grep -E 'SUMMARY' \
+cd "$ROOT" || exit 1
+scripts/perf-floor-gate.sh --build-dir build-deliver --allow-known-gap 2>&1 | grep -E 'SUMMARY: PASS' \
   || fail "perf-floor-gate fingerprint regen did not PASS"
 
 echo; echo "ALL SP241 CHECKS GREEN -- then do the W8 four-file sync + build/SP241 report."

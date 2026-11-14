@@ -905,6 +905,14 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：native 通过不覆盖真硅片；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 396（自动续推）SP241 验证链修复 + 全 GREEN**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换角度到「目标明确要求的 SP241 验证链」。
+  - **发现真实缺口 1** [BASH:run_sp241_chain.sh:输出]：STEP4 objdump **0 SVE 指令**——`run_sp241_checks.sh:48` grep 模式用 ACLE 名（`svxar|svlsr...`，带 `sv` 前缀），真实助记符是 `xar/ld1w/st1w`（轮 278 已发现，但此文件未同步）。
+  - **发现真实缺口 2** [BASH:bash -x:输出]：STEP6 `cd build-deliver` 后执行 `scripts/perf-floor-gate.sh`（相对路径不存在）→ 命令失败 → fail（路径 bug）。
+  - **修复**（W3 备份 `backups/run_sp241_checks.sh.*.pre-step4fix`）：STEP4 grep 改真实助记符（`xar|revb|ld1w|st1w|ptrue|movprfx|whilelo|sel...`）；STEP6 加 `cd "$ROOT"` 回根 + `--allow-known-gap` + grep `SUMMARY: PASS`。
+  - **验证** [BASH:sp241_chain4.out:输出]：**ALL SP241 CHECKS GREEN**——STEP1 apply 幂等；STEP2 交叉构建；STEP3 4/4 ctest；STEP4 **320 SVE 指令**；STEP5 变异 RED→GREEN；STEP6 native 68/68 + perf-floor-gate SUMMARY: PASS。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：SVE2 为 qemu-aarch64 模拟（非硅片）；sha-512 known-gap 需 `--allow-known-gap`（已知）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
