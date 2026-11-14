@@ -1181,6 +1181,15 @@
   - 偏差自纠 1 项：初版 census 用 `grep -v 定义文件` 致 static 函数假阳性 232 → 改「同文件非定义行 + 其他文件」→ 0 真零引用。
   - 诚实边界：static 同文件调用检查依赖行首正则（可能漏宏调用形态）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 432（自动续推）`.recovered` 残留文件审计**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（f4a15c1）。G4b 换维度到「残留快照审计」。
+  - **审计** [BASH:find_recovered.py:输出]：全树 4 个 `.recovered` 文件（internal.h / sve2_kernels.c / cmakelists.txt / ACCEPTANCE 片段）。
+  - **差异核对** [BASH:diff_recovered.py + cmp_decls.py:输出]：`aead_arm_internal.h.recovered`（124 行）是**更旧快照**（当前 187 行），唯一独有符号 `aead_chacha20_xor_arm`（旧分发设计，轮 430 已定案不接）；`sve2_kernels.c.recovered` ChaCha20 同样 0 SVE → **无未合并的有效内容**。
+  - **不参与构建** [BASH:check_rec_ref.py:输出]：CMake/脚本**零引用** `.recovered`（命中均为注释/文档）。
+  - **处置**：写 `RECOVERED_FILES.md`（清单/核对结论/使用约定），入库（f13c0a3）。
+  - **变异测试**：本轮无被测实现改动（纯文档），不适用。
+  - 偏差自纠：1 项——write 工具相对路径解析致文件写入 `.opencode/` → mv 修正。
+  - 诚实边界：`.recovered` 为只读历史档案（未删除，防丢）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

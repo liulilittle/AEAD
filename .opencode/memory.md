@@ -204,3 +204,5 @@
 - ㊿**补八十六 / SVE2 ChaCha20 定案（轮 430）**：分析：aead_arm_sve2_chacha20 与 chacha20_block_core SVE intrinsic=0（唯一命中是注释文字）；SVE 全在 sha256_compress_sve（30）。.recovered 版同构 → 从未向量化。定案：标量实现名为 SVE2 + 原注释虚假声称 svcntw 分组 → C11；不接分发（同 SP90：标量胜不过 4-way NEON）。修复：注释改为陈述事实（SCALAR/非 SVE2/刻意不接/SVE2 工作在 sha256_compress_sve）；双构建 0 诊断。经验：① 函数名含 ISA 后缀不证明用了该 ISA，须 intrinsic 计数实证；② 注释自称 recovered/reimplemented 时须核对实现与声明一致性（C11）；③ 标量内核接入分发只会选到更慢路径（SP90 判据）。
 
 - ㊿**补八十七 / 内核-分发-测试三方对账（轮 431）**：审计 584 个 src/ 内部 aead_* 定义符号的引用（同文件非定义行 + 其他文件）→ 0 真零引用。关键：sve2_chacha20 无分发（轮 430 一致）；xts_ce_bulk 分发+测试闭环（轮 429）；sha256_compress_sve static L312 同文件调用接线。经验：① 符号覆盖审计须区分 static（同文件调用）与外部符号；② 排除定义文件会误杀 static 调用点（初版 232 假阳性）；③ 三方对账（内核定义→分发引用→测试引用）是静默缺口的有效探测。
+
+- ㊿**补八十八 / .recovered 残留审计（轮 432）**：全树 4 个 .recovered 文件（internal.h/sve2_kernels.c/cmakelists.txt/ACCEPTANCE 片段）均为更旧快照；唯一独有符号 aead_chacha20_xor_arm（旧分发，轮 430 已定案不接）→ 无未合并有效内容；CMake/脚本零引用（不参与构建）。处置：写 RECOVERED_FILES.md 索引入库（f13c0a3）。经验：① 历史快照须显式标注「非当前事实 + 不参与构建」；② 符号级差异核对可证明当前树未遗漏有效内容；③ write 工具相对路径可能解析到 .opencode/（须核对落点）。
