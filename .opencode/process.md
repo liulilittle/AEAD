@@ -899,6 +899,12 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：设计文档与实现的命名差异不影响产品；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 395（自动续推）native pq_slhdsa 完整运行验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换角度对照「aarch64 超时缺口」。
+  - **验证** [BASH:run_slhdsa_native.sh:输出]：**harness 9 run / 9 passed / 0 failed**（native 完整运行，rc=0）。
+  - **对照结论**：aarch64 交叉 ctest 的 `pq_slhdsa` 缺口确认为 **qemu 模拟环境限制**（native 完整通过；qemu-aarch64 下 SLH-DSA 超 900s 预算）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：native 通过不覆盖真硅片；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

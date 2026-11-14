@@ -147,3 +147,5 @@
 - ㊿**补四十九 / oracle-selfcheck.sh 复现验证（轮 393）**：FAIL=0——46 算法全 PASS/UNSUPPORTED（sm4-gcm/sm4-ccm UNSUPPORTED，OpenSSL 无此特性）；无 other_err / selfcheck 失败。经验：① oracle 自检须区分 PASS（成功+round-trip）与 UNSUPPORTED（文档化不支持）；② 其他错误即 FAIL（不得静默）；③ UNSUPPORTED 反映本地 OpenSSL 构建能力（非产品缺陷）。
 
 - ㊿**补五十 / check-missing + docs 引用一致性（轮 394）**：check-missing.sh missing count 0（公开 API 全有定义）；docs 18 引用脚本 17 存在。1 缺口：docs/superpowers/specs/.../isa-perf-design.md:53 引用 scripts/floor-model.sh（脚本形式），实际实现为目录 scripts/floor-model/（含 x86_gcm_model_output.txt 等 7 文件）——命名差异非缺陷。经验：① docs 引用核对须区分「设计文档（specs/plans 意图）」与「活文档（实际交付）」；② 设计文档的产出命名可能与实现不同（目录 vs 脚本）；③ check-missing 验证公开 API 声明/定义一致性（missing=0）。
+
+- ㊿**补五十一 / native pq_slhdsa 完整运行（轮 395）**：native harness 9 run / 9 passed / 0 failed（rc=0）。对照结论：aarch64 ctest 的 pq_slhdsa 缺口确认为 qemu 模拟环境限制（native 完整通过）。经验：① 交叉/qemu 超时缺口须用 native 完整运行对照确认（区分环境限制与产品缺陷）；② SLH-DSA 12 参数集在 qemu 模拟下远超 900s 预算；③ native 通过不覆盖真硅片。
