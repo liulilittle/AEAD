@@ -133,3 +133,5 @@
 - ㊿**补四十二 / build-all clang 同型缺陷修复（轮 386）**：发现 clang 阶段两处同型缺陷：① sm3_avx2.c:117/171 `-Wcast-align`（_mm256_loadu/storeu 直接转 uint32_t*，同型于轮 352 sm3_batch.c）；② aesni_seed.c:139/147 死函数 seed_s0/seed_s1（clang -Wunused-function）。修复：sm3_avx2.c 改 memcpy + 加 string.h；aesni_seed.c 删死代码。验证：clang 68/68 全绿；变异 M1 重引入死函数 RED/restore GREEN PROVEN。另：pkcs7_unpad_is_constant_time 在 build-all 并行阶段假红（t2≈2000），直接运行 3/3 PASS（t2 0.00-1.17）——负载噪声非产品缺陷。经验：① clang -Werror 比 gcc 更严，须双编译器验证（-Wcast-align/-Wunused-function）；② 同型缺陷须全树排查（sm3_batch→sm3_avx2）；③ 计时测试在负载下可假红，须隔离复跑对照。
 
 - ㊿**补四十三 / build-all aarch64 交叉阶段验证（轮 387）**：aarch64 交叉构建成功；ctest 65/66 Passed / 0 Failed。唯一缺 pq_slhdsa——SLH-DSA 签名固有昂贵（native ~426s，设计预算 900s，见 tests/pq/CMakeLists.txt:23-28），qemu-aarch64 模拟下更慢超 900s——已知环境限制非产品缺陷。经验：① qemu 模拟下慢测试（PQ）可能超 ctest 预算，须与 native 对照；② SLH-DSA 12 参数集 hypertree 签名是固有开销，预算须显式（AEAD_TEST_TIMEOUT_SECONDS）；③ 交叉构建验证须区分「产品缺陷」与「模拟环境限制」。
+
+- ㊿**补四十四 / install-consume-selftest.sh 验证（轮 388）**：RESULT 7 as expected / 0 unexpected——基线 rc=0；5 负控（config 未装/版本不符/C++ 目标名错/VERSION 空/头文件未装）全 rc=1；恢复后基线 rc=0。经验：① gate 须有负控证明非空转（每个缺陷曾真实存在）；② 负控恢复后须复跑基线（证明无残留）；③ install-consume 验证包导出/版本/目标名/头文件 4 类契约。
