@@ -83,7 +83,7 @@ if command -v openssl >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1; then
         -lssl -lcrypto -lpthread || fail "oracle build failed"
     # The real-handshake exporter vectors are random, so the regenerated file
     # is written next to the committed one and only checked for structure.
-    python3 "${BUILD_DIR}/gen_oracle_vectors.py" "${ORACLE}" \
+    python3 "${ROOT_DIR}/scripts/gen_oracle_vectors.py" "${ORACLE}" \
         "${BUILD_DIR}/sp5_tls_oracle.regen.h" "${CERT}" "${KEY}" \
         >/dev/null || fail "oracle vector regeneration failed"
     for case in tls12_empty tls12_context tls13_empty tls13_context; do
@@ -92,7 +92,7 @@ if command -v openssl >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1; then
     done
     echo "   oracle exporter vectors: regenerated and parsed OK"
     # The composition vectors are deterministic; they must match byte for byte.
-    python3 "${BUILD_DIR}/gen_vectors.py" \
+    python3 "${ROOT_DIR}/scripts/gen_vectors.py" \
         > "${BUILD_DIR}/sp5_tls_vectors.regen.h" \
         || fail "composition vector regeneration failed"
     if ! diff -q "${BUILD_DIR}/sp5_tls_vectors.regen.h" \
