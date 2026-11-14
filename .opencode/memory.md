@@ -139,3 +139,5 @@
 - ㊿**补四十五 / qemu-refused-selftest.sh 验证（轮 389）**：RESULT PASS——无 manifest 时无 REFUSED（0）；refuse probe 为 plain FAIL(3) x7；fallback/silent probe 为 plain PASS x14。经验：① REFUSED 判定须有 manifest 驱动（无 manifest 时不得误判 REFUSED）；② 期望清单（.expect）是 REFUSED 语义的唯一依据；③ refuse/fallback/silent 三类 probe 须分别验证。
 
 - ㊿**补四十六 / verify-s390x-gate.sh 验证（轮 390）**：GATE WORKS: mutation caught——pristine PASS / mutated FAIL（52 failure lines：aes_soft/aria/camellia 等）/ restored PASS / real src unchanged。经验：① 大端门控负控须变异 aead_load_be32（小端语义）证明非空转；② 负控须验证 real src unchanged（无残留）；③ 变异副本（copy）与真实树隔离。
+
+- ㊿**补四十七 / qemu-sigill-selftest.sh 验证（轮 391）**：RESULT PASS / exit=0——expected traps 2 / refusals 0 / slow 0 / failed 0；后端验证器静态检测 aesenc HITS 1（probe 含 AES 指令被静态扫描捕获）。经验：① SIGILL 分类（traps/refusals/slow）须有红/绿证据；② probe 的 ISA 指令须被静态扫描检出（证明扫描器能力）；③ SIGILL 是 QEMU TCG 行为，非硅片。
