@@ -32,9 +32,10 @@
 | `AEAD_DIGEST_SHAKE256` | 0（XOF） | 任意长度 |
 | `AEAD_DIGEST_BLAKE2B` | 64 | |
 | `AEAD_DIGEST_BLAKE2S` | 32 | |
+| `AEAD_DIGEST_ASCON_HASH256` | 32 | NIST SP 800-232 |
 | `AEAD_DIGEST_COUNT` | — | 哨兵 |
 
-共 **16 个**算法（不含哨兵）。
+共 **17 个**算法（不含哨兵）。
 
 ---
 
@@ -189,6 +190,48 @@ aead_status aead_digest(aead_digest_alg alg, const uint8_t *data,
 | `out_len` | 可为 NULL。定长算法写入摘要大小；XOF 写入 `out_cap` |
 | 线程安全 | 是（内部上下文在栈上，用后清零） |
 | 常数时间 | 是 |
+
+---
+
+## 一次性便捷封装
+
+每个定长算法还有一个专用一次性函数（算法已固化，无需 `aead_digest_alg` 参数）：
+
+```c
+aead_status aead_<alg>(const uint8_t *d, size_t n, uint8_t *out);
+```
+
+| 函数 | 输出 |
+| --- | --- |
+| `aead_md5` | 16 |
+| `aead_sha1` | 20 |
+| `aead_sha224` | 28 |
+| `aead_sha256` | 32 |
+| `aead_sha384` | 48 |
+| `aead_sha512` | 64 |
+| `aead_sha512_224` | 28 |
+| `aead_sha512_256` | 32 |
+| `aead_sha3_224` | 28 |
+| `aead_sha3_256` | 32 |
+| `aead_sha3_384` | 48 |
+| `aead_sha3_512` | 64 |
+| `aead_blake2b` | 64 |
+| `aead_blake2s` | 32 |
+| `aead_sm3` | 32 |
+| `aead_ascon_hash256` | 32 |
+
+两个 XOF 变长，故保留显式长度参数：
+
+```c
+aead_status aead_shake128(const uint8_t *d, size_t n, uint8_t *out,
+                          size_t out_len);
+aead_status aead_shake256(const uint8_t *d, size_t n, uint8_t *out,
+                          size_t out_len);
+```
+
+全部与通用 `aead_digest` 契约一致：`d` 在 `n == 0` 时可为 NULL，输出缓冲
+至少为摘要长度，返回码为 `AEAD_OK`、`AEAD_ERR_NULL_PTR`、
+`AEAD_ERR_INVALID_ARG`、`AEAD_ERR_BUFFER_TOO_SMALL`。
 
 ---
 

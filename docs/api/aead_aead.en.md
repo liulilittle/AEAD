@@ -496,6 +496,20 @@ aead_status aead_gcm_stream_init(aead_gcm_stream *st,
                                  size_t msg_len, int msg_len_known,
                                  size_t tag_len);
 aead_status aead_gcm_stream_init_decrypt(...);
+aead_status aead_eax_stream_init(aead_eax_stream *st,
+                                 const aead_key *key,
+                                 const uint8_t *nonce, size_t nonce_len,
+                                 size_t aad_len, int aad_len_known,
+                                 size_t msg_len, int msg_len_known,
+                                 size_t tag_len);
+aead_status aead_eax_stream_init_decrypt(...);
+aead_status aead_ocb_stream_init(aead_ocb_stream *st,
+                                 const aead_key *key,
+                                 const uint8_t *nonce, size_t nonce_len,
+                                 size_t aad_len, int aad_len_known,
+                                 size_t msg_len, int msg_len_known,
+                                 size_t tag_len);
+aead_status aead_ocb_stream_init_decrypt(...);
 
 /* CCM: lengths must be known, so there is no *_known flag */
 aead_status aead_ccm_stream_init(aead_ccm_stream *st,

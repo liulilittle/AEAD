@@ -33,9 +33,10 @@ instruction the CPU does not advertise. Selection can be pinned with the
 | `AEAD_DIGEST_SHAKE256` | 0 (XOF) | any length |
 | `AEAD_DIGEST_BLAKE2B` | 64 | |
 | `AEAD_DIGEST_BLAKE2S` | 32 | |
+| `AEAD_DIGEST_ASCON_HASH256` | 32 | NIST SP 800-232 |
 | `AEAD_DIGEST_COUNT` | — | sentinel |
 
-**16 algorithms** in total (excluding sentinels).
+**17 algorithms** in total (excluding sentinels).
 
 ---
 
@@ -191,6 +192,50 @@ aead_status aead_digest(aead_digest_alg alg, const uint8_t *data,
 | `out_len` | may be NULL. Written with the digest size for fixed-output algorithms; with `out_cap` for an XOF |
 | Thread safety | yes (the internal context is on the stack and wiped before return) |
 | Constant time | yes |
+
+---
+
+## One-shot convenience wrappers
+
+Each fixed-output algorithm also has a dedicated one-shot function with the
+algorithm baked in, so a caller does not need an `aead_digest_alg` argument:
+
+```c
+aead_status aead_<alg>(const uint8_t *d, size_t n, uint8_t *out);
+```
+
+| Function | Output |
+| --- | --- |
+| `aead_md5` | 16 |
+| `aead_sha1` | 20 |
+| `aead_sha224` | 28 |
+| `aead_sha256` | 32 |
+| `aead_sha384` | 48 |
+| `aead_sha512` | 64 |
+| `aead_sha512_224` | 28 |
+| `aead_sha512_256` | 32 |
+| `aead_sha3_224` | 28 |
+| `aead_sha3_256` | 32 |
+| `aead_sha3_384` | 48 |
+| `aead_sha3_512` | 64 |
+| `aead_blake2b` | 64 |
+| `aead_blake2s` | 32 |
+| `aead_sm3` | 32 |
+| `aead_ascon_hash256` | 32 |
+
+The two XOFs are variable-length and therefore keep an explicit length argument:
+
+```c
+aead_status aead_shake128(const uint8_t *d, size_t n, uint8_t *out,
+                          size_t out_len);
+aead_status aead_shake256(const uint8_t *d, size_t n, uint8_t *out,
+                          size_t out_len);
+```
+
+All of them share the generic `aead_digest` contract: `d` may be NULL when
+`n == 0`, the output buffer must be at least the digest size, and the return
+codes are `AEAD_OK`, `AEAD_ERR_NULL_PTR`, `AEAD_ERR_INVALID_ARG`,
+`AEAD_ERR_BUFFER_TOO_SMALL`.
 
 ---
 
