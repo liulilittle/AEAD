@@ -125,3 +125,5 @@
 - ㊿**补三十八 / audit-a-fixdiff.sh 历史备份缺失（轮 382）**：audit-a-fixdiff.sh 引用备份目录 .opencode/backups/perf-floor-gate-fix-20261025-120510 不存在（该备份来自 10-25 事故前树，恢复时未带入）。当前脚本状态：bash -n perf-floor-gate.sh SYNTAX_OK；SHA/diff 无法执行（备份缺失）。经验：① 历史审计工具的备份锚点在恢复库中可能不可用，须诚实标注；② 非产品代码路径的脚本缺失不影响产品正确性；③ 备份目录命名须含日期戳（如 perf-floor-gate-fix-YYYYMMDD-HHMMSS）。
 
 - ㊿**补三十九 / oracle-diff.sh 候选 CLI 缺失（轮 383）**：oracle-diff.sh 需候选 CLI（讲 tests/oracle/PROTOCOL.md 线协议），但树中无候选 CLI（.opencode/tmp/recovered_candidates 为空；ossl_oracle 是 OpenSSL oracle 非候选）。经验：① oracle-diff 工具须配套候选 CLI（否则无法执行差分）；② 线协议规范在 tests/oracle/PROTOCOL.md（唯一规范）；③ 工具缺口非产品缺陷，须诚实标注。
+
+- ㊿**补四十 / qemu-smoke.sh 验证（轮 384）**：RESULT PASS——11 cases 全 PASS（x86_64 7 CPU + aarch64 4 CPU）。qemu_smoke.c 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）。经验：① QEMU 矩阵前置检查须独立于被测库（否则工具链故障误判为密码学故障）；② 每个 qemu-matrix 用的 CPU 模型都须冒烟；③ 冒烟是归因前提（失败时后续密码学失败不可归因）。
