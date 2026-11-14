@@ -976,6 +976,12 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：独立构建为 native x86（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 406（自动续推）build-all --quick --no-qemu（负载噪声复现）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换角度到「build-all quick 跳过路径」。
+  - **运行** [BASH:run_build_all_quick.sh:输出]：`gcc release native` 阶段 `pkcs7_unpad_is_constant_time` 失败（负载噪声，同轮 386）；**隔离复跑 3/3 OK**（0/5 或 2/5 flagged，多数投票 ≤2 不触发）。
+  - **判定**：build-all 并行时计时测试假红——**机器负载噪声**（非产品缺陷）；多数投票（≥3/5）提供保护。
+  - **偏差自纠**：无（一次性判定正确）。
+  - 诚实边界：负载噪声为环境因素；`pkcs7` 计时测试在重负载下边缘敏感（2/5 flagged）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

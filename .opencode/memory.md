@@ -171,3 +171,5 @@
 - ㊿**补六十一 / PQ sanitize 构建验证（轮 404）**：mldsa：ASan+UBSan 0/0；11/11 测试；stress 0/6000 failures。slhdsa：keygen 120 + siggen 24 + sigver 24 KAT 全 ok；ASan/UBSan clean。经验：① PQ 实现须独立 sanitize 构建（共享树 x86 bench 无法 ASan 链接）；② ML-DSA stress 须覆盖 3 参数集 ×2000 轮；③ SLH-DSA KAT 覆盖 keygen/siggen/sigver 三阶段。
 
 - ㊿**补六十二 / build_mldsa_standalone.sh 验证（轮 405）**：harness 11 run / 11 passed / 0 failed（rc=0）。经验：① PQ 实现须可独立于 CMake 树构建（最小源集 + harness）；② 独立构建是 sanitize/standalone 验证的基础；③ ML-DSA 11 项测试含 KAT/负路径/确定性/prehash。
+
+- ㊿**补六十三 / build-all quick 负载噪声复现（轮 406）**：build-all --quick --no-qemu 的 gcc 阶段 pkcs7_unpad_is_constant_time 假红；隔离复跑 3/3 OK（0/5 或 2/5 flagged，多数投票 ≥3 才触发）。经验：① 计时测试在并行构建负载下边缘敏感（2/5 flagged）；② 多数投票（CT_ROUNDS=5，≥3 触发）提供噪声保护；③ 负载噪声须隔离复跑确认（不得报产品缺陷）。
