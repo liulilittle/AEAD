@@ -1190,6 +1190,13 @@
   - 偏差自纠：1 项——write 工具相对路径解析致文件写入 `.opencode/` → mv 修正。
   - 诚实边界：`.recovered` 为只读历史档案（未删除，防丢）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 433（自动续推）补 `aead_sm3_batch` 公共文档（en/zh）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（76420f7）。G4b 换维度到「公共 API 文档覆盖」。
+  - **缺口** [BASH:hdr_doc2.py:输出]：29 个公共头中 **28 有文档**，唯一缺口 `aead_sm3_batch.h`（已安装公共 API，`install(DIRECTORY ... PATTERN "*.h")`）。
+  - **产出** [WRITE:docs/api/aead_sm3_batch.en.md + .zh.md]：3825B/2667B，覆盖全部 5 个函数 + 3 常量 + 流式上下文 + 示例。
+  - **验证** [BASH:verify_final.py:输出]：5/5 符号与头一致（头有文档无 = 0）；0 URL；0 include 块（符合既有惯例）；en/zh 配对；doc 门禁 PASS。
+  - 偏差自纠 2 项：① 初版示例含伪造 URL → 删除；② 示例块含 `#include` 违反既有惯例（既有文档无任何含 include 的块）→ 移除。
+  - 诚实边界：`check-doc-snippets.sh` 只扫 `docs/snippets/`，不覆盖 `docs/api/`（新文档无自动校验）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

@@ -206,3 +206,5 @@
 - ㊿**补八十七 / 内核-分发-测试三方对账（轮 431）**：审计 584 个 src/ 内部 aead_* 定义符号的引用（同文件非定义行 + 其他文件）→ 0 真零引用。关键：sve2_chacha20 无分发（轮 430 一致）；xts_ce_bulk 分发+测试闭环（轮 429）；sha256_compress_sve static L312 同文件调用接线。经验：① 符号覆盖审计须区分 static（同文件调用）与外部符号；② 排除定义文件会误杀 static 调用点（初版 232 假阳性）；③ 三方对账（内核定义→分发引用→测试引用）是静默缺口的有效探测。
 
 - ㊿**补八十八 / .recovered 残留审计（轮 432）**：全树 4 个 .recovered 文件（internal.h/sve2_kernels.c/cmakelists.txt/ACCEPTANCE 片段）均为更旧快照；唯一独有符号 aead_chacha20_xor_arm（旧分发，轮 430 已定案不接）→ 无未合并有效内容；CMake/脚本零引用（不参与构建）。处置：写 RECOVERED_FILES.md 索引入库（f13c0a3）。经验：① 历史快照须显式标注「非当前事实 + 不参与构建」；② 符号级差异核对可证明当前树未遗漏有效内容；③ write 工具相对路径可能解析到 .opencode/（须核对落点）。
+
+- ㊿**补八十九 / 补 aead_sm3_batch 公共文档（轮 433）**：缺口：29 个公共头唯一无文档的是 aead_sm3_batch.h（已安装公共 API）。产出 en/zh 文档（5 函数+3 常量+流式上下文+示例）；验证 5/5 符号一致、0 URL、0 include 块。经验：① 写文档前先核对既有同类文档的代码块惯例（声明块不带 include、示例无 URL）；② 公共头文档覆盖须用「头清单 vs 文档清单」对账（hdr_doc 模式）；③ check-doc-snippets.sh 只扫 docs/snippets/ 不覆盖 docs/api/。
