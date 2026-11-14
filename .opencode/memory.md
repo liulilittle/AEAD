@@ -175,3 +175,5 @@
 - ㊿**补六十三 / build-all quick 负载噪声复现（轮 406）**：build-all --quick --no-qemu 的 gcc 阶段 pkcs7_unpad_is_constant_time 假红；隔离复跑 3/3 OK（0/5 或 2/5 flagged，多数投票 ≥3 才触发）。经验：① 计时测试在并行构建负载下边缘敏感（2/5 flagged）；② 多数投票（CT_ROUNDS=5，≥3 触发）提供噪声保护；③ 负载噪声须隔离复跑确认（不得报产品缺陷）。
 
 - ㊿**补六十四 / build-wsl debug native（轮 407）**：debug 构建成功；ctest 67/68 Passed / 0 Failed（pq_slhdsa 因 -O0 极慢未跑完，环境限制）。经验：① debug -O0 下 PQ 签名极慢，须预期超时；② debug 构建验证须与 release 对照（release 已全绿）；③ 未跑完的测试须诚实标注（不得报全绿）。
+
+- ㊿**补六十五 / native release ctest 全量验收（轮 408）**：100% tests passed, 0 tests failed out of 68（rc=0）——目标「cmake+ctest 全绿」直接证据。经验：① 全量 ctest 是目标核心验收项（须定期复跑确认无回归）；② 68/68 覆盖 soft/modes/aead/api/digest/pq/pubkey/cxx 全部套件；③ native 全绿不覆盖交叉（aarch64 65/66，pq_slhdsa 环境限制）。

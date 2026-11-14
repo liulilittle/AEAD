@@ -988,6 +988,12 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：debug 构建为 native x86（非真硅片）；`pq_slhdsa` 未跑完；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 408（自动续推）native release ctest 全量验收**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换角度到「目标直接证据」。
+  - **验证** [BASH:ctest:输出]：**100% tests passed, 0 tests failed out of 68**（native release，rc=0）。
+  - 关键点：目标「最终 cmake+ctest 全绿」的**直接证据**（68/68）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：native x86（非真硅片）；交叉/aarch64 65/66（pq_slhdsa 环境限制，轮 387）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
