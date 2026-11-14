@@ -892,6 +892,13 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：oracle 为 OpenSSL（非独立实现）；UNSUPPORTED 反映本地 OpenSSL 构建能力；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 394（自动续推）check-missing.sh + docs 脚本引用一致性**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换角度到「docs 引用一致性」。
+  - **check-missing.sh PASS** [BASH:run_check_missing_docs.sh:输出]：missing count 0（公开 API 声明全有定义）。
+  - **docs 引用核对**：18 个 docs 引用的脚本中 17 个存在；**1 个缺口**——`docs/superpowers/specs/2026-10-24-isa-perf-design.md:53` 引用 `scripts/floor-model.sh`（脚本形式），实际实现为**目录** `scripts/floor-model/`（含 `x86_gcm_model_output.txt`/`x86_costs.py` 等 7 文件）。
+  - **判定**：设计文档（specs/plans）描述意图（`.sh`），实际交付为目录（含模型输出）——**命名差异，非缺陷**（活文档 `docs/perf-floor-gate.md:76` 引用的 `x86_gcm_model_output.txt` 存在）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：设计文档与实现的命名差异不影响产品；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
