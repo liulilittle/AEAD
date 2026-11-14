@@ -1,0 +1,802 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# SP4: src/sp4 is a shared tree; any one of the new ISA options pulls it in.
+# The per-ISA kernel files are additionally guarded by their own compiler
+# macros, so a build for one ISA links only the kernels for that ISA.
+set(AEAD_SP4_ANY OFF)
+if(AEAD_ARCH_RISCV64 OR AEAD_ARCH_PPC64LE OR AEAD_ARCH_S390X OR
+   AEAD_ARCH_MIPS64 OR AEAD_ARCH_LOONGARCH64)
+    set(AEAD_SP4_ANY ON)
+endif()
+
+# ---------------------------------------------------------------------------
+# Language standards: C99 strictly, C++11 for the header-only wrapper
+# ---------------------------------------------------------------------------
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+endif()
+
+set(AEAD_NET_SOURCES "")
+if(AEAD_BUILD_ASIO)
+    file(GLOB AEAD_NET_SOURCES CONFIGURE_DEPENDS "${AEAD_SRC_DIR}/net/*.c")
+endif()
+
+# Async usability layer: a separate static target so the default build of
+# libaead.a stays pure C99 with no C++ runtime dependency.
+set(AEAD_ASYNC_SOURCES "")
+if(AEAD_BUILD_ASYNC)
+    file(GLOB AEAD_ASYNC_SOURCES CONFIGURE_DEPENDS "${AEAD_SRC_DIR}/async/*.cpp")
+endif()
+
+set(AEAD_SOURCES
+    ${AEAD_CORE_SOURCES}
+    ${AEAD_SOFT_SOURCES}
+    ${AEAD_MODES_SOURCES}
+    ${AEAD_AEAD_SOURCES}
+    ${AEAD_X86_SOURCES}
+    ${AEAD_ARM_SOURCES}
+    ${AEAD_SP4_SOURCES}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        set(AEAD_CT_FLAGS -fno-builtin-memcmp -fno-builtin-memcpy)
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
+# Per-file ISA flags for accelerated translation units
+# ---------------------------------------------------------------------------
+function(aead_apply_isa_flags target)
+    if(MSVC)
+        include(msvc_arch_props)
+        foreach(src IN LISTS ARGN)
+            aead_msvc_arch_options("${src}" _opts)
+            if(_opts)
+                # Source-file properties are directory scoped and therefore
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        elseif(_name MATCHES "^aesni_.*\\.c$")
+            set(_opts -maes -msse4.1)
+        elseif(_name MATCHES "_ce\\.c$" OR _name MATCHES "_neon\\.c$" OR
+               _name MATCHES "^ghash_pmull\\.c$" OR
+               _name STREQUAL "arm_digest_cpu.c")
+            # Controlled by the cross toolchain file (-march=armv8-a+crypto).
+            # sha512_ce.c needs FEAT_SHA512, which gcc gates behind +sha3
+            # (the SHA-512 extension ships in the SHA3 feature group); plain
+            # +crypto does NOT enable vsha512hq_u64 and fails to compile.
+            #
+            # arm_digest_cpu.c emits no crypto instruction -- it only calls
+            # getauxval -- but it is gated on __ARM_FEATURE_CRYPTO so that the
+            # capability query and the kernels it authorises are compiled under
+            # exactly the same conditions.  Without this it silently compiled to
+            # the "return 0" stub and the ARM32 SHA-1/SHA-256 CE kernels were
+            # unreachable even on a CPU that advertises them (found by comparing
+            # executed work on cortex-a15 vs max: identical, i.e. never used).
+            if(AEAD_ARCH_ARM32)
+                # AArch32 keeps the ARMv7-A base ISA (so nothing ARMv8-only
+                # leaks into the object) and enables the crypto extension
+                # through the FPU selection instead.  This is what lets the
+                # assembler encode AESE/AESD/AESMC/VMULL.P64 while the same
+                # binary still runs on a plain ARMv7-A core -- the runtime
+                # HWCAP2 check decides whether the kernel may be called.
+                set(_opts -march=armv7-a -mfpu=crypto-neon-fp-armv8)
+            elseif(_name STREQUAL "sha512_ce.c")
+                set(_opts -march=armv8.2-a+sha3)
+            elseif(_name STREQUAL "sha3_sm3_ce.c")
+                # FEAT_SHA3 (eor3/rax1/xar/bcax) and FEAT_SM4 (vsm3*).  gcc 13
+                # has no "+sm3" modifier: __ARM_FEATURE_SM3 is defined by
+                # +sm4, which is what gates the SM3 half of this file.  Without
+                # these the whole translation unit compiles to the scalar
+                # fallback and the object contains no crypto instruction at all
+                # (verified by objdump: 0 eor3/xar/bcax/sm3partw).
+                set(_opts -march=armv8.2-a+sha3+sm4)
+            else()
+                set(_opts "")
+            endif()
+            # unreachable even on a CPU that advertises them (found by comparing
+            # SVE2.  The kernels size every loop from svcntw() at run time, so
+            # the same object works at any vector length; the runtime HWCAP
+            # check decides whether it may be called.  This file does not match
+            # the _ce.c/_neon.c pattern above, so it needs its own branch.
+                # through the FPU selection instead.  This is what lets the
+                # assembler encode AESE/AESD/AESMC/VMULL.P64 while the same
+                # binary still runs on a plain ARMv7-A core -- the runtime
+                # HWCAP2 check decides whether the kernel may be called.
+                set(_opts -march=armv7-a -mfpu=crypto-neon-fp-armv8)
+            elseif(_name STREQUAL "sha512_ce.c")
+                set(_opts -march=armv8.2-a+sha3)
+            elseif(_name STREQUAL "sha3_sm3_ce.c")
+                # FEAT_SHA3 (eor3/rax1/xar/bcax) and FEAT_SM4 (vsm3*).  gcc 13
+                # has no "+sm3" modifier: __ARM_FEATURE_SM3 is defined by
+                # +sm4, which is what gates the SM3 half of this file.  Without
+                # these the whole translation unit compiles to the scalar
+                # fallback and the object contains no crypto instruction at all
+                # (verified by objdump: 0 eor3/xar/bcax/sm3partw).
+                set(_opts -march=armv8.2-a+sha3+sm4)
+            else()
+                set(_opts "")
+            endif()
+        elseif(AEAD_ARCH_ARM64 AND _name STREQUAL "sve2_kernels.c")
+            # SVE2.  The kernels size every loop from svcntw() at run time, so
+            # the same object works at any vector length; the runtime HWCAP
+            # check decides whether it may be called.  This file does not match
+            # the _ce.c/_neon.c pattern above, so it needs its own branch.
+            set(_opts -march=armv8.2-a+sve2)
+        elseif(AEAD_ARCH_PPC64LE AND _name MATCHES "^ppc64le(_.+)?\\.c$")
+            # POWER8 vector crypto: vcipher/vncipher, vpmsumd, vshasigmaw/d.
+            # All of these are PowerISA 2.07, so -mcpu=power8 is the correct
+            # level for the whole ppc64le tree: the binary still runs on
+            # POWER8 and the runtime VEC_CRYPTO gate decides whether the
+            # kernels may be called at all.  The vector forms are selected per
+            # file below; the table and the shared kernels stay flag-free.
+            set(_opts -mcpu=power8 -maltivec -mvsx)
+        elseif(AEAD_ARCH_RISCV64 AND _name STREQUAL "riscv64_rvv.c")
+            # Generic RVV 1.0 (the V extension).  The file also builds without
+            # it (its #else arm is a scalar loop), but the vector kernel only
+            # exists when V is enabled at compile time.  -march=rv64gcv keeps
+            # the base ISA at RV64GC + V; aead_riscv_rvv_available() decides at
+            # run time whether the CPU may execute it.
+            set(_opts -march=rv64gcv)
+        elseif(AEAD_ARCH_RISCV64 AND _name STREQUAL "riscv64_zkn.c")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            # whose instructions this file emits directly; every function code
+            # is gated at run time through the CPACF query subfunction and
+            # falls back to the portable kernel, so the binary still runs on a
+            # CPU without MSA (or on -cpu qemu in the emulator).
+            #
+            # -mzvector is NOT redundant with -march=z13: the ISA level makes
+            # the instructions legal, but only -mzvector defines __VEC__ and the
+            # __vector language extension.  Without it the SM4 kernel's vector
+            # arm compiles away (measured: 0 vector instructions with
+            # -march=z13 alone, 165 with -mzvector) and the backend silently
+            # ships scalar code.  A kernel that is compiled out is not
+            # acceleration.
+            set(_opts -march=z13 -mzvector)
+        elseif(AEAD_ARCH_S390X AND _name STREQUAL "s390x_vx.c")
+            # The SM4 kernel.  Same reasoning as above; kept as its own branch
+            # because a missing -mzvector here would only cost the SM4 slots.
+            set(_opts -march=z13 -mzvector)
+        endif()
+        # RISC-V 64, MIPS64 and LoongArch64 each have a real ISA kernel
+        # (riscv64_zkn.c / mips64_msa.c / loongarch64_lsx.c) whose per-file
+        # flags are set above; their ops tables reach those kernels through the
+        # run-time gate in sp4_ops.c.  ChaCha20 stays portable on all three,
+        # and their backend ids are gated on the corresponding HWCAP bit.
+
+        if(_opts)
+            # Source-file properties are directory scoped: both aead and
+            # aead_shared are created in this directory, so the ISA flags apply
+            # to both. TARGET_DIRECTORY needs CMake >= 3.18, which we avoid.
+            string(REPLACE " " ";" _opt_list "${_opts}")
+            set_source_files_properties("${src}" PROPERTIES
+                                        COMPILE_OPTIONS "${_opt_list}")
+        endif()
+    endforeach()
+endfunction()
+
+# ---------------------------------------------------------------------------
+# Library targets
+# ---------------------------------------------------------------------------
+function(aead_configure_target target)
+    target_sources(${target} PRIVATE ${AEAD_SOURCES})
+    set_target_properties(${target} PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+        OUTPUT_NAME "${target}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    aead_apply_isa_flags(${target} ${AEAD_X86_SOURCES} ${AEAD_ARM_SOURCES}
+                         ${AEAD_SP4_SOURCES})
+
+    if(CMAKE_CROSSCOMPILING AND AEAD_SP4_ANY)
+        # GCC 13's PowerPC/s390x backends flag pre-existing invariants in two
+        # portable files: aead_ocb.c (buflen is a uint8_t documented as 0..15)
+        # and rsa_soft.c (dbmask/db sizes are runtime values).  The aarch64 and
+        # x86 builds do not trip them; these are target-specific false
+        # positives.  Suppress them for the SP4 cross builds so the new-ISA
+        # libraries still build warning-free.  Neither file is part of SP4.
+        set(_sp4_wno_files
+            "${AEAD_SRC_DIR}/aead/aead_ocb.c"
+            "${AEAD_SRC_DIR}/soft/rsa_soft.c")
+        foreach(_sp4_wno ${_sp4_wno_files})
+            if(EXISTS "${_sp4_wno}")
+                if(CMAKE_C_COMPILER_ID MATCHES "GNU")
+                    set_source_files_properties("${_sp4_wno}"
+                        PROPERTIES COMPILE_OPTIONS "-Wno-stringop-overflow")
+                endif()
+            endif()
+        endforeach()
+    endif()
+endfunction()
+
+add_library(aead STATIC)
+aead_configure_target(aead)
+add_library(aead::aead ALIAS aead)
+
+if(AEAD_BUILD_SHARED)
+    add_library(aead_shared SHARED)
+    aead_configure_target(aead_shared)
+    set_target_properties(aead_shared PROPERTIES OUTPUT_NAME aead_shared)
+    # Only AEAD_API symbols may leave the .so.  Without this the internal
+    # per-ISA kernels are exported too, and they are deliberately NOT ABI
+    # (aead_arm_internal.h says so explicitly): calling aead_arm_sve2_chacha20
+    # or aead_arm_sve2_sha256_blocks directly on a CPU without SVE2 faults,
+    # which makes an exported symbol a trap rather than an API.  AEAD_API
+    # already carries visibility("default"), so hiding everything else is the
+    # whole fix.
+    if(NOT MSVC)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion)
+install(FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/aeadConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/aeadConfigVersion.cmake"
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/aead")
+
+# ---------------------------------------------------------------------------
+# Tests / benchmarks
+# ---------------------------------------------------------------------------
+if(AEAD_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+if(AEAD_BUILD_BENCH)
+    if(CMAKE_CROSSCOMPILING)
+        # The bench harness is a host-side measurement tool: it unconditionally
+        # includes <openssl/evp.h> for the differential, which does not exist in
+        # a cross sysroot, and its timings are meaningless under qemu-user.
+        # Cross builds are for KAT verification, so the harness is skipped.
+        message(STATUS "aead: cross-compiling, skipping benchmarks")
+    elseif(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/bench/CMakeLists.txt")
+        add_subdirectory(bench)
+    else()
+        message(STATUS "aead: bench/ not present yet, skipping benchmarks")
+    endif()
+endif()

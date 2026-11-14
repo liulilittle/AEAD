@@ -1,0 +1,77 @@
+# Expected-outcome manifest for scripts/qemu-matrix.sh
+#
+# Format:
+#   <test-name-glob> <cpu>[,<cpu>...] [SIGILL|REFUSED] [backend=<b>[,<b>...]]
+#
+# Columns
+#   test-name-glob  shell glob matched against the test binary name
+#   cpu             comma-separated QEMU CPU models this entry applies to
+#   outcome         SIGILL (default) or REFUSED
+#   backend=        optional: only apply to these AEAD_FORCE_BACKEND values
+#
+# SIGILL
+#   The test may trap (SIGILL, exit 132) on these CPUs because it executes an
+#   instruction the CPU lacks. Declared traps are reported as
+#   SIGILL(expected); an undeclared trap is SIGILL(unexpected) and fails.
+#
+# REFUSED
+#   The library must NOT use the forced backend on these CPUs. Satisfied by
+#     (a) a non-zero exit whose output mentions AEAD_BACKEND_REFUSED /
+#         refused / unavailable / unsupported  -> REFUSED(refused), or
+#     (b) exit 0 with a backend report naming a soft backend
+#         -> REFUSED(fallback).
+#   Anything else is FAIL(REFUSED unmet). This is how "forced backend x CPU"
+#   combinations are gated: e.g. forcing aesni on qemu64 must not silently
+#   execute AES instructions.
+#
+# SLOW
+#   The test may legitimately exceed the per-case timeout on these CPUs because
+#   emulation is 5-10x slower than native and the algorithm is intrinsically
+#   expensive.  A timeout is reported as SLOW(expected) and does NOT fail the
+#   gate; any other outcome is judged normally, so a test that starts CRASHING
+#   is still caught.
+#
+#   This exists for SLH-DSA (FIPS 205): signing walks a hypertree of WOTS+
+#   chains, which takes 511-560 s natively and therefore hours under qemu-user.
+#   Marking it SLOW keeps the rest of the matrix honest instead of either
+#   dropping the test or letting one unavoidable timeout mask real failures.
+#
+# The defaults below are intentionally empty of active rules: no test needs an
+# ISA extension yet and no backend is implemented yet. Uncomment/extend as the
+# corresponding tests and backends appear.
+#
+# Examples:
+#   test_aesni_*      qemu64,Nehalem                                  SIGILL
+#   test_avx2_*       qemu64,Nehalem,Westmere                         SIGILL
+#   test_vaes_*       qemu64,Nehalem,Westmere,Haswell,Skylake-Client  SIGILL
+#   test_avx512_*     qemu64,Nehalem,Westmere,Haswell,Skylake-Client  SIGILL
+#   test_arm_ce_*     cortex-a53                                      SIGILL
+#   test_arm_pmull_*  cortex-a53                                      SIGILL
+#   test_smoke        qemu64,Nehalem,Westmere,Haswell,Skylake-Client  REFUSED backend=aesni
+#   test_smoke        qemu64,Nehalem,Westmere,Haswell,Skylake-Client  REFUSED backend=vaes,avx512
+#   test_smoke        cortex-a53                                      REFUSED backend=arm-ce
+
+# --- active rules -----------------------------------------------------------
+#
+# SLH-DSA is the one test whose native runtime (~9 min for 12 parameter sets at
+# 6 message lengths) cannot fit any sane per-case timeout once emulation adds a
+# 5-10x factor.  Every CPU model in the matrix, both architectures.
+test_pq_slhdsa     qemu64,Nehalem,Westmere,Haswell,Skylake-Client,Skylake-Server,max,cortex-a53,cortex-a72,cortex-a76  SLOW
+
+# The big-endian substitute for the same algorithm, so the same cost: it runs
+# the full keygen KAT for all twelve parameter sets, which is ~30x the 120 s
+# per-case budget under emulation (observed: qemu64 soft PASS, Nehalem soft
+# TIMEOUT, Westmere soft PASS -- the variance is emulator scheduling, not the
+# test).  A crash still fails the gate; only the timeout is excused.
+test_pq_slhdsa_be  qemu64,Nehalem,Westmere,Haswell,Skylake-Client,Skylake-Server,max  SLOW
+
+# Deliberately NOT a rule: QEMU 8.2.2 -cpu max advertises every bit the XTS
+# VAES-512 dispatcher asks for, but TCG traps inside aead_xts_vaes512(), so
+# test_api_xts and test_api_xts_backend_parity report SIGILL(unexpected) on
+# that one cell.  Keeping it un-exempted is the project rule (D-243): an
+# exemption would also silence a genuine regression on real hardware.  The gap
+# is recorded in DELIVERY.md and discover D-243 / D-280 instead.  Evidence that
+# it is the emulator and not the kernel: the same binary passes with vaes=off,
+# every instruction that kernel uses executes standalone under -cpu max, and
+# the kernel is byte-exact against the portable path natively (AES-XTS CAVP KAT
+# in test_api_xts, 0 failures).

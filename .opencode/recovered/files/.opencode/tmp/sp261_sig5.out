@@ -1,0 +1,93 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  doc: aead_status aead_pq_slhdsa_sign_derand(aead_pq_slhdsa_alg,const uint8_t *,size_t,const uint8_t *,size_t,const uint8_t *,
+  hdr: aead_status aead_pq_slhdsa_sign_derand(aead_pq_slhdsa_alg,const uint8_t *,size_t,const uint8_t *,size_t,const uint8_t *,
+docs/api/aead_pubkey.en.md :: aead_rsa_v15_encrypt_seed
+  doc: aead_status aead_rsa_v15_encrypt_seed(const aead_rsa_pub *,const uint8_t *,size_t,const uint8_t *,uint8_t *,size_t,size_
+  hdr: aead_status aead_rsa_v15_encrypt_seed(const aead_rsa_pub *,const uint8_t *,size_t,const uint8_t *,size_t,uint8_t *,size_
+docs/api/aead_pubkey.en.md :: aead_rsa_priv_to_der
+  doc: aead_status aead_rsa_priv_to_der(const aead_rsa_priv *,,uint8_t *,size_t,size_t *)
+  hdr: aead_status aead_rsa_priv_to_der(const aead_rsa_priv *,aead_rsa_format,uint8_t *,size_t,size_t *)
+docs/api/aead_pubkey.en.md :: aead_rsa_priv_from_der
+  doc: aead_status aead_rsa_priv_from_der(aead_rsa_priv *,,const uint8_t *,size_t)
+  hdr: aead_status aead_rsa_priv_from_der(aead_rsa_priv *,aead_rsa_format,const uint8_t *,size_t)
+docs/api/aead_pubkey.en.md :: aead_rsa_pub_to_der
+  doc: aead_status aead_rsa_pub_to_der(const aead_rsa_pub *,,uint8_t *,size_t,size_t *)
+  hdr: aead_status aead_rsa_pub_to_der(const aead_rsa_pub *,aead_rsa_format,uint8_t *,size_t,size_t *)
+docs/api/aead_pubkey.en.md :: aead_rsa_pub_from_der
+  doc: aead_status aead_rsa_pub_from_der(aead_rsa_pub *,,const uint8_t *,size_t)
+  hdr: aead_status aead_rsa_pub_from_der(aead_rsa_pub *,aead_rsa_format,const uint8_t *,size_t)
+docs/api/aead_pubkey.en.md :: aead_rsa_priv_to_pem
+  doc: aead_status aead_rsa_priv_to_pem(const aead_rsa_priv *,,char *,size_t,size_t *)
+  hdr: aead_status aead_rsa_priv_to_pem(const aead_rsa_priv *,aead_rsa_format,char *,size_t,size_t *)
+docs/api/aead_pubkey.en.md :: aead_rsa_priv_from_pem
+  doc: aead_status aead_rsa_priv_from_pem(aead_rsa_priv *,,const char *)
+  hdr: aead_status aead_rsa_priv_from_pem(aead_rsa_priv *,aead_rsa_format,const char *)
+docs/api/aead_pubkey.en.md :: aead_rsa_pub_to_pem
+  doc: aead_status aead_rsa_pub_to_pem(const aead_rsa_pub *,,char *,size_t,size_t *)
+  hdr: aead_status aead_rsa_pub_to_pem(const aead_rsa_pub *,aead_rsa_format,char *,size_t,size_t *)
+docs/api/aead_pubkey.en.md :: aead_rsa_pub_from_pem
+  doc: aead_status aead_rsa_pub_from_pem(aead_rsa_pub *,,const char *)
+  hdr: aead_status aead_rsa_pub_from_pem(aead_rsa_pub *,aead_rsa_format,const char *)
+docs/api/aead_pubkey.en.md :: aead_dsa_k_rfc6979
+  doc: aead_status aead_dsa_k_rfc6979(const aead_dsa_priv *,aead_hash_alg,const uint8_t *,size_t,uint8_t *,size_t *)
+  hdr: aead_status aead_dsa_k_rfc6979(const aead_dsa_priv *,aead_hash_alg,const uint8_t *,size_t,uint8_t *,size_t,size_t *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_v15_encrypt_seed
+  doc: aead_status aead_rsa_v15_encrypt_seed(const aead_rsa_pub *,const uint8_t *,size_t,const uint8_t *,uint8_t *,size_t,size_
+  hdr: aead_status aead_rsa_v15_encrypt_seed(const aead_rsa_pub *,const uint8_t *,size_t,const uint8_t *,size_t,uint8_t *,size_
+docs/api/aead_pubkey.zh.md :: aead_rsa_priv_to_der
+  doc: aead_status aead_rsa_priv_to_der(const aead_rsa_priv *,,uint8_t *,size_t,size_t *)
+  hdr: aead_status aead_rsa_priv_to_der(const aead_rsa_priv *,aead_rsa_format,uint8_t *,size_t,size_t *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_priv_from_der
+  doc: aead_status aead_rsa_priv_from_der(aead_rsa_priv *,,const uint8_t *,size_t)
+  hdr: aead_status aead_rsa_priv_from_der(aead_rsa_priv *,aead_rsa_format,const uint8_t *,size_t)
+docs/api/aead_pubkey.zh.md :: aead_rsa_pub_to_der
+  doc: aead_status aead_rsa_pub_to_der(const aead_rsa_pub *,,uint8_t *,size_t,size_t *)
+  hdr: aead_status aead_rsa_pub_to_der(const aead_rsa_pub *,aead_rsa_format,uint8_t *,size_t,size_t *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_pub_from_der
+  doc: aead_status aead_rsa_pub_from_der(aead_rsa_pub *,,const uint8_t *,size_t)
+  hdr: aead_status aead_rsa_pub_from_der(aead_rsa_pub *,aead_rsa_format,const uint8_t *,size_t)
+docs/api/aead_pubkey.zh.md :: aead_rsa_priv_to_pem
+  doc: aead_status aead_rsa_priv_to_pem(const aead_rsa_priv *,,char *,size_t,size_t *)
+  hdr: aead_status aead_rsa_priv_to_pem(const aead_rsa_priv *,aead_rsa_format,char *,size_t,size_t *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_priv_from_pem
+  doc: aead_status aead_rsa_priv_from_pem(aead_rsa_priv *,,const char *)
+  hdr: aead_status aead_rsa_priv_from_pem(aead_rsa_priv *,aead_rsa_format,const char *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_pub_to_pem
+  doc: aead_status aead_rsa_pub_to_pem(const aead_rsa_pub *,,char *,size_t,size_t *)
+  hdr: aead_status aead_rsa_pub_to_pem(const aead_rsa_pub *,aead_rsa_format,char *,size_t,size_t *)
+docs/api/aead_pubkey.zh.md :: aead_rsa_pub_from_pem
+  doc: aead_status aead_rsa_pub_from_pem(aead_rsa_pub *,,const char *)
+  hdr: aead_status aead_rsa_pub_from_pem(aead_rsa_pub *,aead_rsa_format,const char *)
+docs/api/aead_pubkey.zh.md :: aead_dsa_k_rfc6979
+  doc: aead_status aead_dsa_k_rfc6979(const aead_dsa_priv *,aead_hash_alg,const uint8_t *,size_t,uint8_t *,size_t *)
+  hdr: aead_status aead_dsa_k_rfc6979(const aead_dsa_priv *,aead_hash_alg,const uint8_t *,size_t,uint8_t *,size_t,size_t *)
+docs/api/aead_tls_ext.en.md :: aead_tls_ext_builder_init
+  doc: aead_status aead_tls_ext_builder_init(aead_tls_ext_builder *,uint8_t *,size_t)
+  hdr: void aead_tls_ext_builder_init(aead_tls_ext_builder *,uint8_t *,size_t)
+docs/api/aead_tls_ext.zh.md :: aead_tls_ext_builder_init
+  doc: aead_status aead_tls_ext_builder_init(aead_tls_ext_builder *,uint8_t *,size_t)
+  hdr: void aead_tls_ext_builder_init(aead_tls_ext_builder *,uint8_t *,size_t)
+
+=== abbreviated (...) prototypes skipped: 6 ===
