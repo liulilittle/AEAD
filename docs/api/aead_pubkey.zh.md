@@ -245,8 +245,38 @@ aead_status aead_dsa_k_rfc6979    (const aead_dsa_priv *priv, aead_hash_alg hash
 | 验证失败 | `AEAD_ERR_AUTH_FAILED` |
 | `k_rfc6979` | 暴露确定性 `k`，供 KAT 与外部测试框架 |
 
-DSA 的 DER/PEM 为同样的八函数形状（`{私,公}` × `{导出,导入}` × `{der,pem}`），
-精确签名见头文件。
+## DSA DER 与 PEM
+
+```c
+typedef enum aead_dsa_format {
+    AEAD_DSA_FORMAT_PKCS8  = 1,   /* 含 DSA 参数的 PrivateKeyInfo   */
+    AEAD_DSA_FORMAT_SPKI   = 2    /* SubjectPublicKeyInfo           */
+} aead_dsa_format;
+```
+
+八个函数，`{私,公}` × `{导出,导入}` × `{der,pem}`：
+
+```c
+aead_status aead_dsa_priv_to_der  (const aead_dsa_priv *priv, aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_der(aead_dsa_priv *priv, aead_dsa_format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_pub_to_der   (const aead_dsa_pub  *pub,  aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_der (aead_dsa_pub  *pub,  aead_dsa_format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_priv_to_pem  (const aead_dsa_priv *priv, aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_pem(aead_dsa_priv *priv, aead_dsa_format, const char *pem);
+aead_status aead_dsa_pub_to_pem   (const aead_dsa_pub  *pub,  aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_pem (aead_dsa_pub  *pub,  aead_dsa_format, const char *pem);
+```
+
+| 项 | 说明 |
+| --- | --- |
+| DER 格式 | 私钥 `AEAD_DSA_FORMAT_PKCS8`，公钥 `AEAD_DSA_FORMAT_SPKI` |
+| PEM 输出 | base64，**64 列**，CRLF 结尾，匹配 armour |
+| PEM 输入 | 接受 LF/CRLF/CR，忽略正文空白，接受与所请求格式匹配的任意 PEM 标签 |
+| `out`（DER/PEM） | 成功时 NUL 结尾 |
+| 错误码 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_INVALID_ARG`（格式错）、`AEAD_ERR_BUFFER_TOO_SMALL`、`AEAD_ERR_INTERNAL`（DER 格式错误） |
+
+DSA 参数（p、q、g）随 PKCS #8 / SPKI 结构一起传输；因此 `from_der`/`from_pem`
+恢复的是**完全可用的密钥**，而不仅是私钥标量。
 
 ---
 

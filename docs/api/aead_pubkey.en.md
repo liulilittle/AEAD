@@ -249,8 +249,39 @@ aead_status aead_dsa_k_rfc6979    (const aead_dsa_priv *priv, aead_hash_alg hash
 | Verify failure | `AEAD_ERR_AUTH_FAILED` |
 | `k_rfc6979` | exposes the deterministic `k` for KATs and external harnesses |
 
-DSA DER/PEM: the same eight-function shape (`{priv,pub}` × `{to,from}` ×
-`{der,pem}`), see the header for exact signatures.
+## DSA DER and PEM
+
+```c
+typedef enum aead_dsa_format {
+    AEAD_DSA_FORMAT_PKCS8  = 1,   /* PrivateKeyInfo with DSA parameters   */
+    AEAD_DSA_FORMAT_SPKI   = 2    /* SubjectPublicKeyInfo                 */
+} aead_dsa_format;
+```
+
+Eight functions pair `{priv,pub}` × `{to,from}` × `{der,pem}`:
+
+```c
+aead_status aead_dsa_priv_to_der  (const aead_dsa_priv *priv, aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_der(aead_dsa_priv *priv, aead_dsa_format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_pub_to_der   (const aead_dsa_pub  *pub,  aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_der (aead_dsa_pub  *pub,  aead_dsa_format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_priv_to_pem  (const aead_dsa_priv *priv, aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_pem(aead_dsa_priv *priv, aead_dsa_format, const char *pem);
+aead_status aead_dsa_pub_to_pem   (const aead_dsa_pub  *pub,  aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_pem (aead_dsa_pub  *pub,  aead_dsa_format, const char *pem);
+```
+
+| Item | Description |
+| --- | --- |
+| DER formats | `AEAD_DSA_FORMAT_PKCS8` for private, `AEAD_DSA_FORMAT_SPKI` for public |
+| PEM output | base64, **64-column** lines, CRLF endings, matching armour |
+| PEM input | accepts LF/CRLF/CR, ignores body whitespace, accepts any PEM label matching the requested format |
+| `out` (DER/PEM) | NUL-terminated on success |
+| Errors | `AEAD_ERR_NULL_PTR`, `AEAD_ERR_INVALID_ARG` (wrong format), `AEAD_ERR_BUFFER_TOO_SMALL`, `AEAD_ERR_INTERNAL` (malformed DER) |
+
+The DSA parameters (p, q, g) travel inside the PKCS #8 / SPKI structure; a
+`from_der`/`from_pem` call therefore restores a fully usable key, not just the
+secret scalar.
 
 ---
 
