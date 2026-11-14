@@ -1238,6 +1238,14 @@
   - **变异测试**：本轮无被测实现改动（纯记忆文件），不适用。
   - 诚实边界：仅记忆文件裁剪；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 439（自动续推）aarch64 全量 ctest 补齐（66/66）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（f10f579）。G4b 换维度到「诚实边界收口」。
+  - **背景**：轮 429 诚实边界「aarch64 全量 ctest 超 550s（pq_slhdsa 慢）」——本轮以 `-j8` 并行收口。
+  - **验证** [BASH:ctest -j8:输出]：**100% tests passed, 0 tests failed out of 66**（620.84 sec*proc / 579.82s real）；pq_slhdsa 单用例 579.48s（串行必然超时，并行可过）。
+  - **判定**：轮 429 超时是**串行执行**的环境限制，非缺陷；并行下全绿。
+  - **变异测试**：本轮无被测实现改动（纯执行），不适用。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：qemu 模拟（非真硅片）；pq_slhdsa 579s 为 qemu 模拟耗时；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
