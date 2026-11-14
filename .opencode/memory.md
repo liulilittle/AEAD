@@ -185,3 +185,5 @@
 - ㊿**补六十八 / 测试注册完整性审计（轮 411）**：74 个 test_*.c 全部有归属（71 aead_add_test + net_echo + slhdsa_be + be_kat[s390x 专用]）。初版按文件名匹配致 23 误报，修正为按源文件参数匹配。经验：① 测试注册审计须按源文件参数（aead_add_test(name source)）而非文件名；② 特殊注册（add_test/add_executable/交叉专用）须逐个判定；③ test_be_kat.c 文件头明确非 CMake 套件（s390x 专用）。
 
 - ㊿**补六十九 / 头文件自包含性验证（轮 412）**：29/29 OK——每个 include/aead/*.h 单独 #include 后 gcc -fsyntax-only -Werror 0/0。初版脚本 #include 路径错误（29 误报）经修正。经验：① 头文件自包含性是包可消费性基础；② #include 路径须用 -I 后的相对路径（aead/xxx.h 而非 include/aead/xxx.h）；③ C++ 头由 check-cxx-matrix 覆盖。
+
+- ㊿**补七十 / R12 性能对比验证（轮 413）**：bench_digest 15 算法（native x86 TSC cpb）：ours 更快 SHA-512 族 0.72x/SHA3 0.89-0.94x/SHA-1 0.90x/MD5 0.82x；持平 SHA-256 1.01x；ours 更慢 BLAKE2b 1.10x/BLAKE2s 1.13x。判定：R12「同机性能须明显超过 OpenSSL」为混合结果（多数 digest ours 更快，BLAKE2 更慢）。经验：① R12 须逐算法核对（不可笼统说超越）；② bench_digest 是测量工具（无门控），判定由 perf-floor-gate 负责；③ known-gap 须显式文档化（当前仅 sha-512）。
