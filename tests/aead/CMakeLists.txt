@@ -91,3 +91,23 @@ target_include_directories(test_backend_reachability PRIVATE
     "${CMAKE_SOURCE_DIR}/tests/harness")
 aead_add_test(aead_thread_safety test_thread_safety.c)
 aead_add_test(aead_failure_hygiene test_aead_failure_hygiene.c)
+
+# Byte-exact differential test against OpenSSL (test_aead_diff.c).  TEST-ONLY:
+# the library has no OpenSSL dependency; this binary links libcrypto and is
+# built only when CMake finds OpenSSL, so the default build has no new
+# dependency.  Cross builds skip it (libcrypto is the host library).
+find_package(OpenSSL QUIET)
+if(OpenSSL_FOUND AND NOT CMAKE_CROSSCOMPILING)
+    aead_add_test(aead_diff test_aead_diff.c)
+    target_include_directories(test_aead_diff PRIVATE
+        "${CMAKE_SOURCE_DIR}/src/core"
+        "${CMAKE_SOURCE_DIR}/src/aead"
+        "${CMAKE_SOURCE_DIR}/tests"
+        "${CMAKE_SOURCE_DIR}/tests/aead")
+    target_link_libraries(test_aead_diff PRIVATE OpenSSL::Crypto)
+    # 1000+ random cases per mode with lengths up to 65536; keep the timeout
+    # generous so slow CI hosts do not flake.
+    set_tests_properties(aead_diff PROPERTIES TIMEOUT 600)
+else()
+    message(STATUS "aead: OpenSSL not found, AEAD differential test skipped")
+endif()
