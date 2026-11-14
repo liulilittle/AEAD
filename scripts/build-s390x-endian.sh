@@ -167,7 +167,7 @@ add_test_glob() {
     for f in "$@"; do
         [ -f "${f}" ] || continue
         case "$(basename "${f}")" in
-            test_aead_diff.c|test_digest_openssl.c|test_digest_sm3_openssl.c)
+            test_aead_diff.c|test_digest_openssl.c|test_digest_sm3_openssl.c|test_digest_sm3_batch_openssl.c)
                 # TEST-ONLY differential binaries: link the target's OpenSSL,
                 # which the s390x sysroot does not ship.  Both digest
                 # differential tests are also gated on OpenSSL_FOUND in

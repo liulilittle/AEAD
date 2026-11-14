@@ -117,3 +117,5 @@
 - ㊿**补三十四 / check-doc-snippets.sh 验证（轮 378）**：11 compiled / 9 run / 0 failed——C99（backends/quickstart/digests/pq/security/streaming）+ C++11（cpp_quickstart/cpp_streaming/cpp_throw，含 no-exceptions no-rtti）；9 个含 main() 片段全部运行 ok。经验：① 文档片段须编译两次（C99/C++11 + no-exceptions）；② 含 main() 的片段须运行（否则仅编译通过不等于可运行）；③ 片段是文档缺陷的构建失败信号。
 
 - ㊿**补三十五 / verify-scanner-capability.sh 复现（轮 379）**：RESULT PASS——positive control（test_smoke 含 AES/AVX）检测成功；动态扫描 4 crypto hits + 26 union hits；negative control（baseline-only）0 hits。经验：① 扫描器能力须用 positive control 证明（否则无法区分「无指令」与「扫描器失效」）；② negative control 须为 baseline-only 二进制（0 hits）；③ isa-patterns.sh 是被 source 的库（crypto pattern + vector pattern 分离）。
+
+- ㊿**补三十六 / build-s390x-endian.sh 修复 sm3_batch_openssl 缺口（轮 380）**：发现真实缺口——s390x 交叉编译 test_digest_sm3_batch_openssl 失败（openssl/opensslconf.h 缺失），因 L170 排除清单含 test_digest_sm3_openssl.c 但缺 test_digest_sm3_batch_openssl.c。修复：L170 加 test_digest_sm3_batch_openssl.c；tests/qemu-s390x.expect 加 SKIP 条目。验证：RESULT PASS（56 passed / 7 skipped / 0 failed / 374 cases）。经验：① 交叉编译排除清单须覆盖所有链接 host libcrypto 的测试（含 batch 变体）；② 排除清单与 expect 清单须同步（否则 SKIP 声明与实际构建不一致）；③ 大端门控是 host-endianness 假设的唯一保障。

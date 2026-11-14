@@ -151,6 +151,9 @@ test_digest_openssl       s390x  SKIP (needs target libcrypto; gated on OpenSSL_
 # <openssl/opensslconf.h> does not exist for s390x). scripts/build-s390x-endian.sh
 # now excludes it from the cross build alongside test_digest_openssl.
 test_digest_sm3_openssl   s390x  SKIP (needs target libcrypto; gated on OpenSSL_FOUND)
+# Same for the SM3 batch differential test: it also links the host libcrypto and
+# hits the same missing opensslconf.h under the cross compiler.
+test_digest_sm3_batch_openssl s390x  SKIP (needs target libcrypto; gated on OpenSSL_FOUND)
 
 # ---------------------------------------------------------------------------
 # Not applicable to this gate
