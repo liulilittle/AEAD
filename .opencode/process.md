@@ -1213,6 +1213,16 @@
   - 偏差自纠 2 项：① 占位句未完成 → 展开；② 虚构错误码 → 核实改正。
   - 诚实边界：仍剩 35（TLS 14/ascon 1/流式通配 16）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 436（自动续推）ascon/便捷函数/EAX-OCB-init 文档补齐（35→30）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（3e72610）。G4b 续「文档覆盖对账」。
+  - **缺口 3 项** [BASH:ascon_doc.py + oneshot_sec.py + stream_init.py:输出]：
+    ① `AEAD_DIGEST_ASCON_HASH256` 不在算法表（16→17）+ `aead_ascon_hash256` 未文档化；
+    ② 17 个一次性便捷函数无统一章节（`aead_sm3` 也漏）；
+    ③ `aead_eax/ocb_stream_init(_decrypt)` 未显式列出（注释称含，代码块只写 gcm）。
+  - **修复** [WRITE:aead_digest.en/zh.md + aead_aead.en/zh.md]：补 ascon 行 + 一次性便捷函数表（16 定长 + 2 XOF）+ EAX/OCB init 声明。
+  - **验证** [BASH:verify_sigs.py + pub_cover2.py:输出]：便捷函数签名逐一核对头文件一致；未文档化 35→**30**；4 文档 0 URL；doc 门禁 PASS。
+  - 偏差自纠：无（一次性正确，初版已核对签名）。
+  - 诚实边界：仍剩 30（流式通配 16/TLS 14）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
