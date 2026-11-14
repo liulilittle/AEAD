@@ -137,6 +137,11 @@
 - [尝试] 全量 ctest 一次跑完；[错误] 540s 超时（`pq_slhdsa` 611s + `constant_time` 23s + 并行计时噪声）；[下一步] 拆分 `-j4 --timeout 300`，最终 66/66 全绿；`constant_time` 前次失败确认为 qemu 计时噪声（与 D-492-c 一致），非产品缺陷。
 - [尝试] git commit 修复后文件；[错误] `staged: 0`（`git diff` 为空——HEAD 已含修复，因 commit 3192c63 在修复前已锁住整树）；[下一步] 补提交 `.opencode/` 资产（5a1dbc8，2108 文件）防丢。
 
+## [D-352] 轮 352 全 ISA 矩阵发现的 sm3_batch cast-align 缺陷（W7 档案）
+- [尝试] 交叉编译 arm32/riscv64/mips64；[错误] `src/soft/sm3_batch.c` 3 处 `-Wcast-align` 警告（`ctx->opaque` `uint8_t[]` → `sm3b_hdr *`/`sm3b_lane *` 强转）→ C0 失败；[下一步] 加 4 个 `memcpy` helper（`sm3b_hdr_load/store`、`sm3b_lane_load/store`）替换裸强转，`sm3b_lane_at` 改返回 `uint8_t*`。
+- [尝试] 给 `sve2_kernels.c` 加 per-file `-march=armv8.2-a+crypto+sve2`；[错误] arm32 报 `'armv8.2-a' does not support feature 'sve2'`（SVE2 是 AArch64-only）；[下一步] flag 加 `if(AEAD_ARCH_ARM64)` 门控。
+- [尝试] 变异测试；[错误] M1（`sm3b_lane_store` no-op）→ `digest_sm3_batch` 2 failed、M2（magic bypass）→ 1 failed，均为真红；RESTORE 绿。教训：`-Wcast-align` 在严格对齐架构（arm32/riscv64/mips64）是真门，x86/aarch64/ppc64le/s390x 容忍会掩盖缺陷；类型双关须用 `memcpy`（严格别名安全）而非裸强转；per-file ISA flag 须核对架构可用性（SVE2 仅 AArch64）。
+
 ## 教训（并入 memory.md E 类）
 - 绿 KAT ≠ ISA 路径编进二进制（必须 objdump 数助记符）。
 - 统一语义前须全库枚举调用点 + 核对文档契约。
