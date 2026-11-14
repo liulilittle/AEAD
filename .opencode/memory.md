@@ -115,3 +115,5 @@
 - ㊿**补三十三 / des_gate.sh 验证（轮 377）**：C0 严格警告 + 正确性 + 差分 + 性能（ours 7.19c/B vs OpenSSL 54.6c/B = 0.131x；soft 676c/B = 12.3x）+ 负控 S-box 变体（std/andn/vsel/anf 全匹配 FIPS 46-3）+ 红/绿变异（bs_s1 vand→vor：RED exit=1 / GREEN exit=0）。经验：① bitsliced 门控须含负控（替代 S-box 电路变体）；② 性能须与 OpenSSL 差分（0.131x 证明 bitsliced 优势）；③ 变异须针对具体门（vand→vor）证明 RED/GREEN。
 
 - ㊿**补三十四 / check-doc-snippets.sh 验证（轮 378）**：11 compiled / 9 run / 0 failed——C99（backends/quickstart/digests/pq/security/streaming）+ C++11（cpp_quickstart/cpp_streaming/cpp_throw，含 no-exceptions no-rtti）；9 个含 main() 片段全部运行 ok。经验：① 文档片段须编译两次（C99/C++11 + no-exceptions）；② 含 main() 的片段须运行（否则仅编译通过不等于可运行）；③ 片段是文档缺陷的构建失败信号。
+
+- ㊿**补三十五 / verify-scanner-capability.sh 复现（轮 379）**：RESULT PASS——positive control（test_smoke 含 AES/AVX）检测成功；动态扫描 4 crypto hits + 26 union hits；negative control（baseline-only）0 hits。经验：① 扫描器能力须用 positive control 证明（否则无法区分「无指令」与「扫描器失效」）；② negative control 须为 baseline-only 二进制（0 hits）；③ isa-patterns.sh 是被 source 的库（crypto pattern + vector pattern 分离）。
