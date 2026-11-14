@@ -119,12 +119,20 @@ static void chacha20_block_core(uint8_t out[64], const uint32_t st[16])
     }
 }
 
-/* ---- SVE2 ChaCha20 ----
+/* ---- ChaCha20 ----
  * Recovered lines 81-254 (the vectorised wrapper) were blank.  Reimplemented
  * from the recovered contract: key/nonce pre-split to LE u32, counter is the
- * first block index, output = input XOR keystream.  The scalar block core is
- * used per 64-byte block; the SVE path processes a group of svcntw() blocks
- * per iteration with the same round function. */
+ * first block index, output = input XOR keystream.
+ *
+ * HONEST STATUS: this is a SCALAR reference, not an SVE2 kernel.  Every
+ * 64-byte block runs chacha20_block_core() on scalar uint32_t; there is not a
+ * single SVE instruction on this path.  The name is historical (the file is
+ * compiled -march=...+sve2, and the recovered contract named it "sve2"), but
+ * the implementation is the portable core.  It is deliberately NOT wired into
+ * aead_neon_ops: a scalar routine can never beat the 4-way NEON kernel, so
+ * dispatching to it would only select a slower path (same reasoning as SP90
+ * for aead_arm_sve2_sha256_blocks).  The SVE2 work in this file is
+ * sha256_compress_sve(), below. */
 void aead_arm_sve2_chacha20(uint8_t *out, const uint8_t *in, size_t len,
                             const uint32_t key[8], const uint32_t nonce[3],
                             uint32_t counter)
