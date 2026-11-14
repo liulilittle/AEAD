@@ -1087,6 +1087,14 @@
   - 偏差自纠 2 项：① 初版引用审计正则把 `.opencode/tmp/`（gitignore 临时目录）判为 MISSING（误报）→ 区分临时 vs 工程资产；② 正则把 `cmake/ctest` 等拼接误判 → 改精确匹配。
   - 诚实边界：`build/` 为 gitignore（报告不入库）；`ACCEPTANCE.md` 仅部分恢复；`delivery.md`/`RISCV-KERNEL-PERF.md` 不可恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 422（自动续推）build/ 报告防丢机制（入库镜像）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（9547a61）。G4b 换维度到「恢复产物防丢」。
+  - **根因** [READ:.gitignore:1-3]：`build/` 在 gitignore → 报告无版本控制 → 树重建即丢（轮 421 的 244 份丢失根因）。
+  - **修复** [BASH:mirror_reports.py:输出]：建 `docs/reports/`（入库）镜像 245 份 SP 报告 + 1 份 ACCEPTANCE 分片（共 246）；写 `docs/reports/README.md`（来源/完整性/使用约定）。
+  - **验证** [BASH:git ls-files + verify_mirror.py:输出]：247 文件入库；3/3 抽样 sha256 `build/` == `docs/reports/` 一致。
+  - **变异测试**：本轮无被测实现改动（纯文档镜像），不适用。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：报告为历史快照（哈希锚为产出时刻值）；`delivery.md`/`RISCV-KERNEL-PERF.md` 不可恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
