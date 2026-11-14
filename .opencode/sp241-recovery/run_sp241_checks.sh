@@ -27,7 +27,7 @@ echo; echo "== [2/6] configure+build the aarch64 cross tree =="
 cd "$ROOT" || exit 1
 if [ ! -d build-deliver-aarch64/CMakeFiles ]; then
   cmake -S . -B build-deliver-aarch64 \
-    -DCMAKE_TOOLCHAIN_FILE=scripts/toolchains/aarch64-linux-gnu.cmake \
+    -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-aarch64-linux-gnu.cmake \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_CROSSCOMPILING_EMULATOR="qemu-aarch64;-L;/usr/aarch64-linux-gnu" \
     || fail "aarch64 configure failed"
 fi
