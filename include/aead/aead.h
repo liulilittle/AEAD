@@ -1,8 +1,13 @@
 /*
  * aead.h -- merged contract: umbrella header, algorithm registry, C++ wrapper.
  *
- * Including this header pulls in every public declaration.  A translation unit
- * that needs one algorithm may include the narrow header instead; all narrow
+ * Including this header pulls in every public declaration of the frozen 1.x
+ * core (AES/SM4/ChaCha20/Poly1305/modes/AEAD/KDF/version/cpu/common) plus the
+ * C++ RAII contract.  The additive headers -- aead_digest.h, aead_pq.h and
+ * aead_pq_sig.h -- are deliberately NOT pulled in here: they extend the 1.x
+ * core without changing it, so a translation unit that needs one includes the
+ * narrow additive header directly.  A translation unit that needs one
+ * algorithm may likewise include the narrow header instead; all narrow
  * headers are self-contained.
  *
  * INCLUDE GRAPH (acyclic; aead_common.h has no dependencies):
@@ -18,6 +23,9 @@
  *    +-- aead_modes.h      -> aead_common.h
  *    +-- aead_aead.h       -> aead_common.h, aead_cpu.h, aead_modes.h
  *    +-- aead_kdf.h        -> aead_common.h
+ *
+ *   aead.hpp (C++ facade) additionally includes aead_digest.h, aead_pq.h and
+ *   aead_pq_sig.h so that C++ callers get the full API in one include.
  */
 
 #ifndef AEAD_H_INCLUDED
