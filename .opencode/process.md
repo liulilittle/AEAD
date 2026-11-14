@@ -1205,6 +1205,14 @@
   - 偏差自纠 2 项：① 初版只匹配「符号后跟括号」致 80 误报（表中反引号无括号）→ 改纯词匹配 52；② 流式组 16 判为缺口实为**通配惯例**（`/* same shape */`）→ 修正。
   - 诚实边界：仍剩 43（DSA 8/TLS 14/ascon 1/流式通配 16）；本轮仅补 KDF 组；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 435（自动续推）DSA DER/PEM 文档补齐（43→35）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（cf4d0f5）。G4b 续「文档覆盖对账」。
+  - **缺口** [READ:docs/api/aead_pubkey.en.md DSA 段末]：DSA DER/PEM 仅有占位句「same eight-function shape ... see the header」——**未完成文档**（RSA 有完整章节，DSA 无）。
+  - **修复** [WRITE:docs/api/aead_pubkey.en.md + .zh.md]：新增「DSA DER and PEM」章节（格式枚举 + 8 函数 + PEM/DER 表 + 错误码 + 参数随结构传输说明）。
+  - **验证** [BASH:verify_dsa_doc.py + check_fmt.py:输出]：DSA 符号 21 个、0 URL；**错误码核实**——初版虚构 `AEAD_ERR_FORMAT`（不存在）→ 改为真实 `AEAD_ERR_INVALID_ARG/INTERNAL/BUFFER_TOO_SMALL`；PEM 64 列 CRLF 与实现（rsa_soft.c:422 `aead_pem_body`）一致。
+  - **覆盖** [BASH:pub_cover2.py:输出]：未文档化 43→**35**。
+  - 偏差自纠 2 项：① 占位句未完成 → 展开；② 虚构错误码 → 核实改正。
+  - 诚实边界：仍剩 35（TLS 14/ascon 1/流式通配 16）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
