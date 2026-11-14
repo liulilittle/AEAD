@@ -142,6 +142,11 @@
 - [尝试] 给 `sve2_kernels.c` 加 per-file `-march=armv8.2-a+crypto+sve2`；[错误] arm32 报 `'armv8.2-a' does not support feature 'sve2'`（SVE2 是 AArch64-only）；[下一步] flag 加 `if(AEAD_ARCH_ARM64)` 门控。
 - [尝试] 变异测试；[错误] M1（`sm3b_lane_store` no-op）→ `digest_sm3_batch` 2 failed、M2（magic bypass）→ 1 failed，均为真红；RESTORE 绿。教训：`-Wcast-align` 在严格对齐架构（arm32/riscv64/mips64）是真门，x86/aarch64/ppc64le/s390x 容忍会掩盖缺陷；类型双关须用 `memcpy`（严格别名安全）而非裸强转；per-file ISA flag 须核对架构可用性（SVE2 仅 AArch64）。
 
+## [D-354] 轮 354 SP4 后端选择探针盲区（W7 档案）
+- [尝试] 变异测试改坏 PPC VSX 门控（恒真/恒假）验证后端选择；[错误] 两种变异后 `BEST` 仍为 9（ppc64le），探针无法区分门控正确/错误；[下一步/根因] qemu-ppc64le 默认 CPU 模型已启用 VSX（PPC_FEATURE_HAS_VSX 恒置位），门控的「无 ISA 时回退 soft」分支在 qemu 环境永不触发——**探针盲区（非产品缺陷）**，如实标注不伪造红绿。
+- [尝试] 探针编译到 6 架构；[错误] 无（一次成型）；[结论] 各架构 BEST 全部正确（aarch64/arm32=7 arm-ce、riscv64=8、ppc64le=9、s390x=10、mips64=11），COMPILED 恰含 soft+对应后端。
+- 教训：变异测试前先确认「变异是否真能改变被观测信号」——qemu 环境特性恒开时门控变异无观测变化，属探针盲区；须如实标注而非伪造红绿；验证门控的负路径需真机或显式禁用 ISA 的 qemu CPU 模型。
+
 ## 教训（并入 memory.md E 类）
 - 绿 KAT ≠ ISA 路径编进二进制（必须 objdump 数助记符）。
 - 统一语义前须全库枚举调用点 + 核对文档契约。
