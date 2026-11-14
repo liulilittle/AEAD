@@ -127,3 +127,5 @@
 - ㊿**补三十九 / oracle-diff.sh 候选 CLI 缺失（轮 383）**：oracle-diff.sh 需候选 CLI（讲 tests/oracle/PROTOCOL.md 线协议），但树中无候选 CLI（.opencode/tmp/recovered_candidates 为空；ossl_oracle 是 OpenSSL oracle 非候选）。经验：① oracle-diff 工具须配套候选 CLI（否则无法执行差分）；② 线协议规范在 tests/oracle/PROTOCOL.md（唯一规范）；③ 工具缺口非产品缺陷，须诚实标注。
 
 - ㊿**补四十 / qemu-smoke.sh 验证（轮 384）**：RESULT PASS——11 cases 全 PASS（x86_64 7 CPU + aarch64 4 CPU）。qemu_smoke.c 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）。经验：① QEMU 矩阵前置检查须独立于被测库（否则工具链故障误判为密码学故障）；② 每个 qemu-matrix 用的 CPU 模型都须冒烟；③ 冒烟是归因前提（失败时后续密码学失败不可归因）。
+
+- ㊿**补四十一 / qemu-verify-backend.sh 静态扫描设计意图判定（轮 385）**：默认运行 step 2a 静态扫描 8604 hits（多后端库设计预期：aead_dispatch.c 的 g_backend_tables[] 引用全部 x86 后端 ops，test_smoke 链入 dispatch → 静态扫描必然命中）。对照证据：sp6b（事故前树）test_smoke 与当前树完全相同（195672 字节），libaead.a hits 4638=4638。动态扫描（--no-static）HITS: 0——qemu64 上不执行 ISA 指令（安全属性成立）。经验：① 静态扫描对多后端库必然命中（dispatch 表引用所有后端），非产品缺陷；② 关键安全属性是动态扫描（无非法指令执行）；③ 文档 HITS: 0 可能来自更早构建（后端未链入），须用同树二进制对照。

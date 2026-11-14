@@ -831,6 +831,15 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：oracle-diff 需候选 CLI（树中无）；差分覆盖依赖候选实现；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 385（自动续推）qemu-verify-backend.sh 验证（静态扫描设计意图判定）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「后端选择验证」。
+  - **默认运行 FAIL** [BASH:run_qemu_backend.sh:输出]：step 2a 静态扫描 8604 hits（avx512_zmm 4167 / avx_ymm 1715 / pclmul 722 / aes 684 / sha 164 / gfni 66）；step 3 后端报告 hook FAIL（已知豁免）。
+  - **根因判定**（第一性原理）：`aead_dispatch.c` 的 `g_backend_tables[]` 引用 `aead_aesni_ops`/`aead_avx512_ops`/`aead_vaes_ops`/`aead_gfni_ops`；`test_smoke` 调 `aead_backend_available`/`aead_backend_best`（在 dispatch 中）→ 链入整个 x86 后端表 → 静态扫描必然命中。**多后端库的设计预期，非产品缺陷**。
+  - **对照证据**：`sp6b`（事故前树）的 `test_smoke`（195672 字节）与当前树**完全相同**；`sp6b libaead.a` hits 4638 = 当前 4638。事故前树跑默认脚本也必 FAIL。文档 `VERIFICATION_BUILD.md` 的 `HITS: 0` 来自更早构建（x86 后端未链入）。
+  - **动态扫描验证** [BASH:run_qemu_backend_nostatic.sh:输出]：`--no-static` 下 step 2b **HITS: 0**（qemu64 上无 AES/PCLMUL/GFNI/SHA/AVX 指令执行）——**安全属性成立**（无非法指令执行）。
+  - **修复**：不改脚本（保持事故前设计）；诚实标注静态扫描对多后端库必然命中，动态扫描为关键安全属性。
+  - 偏差自纠：无（一次性判定正确）。
+  - 诚实边界：静态扫描为文本匹配（objdump）；TCG 非硅片；step 3 后端报告 hook 未实现（已知豁免）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
