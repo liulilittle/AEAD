@@ -181,3 +181,5 @@
 - ㊿**补六十六 / tests/pq 剩余 7 脚本全验证（轮 409）**：mutate_mldsa（6 RED）/ mutate（ALL RED）/ mutate_slhdsa（4 caught 0 missed）/ab_ct / bench_min / seed_contract_probe（契约复现+clean）/ run_mldsa_sanitize（11/11+0/18000）。意义：33 scripts/ + 7 tests/pq 脚本全部已验证（无未验证脚本）。经验：① PQ 工具脚本须逐个验证（变异/基准/契约探针）；② KAT 权威是变异判据（round-trip 不抓常量错）；③ seed 契约探针用 ASan 复现 header 声明（短 buffer OOB）。
 
 - ㊿**补六十七 / 20 个 .py 脚本清点验证（轮 410）**：py_compile 20/20 OK（floor-model 4 + gen 5 + qemu 1 + cxx 1 + oracle 1 + pq 7 + pubkey 1）；verify_gcmsiv.py 44 ok / 0 bad；gen-kats.py 需外部 FIPS 源文档（缺失→诚实报错）。意义：33 scripts/ + 7 tests/pq + 20 .py 脚本全部清点验证（无未验证脚本）。经验：① 脚本清点须覆盖 .sh + .py（易漏 .py）；② py_compile 是快速语法门；③ 外部源文档依赖须诚实标注（缺失≠缺陷）。
+
+- ㊿**补六十八 / 测试注册完整性审计（轮 411）**：74 个 test_*.c 全部有归属（71 aead_add_test + net_echo + slhdsa_be + be_kat[s390x 专用]）。初版按文件名匹配致 23 误报，修正为按源文件参数匹配。经验：① 测试注册审计须按源文件参数（aead_add_test(name source)）而非文件名；② 特殊注册（add_test/add_executable/交叉专用）须逐个判定；③ test_be_kat.c 文件头明确非 CMake 套件（s390x 专用）。
