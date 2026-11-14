@@ -113,3 +113,5 @@
 - ㊿**补三十二 / backend-gate-selftest.sh 验证（轮 376）**：3 步红/绿证据：① 默认无 hook 必须 FAIL；② --allow-missing-backend-report 豁免 PASS；③ probe 报告 soft 时 PASS 无豁免。qemu64 无 AES/PCLMUL/AVX 指令（静态+动态 0 hits）；后端门控 soft confirmed（calls=1 distinct=1）。经验：① 门控自测须证明「无 hook 时 FAIL」（否则门控形同虚设）；② 豁免路径须有 loud banner；③ scanner capability 须单独证明（--positive-control）。
 
 - ㊿**补三十三 / des_gate.sh 验证（轮 377）**：C0 严格警告 + 正确性 + 差分 + 性能（ours 7.19c/B vs OpenSSL 54.6c/B = 0.131x；soft 676c/B = 12.3x）+ 负控 S-box 变体（std/andn/vsel/anf 全匹配 FIPS 46-3）+ 红/绿变异（bs_s1 vand→vor：RED exit=1 / GREEN exit=0）。经验：① bitsliced 门控须含负控（替代 S-box 电路变体）；② 性能须与 OpenSSL 差分（0.131x 证明 bitsliced 优势）；③ 变异须针对具体门（vand→vor）证明 RED/GREEN。
+
+- ㊿**补三十四 / check-doc-snippets.sh 验证（轮 378）**：11 compiled / 9 run / 0 failed——C99（backends/quickstart/digests/pq/security/streaming）+ C++11（cpp_quickstart/cpp_streaming/cpp_throw，含 no-exceptions no-rtti）；9 个含 main() 片段全部运行 ok。经验：① 文档片段须编译两次（C99/C++11 + no-exceptions）；② 含 main() 的片段须运行（否则仅编译通过不等于可运行）；③ 片段是文档缺陷的构建失败信号。
