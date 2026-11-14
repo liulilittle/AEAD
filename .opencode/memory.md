@@ -200,3 +200,5 @@
 - ㊿**补九十六 / R12 冻结需求收口（轮 441）**：分析 perf-floor-gate floor = 归一化 cpb（相对 OpenSSL）；BLAKE2b floor 1.85 vs OSSL 2.10（容差 12%）。判定：实测 SHA-1 0.90x/MD5 0.82x/BLAKE2b 1.10x/BLAKE2s 1.13x/SHA3 0.89-0.94x 均慢于 OpenSSL → **R12「明显超过」字面未达成**（perf-floor-gate PASS 是工程容差非需求达成）。产出 docs/reports/R12-PERF-STATUS.md（含建议：优化慢路径或修订需求措辞，须用户决策）。经验：① 冻结需求须有可核查判定口径；② 工程容差 ≠ 需求字面达成；③ 混合结果须诚实标注禁包装；④ 需求修订须用户决策（G1）。
 
 - ㊿**补九十七 / 最新树目标证据重跑（轮 442）**：多轮文档改动后复核：native build 0 诊断 + ctest 68/68；SP241 链 ALL GREEN（320 SVE + 变异 RED→GREEN）；src 未污染（rotr11:1/rotr6:0）。核实：blocks fn 计数 3（含轮 430 注释引用 L134，代码无 diff，非缺陷）。经验：① 大量文档改动后须重跑目标证据链（防无意识回归）；② 符号计数脚本可能计注释文本，须与 git diff 交叉核实。
+
+- ㊿**补九十八 / R12 报告事实性纠正（轮 443）**：偏差：轮 441 把 `ratio<1` 误述为「慢于 OpenSSL」——实测 `ratio=ours/openssl`（cpb 口径），**ratio<1 即更快**。原始 bench_digest 日志：MD5 0.83-0.84x、SHA-1 0.90x、SHA3 0.87-0.95x、SHA-512 族 0.72x（更快）；**真慢仅 BLAKE2b 1.10x、BLAKE2s 1.10-1.12x**。已重写 docs/reports/R12-PERF-STATUS.md（双口径表+更正说明）。经验：① 性能判定必须先确认 ratio 方向（cpb 口径）并核对原始日志；② 「未验证」项禁止写成结论（W5）；③ 冻结需求字面达成 vs 工程容差须分开陈述。

@@ -1271,6 +1271,14 @@
   - 偏差自纠：1 项——`blocks fn` 计数上升经核实为注释文本（代码未变）。
   - 诚实边界：qemu 模拟（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 443（自动续推）R12 报告事实性纠正**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（c677b4a）。G4b 换维度到「报告数据可核查性」。
+  - **偏差（已纠正）** [BASH:bench_logs.py:输出]：轮 441 报告把 `ratio<1` 误述为「慢于 OpenSSL」；实测 `ratio=ours/openssl`（cpb 口径），**ratio<1 即更快**。原始日志：MD5 0.83-0.84x、SHA-1 0.90x、SHA3 0.87-0.95x、SHA-512 族 0.72x（均更快）；**真慢仅 BLAKE2b 1.10x、BLAKE2s 1.10-1.12x**。
+  - **纠正**（W3 备份 `backups/R12-PERF-STATUS.md.*.pre-fix`）：重写报告，加更正说明 + 双口径实测表（bench_digest + perf-floor-gate 对照）；结论改为「对称密码达到/持平；摘要除 BLAKE2 外均更快；R12 字面未完全达成（BLAKE2 慢）」。
+  - **验证** [READ:R12-PERF-STATUS.md:1-12]：落盘正确。
+  - **变异测试**：本轮无被测实现改动（文档纠正），不适用。
+  - 偏差自纠：1 项——ratio 方向误读（已纠正，报告重写）。
+  - 诚实边界：R12 字面未完全达成（BLAKE2b/BLAKE2s 慢 1.10-1.12x）；优化/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
