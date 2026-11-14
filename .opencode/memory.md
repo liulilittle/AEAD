@@ -107,3 +107,5 @@
 - ㊿**补二十九 / cross-arch-identity.sh 验证（轮 373）**：桥接现有构建到脚本硬编码路径（build/wsl-release-native-shipped ← wsl-release-native；build/wsl-release-aarch64 ← isa_matrix/aarch64-gnuc；build/arm32 ← isa_matrix/arm32）。验证：RESULT PASS——a64/a32max/a32a15 全 IDENTICAL；MSVC 步骤跳过（build/msvc-x64 未构建）。经验：① 跨架构输出一致性须用同一 probe 对每架构库构建后逐字节比对；② 脚本硬编码路径可用软链接/拷贝桥接（不改脚本）；③ MSVC 路径在 WSL 不可用，须诚实标注。
 
 - ㊿**补三十 / digest-ship-check.sh 验证（轮 374）**：验证 digest 层 11 个 TU（md5/sha1/sha256/sha512/sha3/blake2/digest_api + x86 shani/avx2/avx512）以 shipped flags（-O3 -DNDEBUG -Werror -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wcast-align -Wstrict-prototypes -Wmissing-prototypes）编译。结果：RESULT PASS（0 error/0 warning）。经验：① 交付编译检查须用 shipped flags（无 AEAD_TESTING、无 test harness include）；② 仅覆盖 x86_64 digest TUs；ARM/RISCV digest 后端未覆盖。
+
+- ㊿**补三十一 / thread-safety.sh TSan 验证（轮 375）**：TSan 构建（749 instrumentation points），test_aead_thread_safety 4 run/4 passed/0 failed；halt_on_error=1 下 exit 0（无 race）。经验：① TSan 默认 exit 0 即使有 race；门控必须用 halt_on_error=1 + exit status（非日志抓取）；② 注入 race 时 halt_on_error exit 66（红证）。边界：仅覆盖 test_aead_thread_safety 4 用例；真机多节点并发未验证。
