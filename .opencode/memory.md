@@ -195,3 +195,5 @@
 - ㊿**补七十三 / SP241 文档漂移修复（轮 416）**：发现 3 处漂移：① plan.md 哈希锚停在轮 285（27e9247f），实际 66ae43c1（轮 396 W8 遗漏）；② README §6.4 仍写 sv*/xar（轮 287 未落地）；③ README §6.6 缺 --allow-known-gap（轮 396 未同步）。修复：plan.md 追加第 7 次哈希锚；README §6.4 改 SVE-only 助记符、§6.6 加 --allow-known-gap+SUMMARY: PASS。经验：① 资产修正后必须同步 plan.md 哈希锚 + README（W8 检查项，轮 396 遗漏）；② 文档漂移须用 checker 或哈希锚核对（不可凭记忆）；③ 轮 287 的 README 修复曾未落地（须复核）。
 
 - ㊿**补七十四 / git 工作树卫生 + pycache 修复（轮 417）**：发现 __pycache__/ 未 gitignore（20 .pyc 未跟踪 + gen-kats.pyc 误提交，轮 410 产物）。修复：gitignore 加 __pycache__/ + *.pyc；git rm --cached 移除误提交 .pyc（本地保留）。经验：① py_compile/脚本运行会产生 __pycache__，须 gitignore；② 误提交的产物须 git rm --cached（不删本地）；③ 工作树卫生须终审（git status 无未跟踪产物）。
+
+- ㊿**补七十五 / SP241 报告产出（轮 418）**：产出 build/SP241-SVE2-SHA256-KAT.md（README §6.8 要求）；报告 4 哈希与实际资产完全一致（0 缺失/0 多余）。偏差：初版 apply_sp241.py 哈希误用 plan.md 历史值（4207e35d），修正为实际 54cda5ee。经验：① 报告哈希必须现算（不可抄历史文档值）；② 报告产出后须用脚本核对哈希一致性；③ 报告在 build/（gitignore，不提交）。
