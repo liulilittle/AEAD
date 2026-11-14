@@ -89,8 +89,8 @@ mutate "blake2b-param" src/soft/digest_api.c \
 
 # 5. MD5 rotation table entry.
 mutate "md5-s3" src/soft/md5_soft.c \
-    '    6u, 10u, 15u, 21u,  6u, 10u, 15u, 21u,' \
-    '    6u, 10u, 15u, 21u,  6u, 10u, 15u, 22u,' || fails=$((fails+1))
+    'AEAD_MD5_S(AEAD_MD5_F3, c, d, a, b, 15, 46, 16u);' \
+    'AEAD_MD5_S(AEAD_MD5_F3, c, d, a, b, 15, 46, 17u);' || fails=$((fails+1))
 
 echo
 if [ "$fails" -ne 0 ]; then
