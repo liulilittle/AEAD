@@ -1230,6 +1230,14 @@
   - 偏差自纠 2 项：① 初版「RFC 8466」（笔误）→ 8446；② zh 版「兩半」（繁体混入）→ 两半。
   - 诚实边界：剩 16 个为流式通配（`/* same shape */` 语义覆盖）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 438（自动续推）W8 记忆裁剪（memory 218→194 行）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（7f274d6）。G4b 换维度到「W8 裁剪」。
+  - **缺口** [BASH:wc -l:输出]：`memory.md` 累积 218 行（轮 424-437 共 14 条）。
+  - **裁剪** [BASH:w8_merge4.py:输出]：合并轮 424-427（4→1）+ 428-437（10→1），218→**194**。
+  - **验证** [BASH:check_kw2.py:输出]：17/17 关键事实保留（245 份/docs/reports/tier_probe/bench_common/0x87/SVE intrinsic=0/584/aead_chacha20_xor_arm/aead_sm3_batch/AEAD_BACKEND_NEON/通用 HMAC/DSA DER/ASCON_HASH256/TLS 1.3 密钥调度/handshake_set_keys/same shape/历史快照）。
+  - 偏差自纠 1 项：初版合并文本用简写丢具体关键词（通用 HMAC/DSA DER/ASCON/TLS 调度/set_keys）→ 补回（fix_merge.py）。
+  - **变异测试**：本轮无被测实现改动（纯记忆文件），不适用。
+  - 诚实边界：仅记忆文件裁剪；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
