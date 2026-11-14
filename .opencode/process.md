@@ -1103,6 +1103,16 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：仅记忆文件裁剪（无代码/工程资产改动）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 424（自动续推）scripts/ 缺失脚本恢复（24 份）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（d4e71c4）。G4b 换维度到「恢复产物回归面」。
+  - **发现真实缺口** [BASH:db_scripts_gap.py:输出]：db 记录 26 份 `scripts/` write，树中仅存 2 份——**24 份丢失**（13 个 check-doc-* + check-tree-coverage + docgate_common + 3 个 gen + qemu-cross-suite + check-header-self-containment + check-internal-comments + check-macro-shifts + check-doc-pair-consistency）。
+  - **恢复** [BASH:db_recover_scripts.py + land_scripts.py:输出]：从 db 提取 26 份，落地 24 份缺失（语法检查 1 份报错 = `check-doc-pair-consistency.sh` 内容为 Python，文件名历史遗留）。
+  - **兼容性分层** [BASH:run_all_doc_gates.sh:输出]：PASS 6（snippets/header-self-containment/macro-shifts/enum-comments/field-comments/macro-usage/macro-values/structs/typedefs）；FAIL 12（历史快照漂移：README.md 缺失、签名演进、LastTest.log 环境态、内部注释规范）。
+  - **关键判定**：这些脚本**未接入 ctest**（无 add_test 注册），**不在** VERIFICATION_BUILD.md 清单——是历史手动门禁，**禁止**将 FAIL 当当前树缺陷。
+  - **处置**：入库保存 + 写 `scripts/RECOVERED_SCRIPTS.md`（清单/兼容性/禁止当门禁约定）；git 0ee9482。
+  - **无回归验证** [BASH:ctest:输出]：aead_any + digest_kat 2/2 PASS。
+  - 偏差自纠 2 项：① 初版 glob 只匹配 1 文件 → 显式枚举；② .sh 语法报错 → 查明内容实为 Python。
+  - 诚实边界：恢复脚本为历史快照（未接入 ctest）；当前 doc 门禁以 check-doc-snippets.sh + ctest 为准；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
