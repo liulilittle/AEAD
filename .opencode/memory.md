@@ -169,3 +169,5 @@
 - ㊿**补六十 / qemu-matrix smoke auto（轮 403）**：RESULT PASS——11/11（x86_64 7 CPU + aarch64 4 CPU，auto 后端）。经验：① auto 后端须在全 CPU 模型验证选择正确（无 SIGILL/REFUSED）；② soft/auto 两后端是矩阵最小集（build-all 默认）；③ 后端选择为 TCG 行为（非硅片）。
 
 - ㊿**补六十一 / PQ sanitize 构建验证（轮 404）**：mldsa：ASan+UBSan 0/0；11/11 测试；stress 0/6000 failures。slhdsa：keygen 120 + siggen 24 + sigver 24 KAT 全 ok；ASan/UBSan clean。经验：① PQ 实现须独立 sanitize 构建（共享树 x86 bench 无法 ASan 链接）；② ML-DSA stress 须覆盖 3 参数集 ×2000 轮；③ SLH-DSA KAT 覆盖 keygen/siggen/sigver 三阶段。
+
+- ㊿**补六十二 / build_mldsa_standalone.sh 验证（轮 405）**：harness 11 run / 11 passed / 0 failed（rc=0）。经验：① PQ 实现须可独立于 CMake 树构建（最小源集 + harness）；② 独立构建是 sanitize/standalone 验证的基础；③ ML-DSA 11 项测试含 KAT/负路径/确定性/prehash。
