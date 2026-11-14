@@ -167,3 +167,5 @@
 - ㊿**补五十九 / qemu-matrix --only smoke soft（轮 402）**：RESULT PASS——11/11（x86_64 7 CPU + aarch64 4 CPU，soft 后端）。经验：① --only 子集拆分可避免工具时限（轮 401 全矩阵超时）；② smoke 子集覆盖全部 11 CPU 模型（最快全谱）；③ 矩阵结果须与 --backends 组合验证（soft/auto/aesni/vaes）。
 
 - ㊿**补六十 / qemu-matrix smoke auto（轮 403）**：RESULT PASS——11/11（x86_64 7 CPU + aarch64 4 CPU，auto 后端）。经验：① auto 后端须在全 CPU 模型验证选择正确（无 SIGILL/REFUSED）；② soft/auto 两后端是矩阵最小集（build-all 默认）；③ 后端选择为 TCG 行为（非硅片）。
+
+- ㊿**补六十一 / PQ sanitize 构建验证（轮 404）**：mldsa：ASan+UBSan 0/0；11/11 测试；stress 0/6000 failures。slhdsa：keygen 120 + siggen 24 + sigver 24 KAT 全 ok；ASan/UBSan clean。经验：① PQ 实现须独立 sanitize 构建（共享树 x86 bench 无法 ASan 链接）；② ML-DSA stress 须覆盖 3 参数集 ×2000 轮；③ SLH-DSA KAT 覆盖 keygen/siggen/sigver 三阶段。
