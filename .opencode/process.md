@@ -1142,6 +1142,17 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：qemu 模拟（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 428（自动续推）tests/arm 恢复测试审计（xts + sve2_chacha20）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（a01b8f6）。G4b 换维度到「恢复测试资产」。
+  - **发现** [READ:tests/arm/cmakelists.txt.recovered:14,23 + check_arm.py:输出]：历史快照注册 `arm_xts`（SP157）与 `arm_sve2_chacha20`，但当前树两测试文件**缺失**；对应内核 `xts_ce.c`/`sve2_kernels.c` **存在**。
+  - **恢复** [BASH:db_chacha_frags.py + rebuild_chacha.py:输出]：`test_arm_sve2_chacha20.c` 由 8 read 分片重建（1-360 行，**0 冲突**）；`test_arm_xts.c` 从 db write 恢复（**仅 stub** `AEAD_CHECK(1)`）。
+  - **兼容性判定** [BASH:check_chacha_aarch64.py + grep_chacha.py:输出]：
+    - `test_arm_sve2_chacha20.c` 引用 `aead_chacha20_xor_arm`——当前树**已移除**（仅 `.recovered` 快照有）→ 注册会编译失败。
+    - `test_arm_xts.c` 为恒真 stub，无验证价值。
+  - **处置**：两文件入库（a7db15b）+ 写 `tests/arm/RECOVERED_TESTS.md`；**不注册** CMakeLists（避免破构建）；标注 2 项真实缺口（XTS 无真实测试、SVE2 ChaCha20 无分发入口）。
+  - **无回归** [BASH:ctest:输出]：**68/68 全绿**。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：恢复测试为历史快照（未注册）；XTS/SVE2-ChaCha20 真实缺口待办；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
