@@ -111,3 +111,5 @@
 - ㊿**补三十一 / thread-safety.sh TSan 验证（轮 375）**：TSan 构建（749 instrumentation points），test_aead_thread_safety 4 run/4 passed/0 failed；halt_on_error=1 下 exit 0（无 race）。经验：① TSan 默认 exit 0 即使有 race；门控必须用 halt_on_error=1 + exit status（非日志抓取）；② 注入 race 时 halt_on_error exit 66（红证）。边界：仅覆盖 test_aead_thread_safety 4 用例；真机多节点并发未验证。
 
 - ㊿**补三十二 / backend-gate-selftest.sh 验证（轮 376）**：3 步红/绿证据：① 默认无 hook 必须 FAIL；② --allow-missing-backend-report 豁免 PASS；③ probe 报告 soft 时 PASS 无豁免。qemu64 无 AES/PCLMUL/AVX 指令（静态+动态 0 hits）；后端门控 soft confirmed（calls=1 distinct=1）。经验：① 门控自测须证明「无 hook 时 FAIL」（否则门控形同虚设）；② 豁免路径须有 loud banner；③ scanner capability 须单独证明（--positive-control）。
+
+- ㊿**补三十三 / des_gate.sh 验证（轮 377）**：C0 严格警告 + 正确性 + 差分 + 性能（ours 7.19c/B vs OpenSSL 54.6c/B = 0.131x；soft 676c/B = 12.3x）+ 负控 S-box 变体（std/andn/vsel/anf 全匹配 FIPS 46-3）+ 红/绿变异（bs_s1 vand→vor：RED exit=1 / GREEN exit=0）。经验：① bitsliced 门控须含负控（替代 S-box 电路变体）；② 性能须与 OpenSSL 差分（0.131x 证明 bitsliced 优势）；③ 变异须针对具体门（vand→vor）证明 RED/GREEN。
