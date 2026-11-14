@@ -155,3 +155,5 @@
 - ㊿**补五十三 / install-consume.sh 主门控验证（轮 397）**：RESULT PASS——aeadConfig.cmake/Version 存在；public headers 32/32；下游 consumer find_package 配置+构建+运行 2/2 通过。经验：① 安装包可消费性须用独立下游项目验证（仅用包导出，无自有路径）；② 树内测试直链 aead 目标，无法发现 install 树缺陷；③ 验证 4 类契约：config/version/headers/C++ 目标名。
 
 - ㊿**补五十四 / test-tls-asio.sh 验证（轮 398）**：SP5b gate PASSED——88/88 构建 0/0；OFF 构建无 Boost 依赖、无 L3/net 目标。经验：① Asio 集成构建须证明 OFF 配置不引入 Boost/L3/net 依赖；② 构建门控（非运行时互操作）须与运行时门控（sp5-tls-gate）区分；③ OFF 配置是依赖隔离的关键验证点。
+
+- ㊿**补五十五 / verify-isa-flags.sh 复现验证（轮 399）**：RESULT PASS——x86-64（libaead.a + shared）；aarch64 交叉（aes_ce.c/ghash_neon.c 含 -march）；空 src/ 回退占位路径。经验：① per-file ISA 标志须在 throw-away 副本验证（不改真实树）；② 验证覆盖 x86-64/aarch64/空 src 三路径；③ ISA 标志是「源码存在」与「编译启用」之间的桥梁（须显式验证）。
