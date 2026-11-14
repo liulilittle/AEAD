@@ -1162,6 +1162,15 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：aarch64 全量 ctest 超 550s（pq_slhdsa 慢，环境限制）；SVE2 ChaCha20 分发缺口仍待办；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 430（自动续推）SVE2 ChaCha20 定案（标量实质 + 注释纠正）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（0ff0ebb）。G4b 换维度到「缺口定案」。
+  - **分析** [BASH:sve_dist.py + recovered_dist.py:输出]：`aead_arm_sve2_chacha20`（L136-191）与 `chacha20_block_core`（L62-135）**SVE intrinsic = 0**（唯一命中是注释文字 L126）；SVE 指令全在 `sha256_compress_sve`（30）。`.recovered` 版同构（chacha20 0 SVE）→ **从未实现向量化**。
+  - **定案**（G2 根因 + SP90 先例）：内核名为 SVE2 实为**标量**；原注释（L124-126）虚假声称「SVE path processes a group of svcntw() blocks」→ **C11 注释与实现矛盾**。**不接分发**（标量不可能胜过 4-way NEON，接入只会选到更慢路径，同 SP90）。
+  - **修复**（W3 备份 `backups/sve2_kernels.c.*.pre-chachacmt`）：注释改为陈述事实（SCALAR reference、非 SVE2、刻意不接、SVE2 工作在 sha256_compress_sve）。
+  - **验证** [BASH:build_both.sh:输出]：native + aarch64 各 **0 诊断**；`arm_sve2_sha256` + `api_xts_backend_parity` PASS；SVE 计数不变（仅注释改动）。
+  - **变异测试**：本轮仅注释改动（无被测实现变更），不适用；相关变异（XTS 0x87）已在轮 429 完成。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：SVE2 ChaCha20 为标量实现（性能缺口未补，仅文档化）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
