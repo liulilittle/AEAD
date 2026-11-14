@@ -1133,6 +1133,15 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：bench_common.c 不可完整恢复（半成品）；bench/ 缺失由 CMakeLists 容错；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 427（自动续推）SP241 链 HWCAP2 note 消除（硬断言）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（73fca1c）。G4b 换维度到「验证链遗留 note 核实」。
+  - **核实** [BASH:直接运行 test_arm_sve2_sha256：输出]：`raw HWCAP2=0x000018007fc77fff` → **bit 1 (SVE2) = 1**；`sve2_available=1`；4 入口全绿。
+  - **根因**：SP241 链第3步用 `ctest --output-on-failure`（PASS 时无 stdout）→ HWCAP2 行未捕获 → 误报 note。
+  - **修复**（W3 备份 `backups/run_sp241_checks.sh.*.pre-hwcapgrep`）：改 `ctest -V` + 硬断言（`raw HWCAP2=0x` 且 `sve2_available=1`）。
+  - **验证** [BASH:run_sp241_checks.sh:输出]：第3步现捕获 4 入口 HWCAP2（`max`=0x7fc77fff bit1=1；`no_sve_cpu`=0x0 avail=0；`gate_closed` mask=0xfffd avail=0）；**ALL SP241 CHECKS GREEN**；src 未污染（rotr11:1/rotr6:0）。
+  - **变异测试**：SP241 链第5步自带（SIG0 rotr 11→6 RED→restore GREEN），本轮重跑仍 RED→GREEN。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：qemu 模拟（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
