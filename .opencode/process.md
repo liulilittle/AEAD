@@ -1254,6 +1254,14 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：R12 性能为混合结果（轮 413）；MSVC 路径未验证；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 441（自动续推）R12 冻结需求收口报告**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（030403e）。G4b 换维度到「冻结需求可核查性」。
+  - **分析** [BASH:perf_gate.py + blake_floor2.py + check_r12.py:输出]：perf-floor-gate 的 floor 是**归一化 cpb**（相对 OpenSSL）；BLAKE2b floor 1.85 vs OpenSSL 2.10 = 容差 ~12%；SHA-512 floor 2.50 标 known-gap。
+  - **判定**：轮 413 实测 SHA-1 0.90x、MD5 0.82x、BLAKE2b 1.10x、BLAKE2s 1.13x、SHA3 0.89-0.94x（均**慢于** OpenSSL）→ **R12「明显超过」字面未达成**；perf-floor-gate PASS 是工程容差非需求达成。
+  - **产出** [WRITE:docs/reports/R12-PERF-STATUS.md]：R12 判定口径 + 实测表 + 诚实结论 + 建议（优化慢路径 或 修订需求措辞，**须用户决策**）。
+  - **变异测试**：本轮无被测实现改动（分析报告），不适用。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：R12 未严格达成（摘要多项慢）；优化/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
