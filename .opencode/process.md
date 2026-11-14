@@ -840,6 +840,15 @@
   - 偏差自纠：无（一次性判定正确）。
   - 诚实边界：静态扫描为文本匹配（objdump）；TCG 非硅片；step 3 后端报告 hook 未实现（已知豁免）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 386（自动续推）build-all.sh 整合门控 + clang 同型缺陷修复**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「build-all 13 阶段链」。
+  - **发现真实缺口 1** [BASH:build_all.out:输出]：`gcc release native` 阶段 `pkcs7_unpad_is_constant_time` 失败（t2≈2000-2700，5/5 flagged）——**机器负载噪声**（并行编译计时污染）；同二进制直接运行 3/3 PASS（t2 0.00-1.17）。
+  - **发现真实缺口 2** [BASH:clang_fail_detail.sh:输出]：`clang release native` 阶段 `sm3_avx2.c:117/171` `-Wcast-align` 失败（同型于轮 352 的 `sm3_batch.c`）+ `aesni_seed.c:139/147` 死函数 `seed_s0`/`seed_s1`（clang `-Wunused-function`）。
+  - **修复**（W3 备份 `backups/sm3_avx2.c.*.pre-castalign`）：`sm3_avx2.c` 改用 `memcpy`（与 `sm3_batch.c` 一致）+ 加 `#include <string.h>`；`aesni_seed.c` 删死代码 `seed_s0`/`seed_s1`（仅此文件定义、无调用；常量仍被 L172-177/415-418 使用）。
+  - **验证** [BASH:rebuild_verify_sm3.sh + rebuild_clang.sh:输出]：native 重建 0/0 + digest 13/13；**clang 68/68 全绿**（100% tests passed）。
+  - **变异测试（第16条）** [BASH:mutation_clang.sh:输出]：M1 重引入死函数 → RED（clang -Werror 失败）；restore → GREEN（68/68）。`MUTATION=GREEN->RED->GREEN PROVEN`。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：clang 仅 native；MSVC 未验证；`pkcs7` 计时测试在负载下可假红（非产品缺陷）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

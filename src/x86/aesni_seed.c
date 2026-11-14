@@ -132,23 +132,7 @@ static inline __m128i seed_aff(__m128i x, const uint8_t lo[16],
 static inline __m128i seed_aes_sbox(__m128i x)
 {
     return _mm_shuffle_epi8(_mm_aesenclast_si128(x, _mm_setzero_si128()),
-                            seed_ld(seed_inv_shift));
-}
-
-/* S0(x) = POST1(AES(PRE(x))). */
-static inline __m128i seed_s0(__m128i x)
-{
-    __m128i p = seed_aff(x, seed_pre_lo, seed_pre_hi);
-    __m128i a = seed_aes_sbox(p);
-    return seed_aff(a, seed_post1_lo, seed_post1_hi);
-}
-
-/* S1(x) = POST2(AES(PRE(x))). */
-static inline __m128i seed_s1(__m128i x)
-{
-    __m128i p = seed_aff(x, seed_pre_lo, seed_pre_hi);
-    __m128i a = seed_aes_sbox(p);
-    return seed_aff(a, seed_post2_lo, seed_post2_hi);
+                             seed_ld(seed_inv_shift));
 }
 
 /* ------------------------------------------------------------------ */

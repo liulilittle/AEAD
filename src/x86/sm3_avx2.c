@@ -23,6 +23,7 @@
 #include <immintrin.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #define AEAD_SM3B_T0 0x79cc4519u   /* rounds 0..15  */
 #define AEAD_SM3B_T1 0x7a879d8au   /* rounds 16..63 */
@@ -114,7 +115,7 @@ void aead_sm3_avx2_blocks(uint32_t *states, const uint8_t *const *data,
     unsigned w;
 
     for (w = 0u; w < 8u; w++) {
-        sv[w] = _mm256_loadu_si256((const __m256i *)(states + lanes * w));
+        memcpy(&sv[w], states + lanes * w, sizeof(sv[w]));
     }
 
     for (b = 0u; b < blocks; b++) {
@@ -168,6 +169,6 @@ void aead_sm3_avx2_blocks(uint32_t *states, const uint8_t *const *data,
     }
 
     for (w = 0u; w < 8u; w++) {
-        _mm256_storeu_si256((__m256i *)(states + lanes * w), sv[w]);
+        memcpy(states + lanes * w, &sv[w], sizeof(sv[w]));
     }
 }
