@@ -1279,6 +1279,15 @@
   - 偏差自纠：1 项——ratio 方向误读（已纠正，报告重写）。
   - 诚实边界：R12 字面未完全达成（BLAKE2b/BLAKE2s 慢 1.10-1.12x）；优化/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 444（自动续推）R12 权威口径重写**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（e3e9099）。G4b 换维度到「冻结需求权威依据」。
+  - **决定性证据** [READ:docs/performance.md:648-650 + :652-669]：Ratio = **throughput(ours)/throughput(OpenSSL)**，**<1.00 = 我们更慢**；§5 判定 MD5/SHA-1/SHA-384/SHA-512/SHA3/SHAKE = **slower**，SHA-256 = level，**BLAKE2b/BLAKE2s = faster**。
+  - **偏差（已纠正）**：轮 441/443 的「SHA3 更快、BLAKE2 更慢」是**双重反转**（cpb 比 vs 吞吐比混用）。bench_digest 原始列 ours/openssl cpb 与文档吞吐比**同向一致**（MD5 0.83x、SHA-1 0.90x、SHA3 0.87-0.95x、BLAKE2b 1.10x、BLAKE2s 1.10-1.12x）。
+  - **补充证据** [READ:ACCEPTANCE.md.recovered-fragment.txt:280]：项目对 **BLAKE2 AVX2 / Keccak AVX-512 / PPC vshasigmaw 刻意不接线**（与 SVE2 ChaCha20 同型 SP90 决策）；[digest_api_blake.py:127] BLAKE2 仅标量 soft。
+  - **纠正**（W3 备份 `backups/R12-PERF-STATUS.md.*.pre-r12-final`）：重写为权威口径（§5 表 + 根因：SHA-512 串行链吞吐受限/SHA3-BMI 未接线/BLAKE2 无 SIMD + 建议 3 条须用户决策）。
+  - **变异测试**：本轮无被测实现改动（文档重写），不适用。
+  - 偏差自纠：2 项——① ratio 方向（轮 443 已纠）；② cpb 比与吞吐比混用（本轮纠正）。
+  - 诚实边界：R12 摘要族字面未达成（SHA-512/SHA3 等更慢，为架构性/接线决策）；接线/实现/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
