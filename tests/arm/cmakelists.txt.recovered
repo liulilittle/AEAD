@@ -1,0 +1,95 @@
+# AArch64 backend tests (src/arm): AES CE, PMULL GHASH and SM4E.
+#
+# Only built when the target really is AArch64; src/arm is compiled only under
+# AEAD_ARCH_ARM64, so on any other target these symbols do not exist.
+# AArch64 and AArch32 share the src/arm backend tree (AEAD_ARCH_ARM64 is the
+# compile definition for "the src/arm tree is present", set for both by the root
+# CMakeLists), so the same tests run on both ABIs.
+if(AEAD_ARCH_ARM64 OR AEAD_ARCH_ARM32)
+    aead_add_test(arm_backend test_arm_backend.c)
+    aead_add_test(arm_kat_diff test_arm_kat_diff.c)
+    aead_add_test(arm_neon_blocks test_arm_neon_blocks.c)
+    # SP157: the NEON bulk AES-XTS kernel (src/arm/xts_ce.c) had zero tests --
+    # the x86 parity sweep's backend list does not contain AEAD_BACKEND_NEON.
+    aead_add_test(arm_xts test_arm_xts.c)
+
+    # SVE2 ChaCha20: kernel KAT, NEON parity and the HWCAP2 gate.  The test
+    # defines its own getauxval() so it can hide SVE2 from the library and
+    # prove the dispatch entry still returns the NEON answer; that is the only
+    # way to exercise the closed side of the gate, because LD_PRELOAD cannot
+    # reach a statically linked library and qemu-user cannot fake AT_HWCAP2.
+    # AArch32 has no SVE2 at all, so the file is AArch64-only.
+    if(AEAD_ARCH_ARM64 AND NOT AEAD_ARCH_ARM32)
+        aead_add_test(arm_sve2_chacha20 test_arm_sve2_chacha20.c)
+        target_include_directories(test_arm_sve2_chacha20 PRIVATE
+            "${CMAKE_SOURCE_DIR}/src/core"
+            "${CMAKE_SOURCE_DIR}/src/arm"
+            "${CMAKE_SOURCE_DIR}/tests")
+        # Second process, same binary, SVE2 masked out of AT_HWCAP2 by the
+        # test's own getauxval().  The library caches the gate verdict on its
+        # first dispatch call, so the closed side needs a fresh process.
+        #
+        # COMMAND must name the *target*, not $<TARGET_FILE:...>: CTest only
+        # prepends CMAKE_CROSSCOMPILING_EMULATOR when the first command word is
+        # a target name.  Wrapping the binary in `cmake -E env` put cmake first,
+        # so a cross build tried to exec the aarch64 ELF directly and failed with
+        # "Could not open '/lib/ld-linux-aarch64.so.1'".  ENVIRONMENT sets the
+        # variable without needing a wrapper process.
+        add_test(NAME arm_sve2_chacha20_gate_closed
+                 COMMAND test_arm_sve2_chacha20)
+        set_tests_properties(arm_sve2_chacha20_gate_closed PROPERTIES
+            ENVIRONMENT "AEAD_SVE2_TEST_HIDE=1"
+            LABELS "unit"
+            TIMEOUT 300
+            FAIL_REGULAR_EXPRESSION "FAILED")
+
+        # Third process on a CPU that has no SVE2 at all.  Hiding the HWCAP2
+        # bit only proves the gate *reports* closed; it cannot prove the gate
+        # would actually stop an SVE instruction, because the host may be able
+        # to execute one anyway.  Under qemu, QEMU_CPU=cortex-a53 makes the
+        # guest genuinely lack SVE2, so a bypassed gate dies with SIGILL
+        # instead of passing.  On real AArch64 hardware QEMU_CPU is inert and
+        # this entry degrades to "must pass", which is why the test also prints
+        # the raw HWCAP2: a green run with SVE2 present proves nothing extra.
+        add_test(NAME arm_sve2_chacha20_no_sve_cpu
+                 COMMAND test_arm_sve2_chacha20)
+        set_tests_properties(arm_sve2_chacha20_no_sve_cpu PROPERTIES
+            ENVIRONMENT "QEMU_CPU=cortex-a53"
+            LABELS "unit"
+            TIMEOUT 300
+            FAIL_REGULAR_EXPRESSION "FAILED")
+    endif()
+
+    foreach(_t test_arm_backend test_arm_kat_diff test_arm_neon_blocks
+               test_arm_xts)
+        target_include_directories(${_t} PRIVATE
+            "${CMAKE_SOURCE_DIR}/src/core"
+            "${CMAKE_SOURCE_DIR}/src/arm"
+            "${CMAKE_SOURCE_DIR}/tests")
+    endforeach()
+
+    # The test hooks (pad-ladder counters) are compiled into the library only
+    # when AEAD_ENABLE_TEST_HOOKS is on, and the test source guards its counter
+    # assertions with the same macro.  Without the define on the TEST target the
+    # assertions compile to nothing and the test silently proves nothing
+    # (discover D-348, which cost a whole mutation round in SP138).
+    if(AEAD_ENABLE_TEST_HOOKS)
+        foreach(_t test_arm_neon_blocks test_arm_xts)
+            target_compile_definitions(${_t} PRIVATE AEAD_ENABLE_TEST_HOOKS=1)
+        endforeach()
+    endif()
+
+    # Cycles/byte for the NEON kernels.  Not registered with CTest: it takes
+    # seconds and its numbers are only meaningful on an idle machine.
+    add_executable(bench_arm_neon bench_arm_neon.c)
+    set_target_properties(bench_arm_neon PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF)
+    target_link_libraries(bench_arm_neon PRIVATE aead)
+    target_compile_options(bench_arm_neon PRIVATE ${AEAD_C_WARNINGS})
+    target_include_directories(bench_arm_neon PRIVATE
+        "${CMAKE_SOURCE_DIR}/src/core"
+        "${CMAKE_SOURCE_DIR}/src/arm"
+        "${CMAKE_SOURCE_DIR}/tests")
+endif()

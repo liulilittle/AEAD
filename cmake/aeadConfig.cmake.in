@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Package configuration for downstream `find_package(aead)`.
+#
+# Without this file the install tree contains only `aeadTargets.cmake`, and a
+# downstream project that writes the normal thing --
+#
+#     find_package(aead REQUIRED)
+#     target_link_libraries(app PRIVATE aead::aead)
+#
+# fails with "Could not find a package configuration file provided by aead".
+# That was measured, not assumed: a minimal consumer project was configured
+# against the install tree and produced exactly that error.  The exported
+# targets were present and correct; only the entry point a consumer's CMake
+# actually looks for was missing.
+#
+# @PACKAGE_INIT@ expands to the standard boilerplate (set_and_check,
+# check_required_components, PACKAGE_PREFIX_DIR).  write_basic_package_version_file
+# generates the SameMajorVersion compatibility file from the SAME version the
+# library reports in aead_version.h, so `find_package(aead 1.0 REQUIRED)` agrees
+# with aead_version_string().  Those two had drifted (CMake said 0.0.0, the
+# header said 1.0.0) and were unified as part of this work.
+# ---------------------------------------------------------------------------
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# The C library links only libc/libm, but the C++ wrapper target carries the
+# C++ runtime requirement and the test suite uses Threads; declaring Threads
+# here keeps the imported target usable from a consumer that also uses it.
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/aeadTargets.cmake")
+
+# Expose the version to the consumer.  `PACKAGE_VERSION` is set by the
+# ConfigVersion file, which CMake evaluates SEPARATELY from this one -- so it is
+# NOT defined here, and an earlier draft's
+#     set(aead_VERSION "${PACKAGE_VERSION}")
+# silently produced an empty string (measured: a consumer asserting
+# aead_VERSION == 1.0.0 failed with "aead_VERSION is ''").  The version is
+# substituted directly at configure time instead.
+set(aead_VERSION "@PROJECT_VERSION@")
+set(aead_VERSION_MAJOR "@PROJECT_VERSION_MAJOR@")
+set(aead_VERSION_MINOR "@PROJECT_VERSION_MINOR@")
+set(aead_VERSION_PATCH "@PROJECT_VERSION_PATCH@")
+
+check_required_components(aead)

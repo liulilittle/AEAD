@@ -1,0 +1,2221 @@
+/* Generated S-box circuits for the negative-control benchmark.
+ * std/andn: John nonstd.c (standard gates, andn=0 / andn=1).
+ * vsel: John sboxes-s.c (vsel gates, expanded to 3 SSE2 ops).
+ * anf: algebraic normal form, shared monomials (generated here).
+ */
+
+
+
+MAYBE_INLINE static void
+std_s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x55005500, x5A0F5A0F, x3333FFFF, x66666666, x22226666, x2D2D6969,
+	    x25202160;
+	vtype x00FFFF00, x33CCCC33, x4803120C, x2222FFFF, x6A21EDF3, x4A01CC93;
+	vtype x5555FFFF, x7F75FFFF, x00D20096, x7FA7FF69;
+	vtype x0A0A0000, x0AD80096, x00999900, x0AD99996;
+	vtype x22332233, x257AA5F0, x054885C0, xFAB77A3F, x2221EDF3, xD89697CC;
+	vtype x05B77AC0, x05F77AD6, x36C48529, x6391D07C, xBB0747B0;
+	vtype x4C460000, x4EDF9996, x2D4E49EA, xBBFFFFB0, x96B1B65A;
+	vtype x5AFF5AFF, x52B11215, x4201C010, x10B0D205;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x55005500, a1, a5);
+	vxor(x5A0F5A0F, a4, x55005500);
+	vor(x3333FFFF, a3, a6);
+	vxor(x66666666, a1, a3);
+	vand(x22226666, x3333FFFF, x66666666);
+	vxor(x2D2D6969, a4, x22226666);
+	vandn(x25202160, x2D2D6969, x5A0F5A0F);
+
+	vxor(x00FFFF00, a5, a6);
+	vxor(x33CCCC33, a3, x00FFFF00);
+	vandn(x4803120C, x5A0F5A0F, x33CCCC33);
+	vor(x2222FFFF, a6, x22226666);
+	vxor(x6A21EDF3, x4803120C, x2222FFFF);
+	vandn(x4A01CC93, x6A21EDF3, x25202160);
+
+	vor(x5555FFFF, a1, a6);
+	vor(x7F75FFFF, x6A21EDF3, x5555FFFF);
+	vandn(x00D20096, a5, x2D2D6969);
+	vxor(x7FA7FF69, x7F75FFFF, x00D20096);
+
+	vandn(x0A0A0000, a4, x5555FFFF);
+	vxor(x0AD80096, x00D20096, x0A0A0000);
+	vandn(x00999900, x00FFFF00, x66666666);
+	vor(x0AD99996, x0AD80096, x00999900);
+
+	vandn(x22332233, a3, x55005500);
+	vxor(x257AA5F0, x5A0F5A0F, x7F75FFFF);
+	vandn(x054885C0, x257AA5F0, x22332233);
+	vnot(xFAB77A3F, x054885C0);
+	vand(x2221EDF3, x3333FFFF, x6A21EDF3);
+	vxor(xD89697CC, xFAB77A3F, x2221EDF3);
+	vandn(x20, x7FA7FF69, a2);
+	vxor(x21, x20, xD89697CC);
+	*out3 = x21;
+
+	vxor(x05B77AC0, x00FFFF00, x054885C0);
+	vor(x05F77AD6, x00D20096, x05B77AC0);
+	vxor(x36C48529, x3333FFFF, x05F77AD6);
+	vxor(x6391D07C, a1, x36C48529);
+	vxor(xBB0747B0, xD89697CC, x6391D07C);
+	vor(x00, x25202160, a2);
+	vxor(x01, x00, xBB0747B0);
+	*out1 = x01;
+
+	vxor(x4C460000, x3333FFFF, x7F75FFFF);
+	vor(x4EDF9996, x0AD99996, x4C460000);
+	vxor(x2D4E49EA, x6391D07C, x4EDF9996);
+	vor(xBBFFFFB0, x00FFFF00, xBB0747B0);
+	vxor(x96B1B65A, x2D4E49EA, xBBFFFFB0);
+	vor(x10, x4A01CC93, a2);
+	vxor(x11, x10, x96B1B65A);
+	*out2 = x11;
+
+	vor(x5AFF5AFF, a5, x5A0F5A0F);
+	vandn(x52B11215, x5AFF5AFF, x2D4E49EA);
+	vand(x4201C010, x4A01CC93, x6391D07C);
+	vxor(x10B0D205, x52B11215, x4201C010);
+	vor(x30, x10B0D205, a2);
+	vxor(x31, x30, x0AD99996);
+	*out4 = x31;
+}
+
+
+MAYBE_INLINE static void
+std_s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x33CC33CC;
+	vtype x55550000, x00AA00FF, x33BB33FF;
+	vtype x33CC0000, x11441144, x11BB11BB, x003311BB;
+	vtype x00000F0F, x336600FF, x332200FF, x332200F0;
+	vtype x0302000F, xAAAAAAAA, xA9A8AAA5, x33CCCC33, x33CCC030, x9A646A95;
+	vtype x00333303, x118822B8, xA8208805, x3CC3C33C, x94E34B39;
+	vtype x0331330C, x3FF3F33C, xA9DF596A, xA9DF5F6F, x962CAC53;
+	vtype xA9466A6A, x3DA52153, x29850143, x33C0330C, x1A45324F;
+	vtype x0A451047, xBBDFDD7B, xB19ACD3C;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x33CC33CC, a2, a5);
+
+	vandn(x55550000, a1, a6);
+	vandn(x00AA00FF, a5, x55550000);
+	vor(x33BB33FF, a2, x00AA00FF);
+
+	vandn(x33CC0000, x33CC33CC, a6);
+	vand(x11441144, a1, x33CC33CC);
+	vxor(x11BB11BB, a5, x11441144);
+	vandn(x003311BB, x11BB11BB, x33CC0000);
+
+	vand(x00000F0F, a3, a6);
+	vxor(x336600FF, x00AA00FF, x33CC0000);
+	vand(x332200FF, x33BB33FF, x336600FF);
+	vandn(x332200F0, x332200FF, x00000F0F);
+
+	vand(x0302000F, a3, x332200FF);
+	vnot(xAAAAAAAA, a1);
+	vxor(xA9A8AAA5, x0302000F, xAAAAAAAA);
+	vxor(x33CCCC33, a6, x33CC33CC);
+	vandn(x33CCC030, x33CCCC33, x00000F0F);
+	vxor(x9A646A95, xA9A8AAA5, x33CCC030);
+	vandn(x10, a4, x332200F0);
+	vxor(x11, x10, x9A646A95);
+	*out2 = x11;
+
+	vandn(x00333303, a2, x33CCC030);
+	vxor(x118822B8, x11BB11BB, x00333303);
+	vandn(xA8208805, xA9A8AAA5, x118822B8);
+	vxor(x3CC3C33C, a3, x33CCCC33);
+	vxor(x94E34B39, xA8208805, x3CC3C33C);
+	vandn(x00, x33BB33FF, a4);
+	vxor(x01, x00, x94E34B39);
+	*out1 = x01;
+
+	vxor(x0331330C, x0302000F, x00333303);
+	vor(x3FF3F33C, x3CC3C33C, x0331330C);
+	vxor(xA9DF596A, x33BB33FF, x9A646A95);
+	vor(xA9DF5F6F, x00000F0F, xA9DF596A);
+	vxor(x962CAC53, x3FF3F33C, xA9DF5F6F);
+
+	vxor(xA9466A6A, x332200FF, x9A646A95);
+	vxor(x3DA52153, x94E34B39, xA9466A6A);
+	vand(x29850143, xA9DF5F6F, x3DA52153);
+	vand(x33C0330C, x33CC33CC, x3FF3F33C);
+	vxor(x1A45324F, x29850143, x33C0330C);
+	vor(x20, x1A45324F, a4);
+	vxor(x21, x20, x962CAC53);
+	*out3 = x21;
+
+	vandn(x0A451047, x1A45324F, x118822B8);
+	vor(xBBDFDD7B, x33CCCC33, xA9DF596A);
+	vxor(xB19ACD3C, x0A451047, xBBDFDD7B);
+	vor(x30, x003311BB, a4);
+	vxor(x31, x30, xB19ACD3C);
+	*out4 = x31;
+}
+
+
+MAYBE_INLINE static void
+std_s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x44444444, x0F0FF0F0, x4F4FF4F4, x00FFFF00, x00AAAA00, x4FE55EF4;
+	vtype x3C3CC3C3, x3C3C0000, x7373F4F4, x0C840A00;
+	vtype x00005EF4, x00FF5EFF, x00555455, x3C699796;
+	vtype x000FF000, x55AA55AA, x26D9A15E, x2FDFAF5F, x2FD00F5F;
+	vtype x55AAFFAA, x28410014, x000000FF, x000000CC, x284100D8;
+	vtype x204100D0, x3C3CC3FF, x1C3CC32F, x4969967A;
+	vtype x4CC44CC4, x40C040C0, xC3C33C3C, x9669C396, xD6A98356;
+	vtype xD6E9C3D6, x4CEEEEC4, x9A072D12, x001A000B, x9A1F2D1B;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x44444444, a1, a2);
+	vxor(x0F0FF0F0, a3, a6);
+	vor(x4F4FF4F4, x44444444, x0F0FF0F0);
+	vxor(x00FFFF00, a4, a6);
+	vandn(x00AAAA00, x00FFFF00, a1);
+	vxor(x4FE55EF4, x4F4FF4F4, x00AAAA00);
+
+	vxor(x3C3CC3C3, a2, x0F0FF0F0);
+	vandn(x3C3C0000, x3C3CC3C3, a6);
+	vxor(x7373F4F4, x4F4FF4F4, x3C3C0000);
+	vandn(x0C840A00, x4FE55EF4, x7373F4F4);
+
+	vand(x00005EF4, a6, x4FE55EF4);
+	vor(x00FF5EFF, a4, x00005EF4);
+	vand(x00555455, a1, x00FF5EFF);
+	vxor(x3C699796, x3C3CC3C3, x00555455);
+	vandn(x30, x4FE55EF4, a5);
+	vxor(x31, x30, x3C699796);
+	*out4 = x31;
+
+	vand(x000FF000, x0F0FF0F0, x00FFFF00);
+	vxor(x55AA55AA, a1, a4);
+	vxor(x26D9A15E, x7373F4F4, x55AA55AA);
+	vor(x2FDFAF5F, a3, x26D9A15E);
+	vandn(x2FD00F5F, x2FDFAF5F, x000FF000);
+
+	vor(x55AAFFAA, x00AAAA00, x55AA55AA);
+	vandn(x28410014, x3C699796, x55AAFFAA);
+	vand(x000000FF, a4, a6);
+	vandn(x000000CC, x000000FF, a2);
+	vxor(x284100D8, x28410014, x000000CC);
+
+	vand(x204100D0, x7373F4F4, x284100D8);
+	vor(x3C3CC3FF, x3C3CC3C3, x000000FF);
+	vandn(x1C3CC32F, x3C3CC3FF, x204100D0);
+	vxor(x4969967A, a1, x1C3CC32F);
+	vand(x10, x2FD00F5F, a5);
+	vxor(x11, x10, x4969967A);
+	*out2 = x11;
+
+	vandn(x4CC44CC4, x4FE55EF4, a2);
+	vandn(x40C040C0, x4CC44CC4, a3);
+	vnot(xC3C33C3C, x3C3CC3C3);
+	vxor(x9669C396, x55AAFFAA, xC3C33C3C);
+	vxor(xD6A98356, x40C040C0, x9669C396);
+	vandn(x00, a5, x0C840A00);
+	vxor(x01, x00, xD6A98356);
+	*out1 = x01;
+
+	vor(xD6E9C3D6, x40C040C0, x9669C396);
+	vor(x4CEEEEC4, x00AAAA00, x4CC44CC4);
+	vxor(x9A072D12, xD6E9C3D6, x4CEEEEC4);
+	vandn(x001A000B, a4, x4FE55EF4);
+	vor(x9A1F2D1B, x9A072D12, x001A000B);
+	vandn(x20, a5, x284100D8);
+	vxor(x21, x20, x9A1F2D1B);
+	*out3 = x21;
+}
+
+MAYBE_INLINE static void
+std_s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x5A5A5A5A, x0F0FF0F0;
+	vtype x33FF33FF, x33FFCC00, x0C0030F0, x0C0CC0C0, x0CF3C03F, x5EFBDA7F,
+	    x52FBCA0F, x61C8F93C;
+	vtype x00C0C03C, x0F0F30C0, x3B92A366, x30908326, x3C90B3D6;
+	vtype x33CC33CC, x0C0CFFFF, x379E5C99, x04124C11, x56E9861E, xA91679E1;
+	vtype x9586CA37, x8402C833, x84C2C83F, xB35C94A6;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x5A5A5A5A, a1, a3);
+	vxor(x0F0FF0F0, a3, a5);
+	vor(x33FF33FF, a2, a4);
+	vxor(x33FFCC00, a5, x33FF33FF);
+	vandn(x0C0030F0, x0F0FF0F0, x33FFCC00);
+	vandn(x0C0CC0C0, x0F0FF0F0, a2);
+	vxor(x0CF3C03F, a4, x0C0CC0C0);
+	vor(x5EFBDA7F, x5A5A5A5A, x0CF3C03F);
+	vandn(x52FBCA0F, x5EFBDA7F, x0C0030F0);
+	vxor(x61C8F93C, a2, x52FBCA0F);
+
+	vand(x00C0C03C, x0CF3C03F, x61C8F93C);
+	vandn(x0F0F30C0, x0F0FF0F0, x00C0C03C);
+	vxor(x3B92A366, x5A5A5A5A, x61C8F93C);
+	vandn(x30908326, x3B92A366, x0F0F30C0);
+	vxor(x3C90B3D6, x0C0030F0, x30908326);
+
+	vxor(x33CC33CC, a2, a4);
+	vor(x0C0CFFFF, a5, x0C0CC0C0);
+	vxor(x379E5C99, x3B92A366, x0C0CFFFF);
+	vandn(x04124C11, x379E5C99, x33CC33CC);
+	vxor(x56E9861E, x52FBCA0F, x04124C11);
+	vandn(x00, a6, x3C90B3D6);
+	vxor(x01, x00, x56E9861E);
+	*out1 = x01;
+
+	vnot(xA91679E1, x56E9861E);
+	vandn(x10, x3C90B3D6, a6);
+	vxor(x11, x10, xA91679E1);
+	*out2 = x11;
+
+	vxor(x9586CA37, x3C90B3D6, xA91679E1);
+	vandn(x8402C833, x9586CA37, x33CC33CC);
+	vor(x84C2C83F, x00C0C03C, x8402C833);
+	vxor(xB35C94A6, x379E5C99, x84C2C83F);
+	vor(x20, x61C8F93C, a6);
+	vxor(x21, x20, xB35C94A6);
+	*out3 = x21;
+
+	vand(x30, a6, x61C8F93C);
+	vxor(x31, x30, xB35C94A6);
+	*out4 = x31;
+}
+
+
+
+MAYBE_INLINE static void
+std_s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x77777777, x77770000, x22225555, x11116666, x1F1F6F6F;
+	vtype x70700000, x43433333, x00430033, x55557777, x55167744, x5A19784B;
+	vtype x5A1987B4, x7A3BD7F5, x003B00F5, x221955A0, x05050707, x271C52A7;
+	vtype x2A2A82A0, x6969B193, x1FE06F90, x16804E00, xE97FB1FF;
+	vtype x43403302, x35CAED30, x37DEFFB7, x349ECCB5, x0B01234A;
+	vtype x101884B4, x0FF8EB24, x41413333, x4FF9FB37, x4FC2FBC2;
+	vtype x22222222, x16BCEE97, x0F080B04, x19B4E593;
+	vtype x5C5C5C5C, x4448184C, x2DDABE71, x6992A63D;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vor(x77777777, a1, a3);
+	vandn(x77770000, x77777777, a6);
+	vxor(x22225555, a1, x77770000);
+	vxor(x11116666, a3, x22225555);
+	vor(x1F1F6F6F, a4, x11116666);
+
+	vandn(x70700000, x77770000, a4);
+	vxor(x43433333, a3, x70700000);
+	vand(x00430033, a5, x43433333);
+	vor(x55557777, a1, x11116666);
+	vxor(x55167744, x00430033, x55557777);
+	vxor(x5A19784B, a4, x55167744);
+
+	vxor(x5A1987B4, a6, x5A19784B);
+	vor(x7A3BD7F5, x22225555, x5A1987B4);
+	vand(x003B00F5, a5, x7A3BD7F5);
+	vxor(x221955A0, x22225555, x003B00F5);
+	vand(x05050707, a4, x55557777);
+	vxor(x271C52A7, x221955A0, x05050707);
+
+	vandn(x2A2A82A0, x7A3BD7F5, a1);
+	vxor(x6969B193, x43433333, x2A2A82A0);
+	vxor(x1FE06F90, a5, x1F1F6F6F);
+	vandn(x16804E00, x1FE06F90, x6969B193);
+	vnot(xE97FB1FF, x16804E00);
+	vandn(x20, xE97FB1FF, a2);
+	vxor(x21, x20, x5A19784B);
+	*out3 = x21;
+
+	vandn(x43403302, x43433333, x003B00F5);
+	vxor(x35CAED30, x2A2A82A0, x1FE06F90);
+	vor(x37DEFFB7, x271C52A7, x35CAED30);
+	vandn(x349ECCB5, x37DEFFB7, x43403302);
+	vandn(x0B01234A, x1F1F6F6F, x349ECCB5);
+
+	vand(x101884B4, x5A1987B4, x349ECCB5);
+	vxor(x0FF8EB24, x1FE06F90, x101884B4);
+	vand(x41413333, x43433333, x55557777);
+	vor(x4FF9FB37, x0FF8EB24, x41413333);
+	vxor(x4FC2FBC2, x003B00F5, x4FF9FB37);
+	vand(x30, x4FC2FBC2, a2);
+	vxor(x31, x30, x271C52A7);
+	*out4 = x31;
+
+	vxor(x22222222, a1, x77777777);
+	vxor(x16BCEE97, x349ECCB5, x22222222);
+	vand(x0F080B04, a4, x0FF8EB24);
+	vxor(x19B4E593, x16BCEE97, x0F080B04);
+	vor(x00, x0B01234A, a2);
+	vxor(x01, x00, x19B4E593);
+	*out1 = x01;
+
+	vxor(x5C5C5C5C, x1F1F6F6F, x43433333);
+	vandn(x4448184C, x5C5C5C5C, x19B4E593);
+	vxor(x2DDABE71, x22225555, x0FF8EB24);
+	vxor(x6992A63D, x4448184C, x2DDABE71);
+	vand(x10, x1F1F6F6F, a2);
+	vxor(x11, x10, x6992A63D);
+	*out2 = x11;
+}
+
+
+
+MAYBE_INLINE static void
+std_s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x33CC33CC;
+	vtype x3333FFFF, x11115555, x22DD6699, x22DD9966, x00220099;
+	vtype x00551144, x33662277, x5A5A5A5A, x7B7E7A7F, x59A31CE6;
+	vtype x09030C06, x09030000, x336622FF, x3A6522FF;
+	vtype x484D494C, x0000B6B3, x0F0FB9BC, x00FC00F9, x0FFFB9FD;
+	vtype x5DF75DF7, x116600F7, x1E69B94B, x1668B94B;
+	vtype x7B7B7B7B, x411E5984, x1FFFFDFD, x5EE1A479;
+	vtype x3CB4DFD2, x004B002D, xB7B2B6B3, xCCC9CDC8, xCC82CDE5;
+	vtype x0055EEBB, x5A5AECE9, x0050ECA9, xC5CAC1CE, xC59A2D67;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x33CC33CC, a2, a5);
+
+	vor(x3333FFFF, a2, a6);
+	vand(x11115555, a1, x3333FFFF);
+	vxor(x22DD6699, x33CC33CC, x11115555);
+	vxor(x22DD9966, a6, x22DD6699);
+	vandn(x00220099, a5, x22DD9966);
+
+	vand(x00551144, a1, x22DD9966);
+	vxor(x33662277, a2, x00551144);
+	vxor(x5A5A5A5A, a1, a3);
+	vor(x7B7E7A7F, x33662277, x5A5A5A5A);
+	vxor(x59A31CE6, x22DD6699, x7B7E7A7F);
+
+	vand(x09030C06, a3, x59A31CE6);
+	vandn(x09030000, x09030C06, a6);
+	vor(x336622FF, x00220099, x33662277);
+	vxor(x3A6522FF, x09030000, x336622FF);
+	vand(x30, x3A6522FF, a4);
+	vxor(x31, x30, x59A31CE6);
+	*out4 = x31;
+
+	vxor(x484D494C, a2, x7B7E7A7F);
+	vandn(x0000B6B3, a6, x484D494C);
+	vxor(x0F0FB9BC, a3, x0000B6B3);
+	vandn(x00FC00F9, a5, x09030C06);
+	vor(x0FFFB9FD, x0F0FB9BC, x00FC00F9);
+
+	vor(x5DF75DF7, a1, x59A31CE6);
+	vand(x116600F7, x336622FF, x5DF75DF7);
+	vxor(x1E69B94B, x0F0FB9BC, x116600F7);
+	vandn(x1668B94B, x1E69B94B, x09030000);
+	vor(x20, x00220099, a4);
+	vxor(x21, x20, x1668B94B);
+	*out3 = x21;
+
+	vor(x7B7B7B7B, a2, x5A5A5A5A);
+	vxor(x411E5984, x3A6522FF, x7B7B7B7B);
+	vor(x1FFFFDFD, x11115555, x0FFFB9FD);
+	vxor(x5EE1A479, x411E5984, x1FFFFDFD);
+
+	vxor(x3CB4DFD2, x22DD6699, x1E69B94B);
+	vandn(x004B002D, a5, x3CB4DFD2);
+	vnot(xB7B2B6B3, x484D494C);
+	vxor(xCCC9CDC8, x7B7B7B7B, xB7B2B6B3);
+	vxor(xCC82CDE5, x004B002D, xCCC9CDC8);
+	vandn(x10, xCC82CDE5, a4);
+	vxor(x11, x10, x5EE1A479);
+	*out2 = x11;
+
+	vxor(x0055EEBB, a6, x00551144);
+	vxor(x5A5AECE9, a1, x0F0FB9BC);
+	vand(x0050ECA9, x0055EEBB, x5A5AECE9);
+	vxor(xC5CAC1CE, x09030C06, xCCC9CDC8);
+	vxor(xC59A2D67, x0050ECA9, xC5CAC1CE);
+	vandn(x00, x0FFFB9FD, a4);
+	vxor(x01, x00, xC59A2D67);
+	*out1 = x01;
+}
+
+
+
+MAYBE_INLINE static void
+std_s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0FF00FF0, x3CC33CC3, x00003CC3, x0F000F00, x5A555A55, x00001841;
+	vtype x00000F00, x33333C33, x7B777E77, x0FF0F00F, x74878E78;
+	vtype x003C003C, x5A7D5A7D, x333300F0, x694E5A8D;
+	vtype x0FF0CCCC, x000F0303, x5A505854, x33CC000F, x699C585B;
+	vtype x7F878F78, x21101013, x7F979F7B, x30030CC0, x4F9493BB;
+	vtype x6F9CDBFB, x0000DBFB, x00005151, x26DAC936, x26DA9867;
+	vtype x27DA9877, x27DA438C, x2625C9C9, x27FFCBCD;
+	vtype x27FF1036, x27FF103E, xB06B6C44, x97947C7A;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x0FF00FF0, a4, a5);
+	vxor(x3CC33CC3, a3, x0FF00FF0);
+	vand(x00003CC3, a6, x3CC33CC3);
+	vand(x0F000F00, a4, x0FF00FF0);
+	vxor(x5A555A55, a2, x0F000F00);
+	vand(x00001841, x00003CC3, x5A555A55);
+
+	vand(x00000F00, a6, x0F000F00);
+	vxor(x33333C33, a3, x00000F00);
+	vor(x7B777E77, x5A555A55, x33333C33);
+	vxor(x0FF0F00F, a6, x0FF00FF0);
+	vxor(x74878E78, x7B777E77, x0FF0F00F);
+	vandn(x30, a1, x00001841);
+	vxor(x31, x30, x74878E78);
+	*out4 = x31;
+
+	vandn(x003C003C, a5, x3CC33CC3);
+	vor(x5A7D5A7D, x5A555A55, x003C003C);
+	vxor(x333300F0, x00003CC3, x33333C33);
+	vxor(x694E5A8D, x5A7D5A7D, x333300F0);
+
+	vxor(x0FF0CCCC, x00003CC3, x0FF0F00F);
+	vandn(x000F0303, a4, x0FF0CCCC);
+	vandn(x5A505854, x5A555A55, x000F0303);
+	vxor(x33CC000F, a5, x333300F0);
+	vxor(x699C585B, x5A505854, x33CC000F);
+
+	vor(x7F878F78, x0F000F00, x74878E78);
+	vand(x21101013, a3, x699C585B);
+	vor(x7F979F7B, x7F878F78, x21101013);
+	vandn(x30030CC0, x3CC33CC3, x0FF0F00F);
+	vxor(x4F9493BB, x7F979F7B, x30030CC0);
+	vandn(x00, x4F9493BB, a1);
+	vxor(x01, x00, x694E5A8D);
+	*out1 = x01;
+
+	vor(x6F9CDBFB, x699C585B, x4F9493BB);
+	vand(x0000DBFB, a6, x6F9CDBFB);
+	vand(x00005151, a2, x0000DBFB);
+	vxor(x26DAC936, x694E5A8D, x4F9493BB);
+	vxor(x26DA9867, x00005151, x26DAC936);
+
+	vor(x27DA9877, x21101013, x26DA9867);
+	vxor(x27DA438C, x0000DBFB, x27DA9877);
+	vxor(x2625C9C9, a5, x26DAC936);
+	vor(x27FFCBCD, x27DA438C, x2625C9C9);
+	vand(x20, x27FFCBCD, a1);
+	vxor(x21, x20, x699C585B);
+	*out3 = x21;
+
+	vxor(x27FF1036, x0000DBFB, x27FFCBCD);
+	vor(x27FF103E, x003C003C, x27FF1036);
+	vnot(xB06B6C44, x4F9493BB);
+	vxor(x97947C7A, x27FF103E, xB06B6C44);
+	vandn(x10, x97947C7A, a1);
+	vxor(x11, x10, x26DA9867);
+	*out2 = x11;
+}
+
+
+
+MAYBE_INLINE static void
+std_s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0C0C0C0C, x0000F0F0, x00FFF00F, x00555005, x00515001;
+	vtype x33000330, x77555775, x30303030, x3030CFCF, x30104745, x30555745;
+	vtype xFF000FF0, xCF1048B5, x080A080A, xC71A40BF, xCB164CB3;
+	vtype x9E4319E6, x000019E6, xF429738C, xF4296A6A, xC729695A;
+	vtype xC47C3D2F, xF77F3F3F, x9E43E619, x693CD926;
+	vtype xF719A695, xF4FF73FF, x03E6D56A, x56B3803F;
+	vtype xF700A600, x61008000, x03B7856B, x62B7056B;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x0C0C0C0C, a3, a2);
+	vandn(x0000F0F0, a5, a3);
+	vxor(x00FFF00F, a4, x0000F0F0);
+	vand(x00555005, a1, x00FFF00F);
+	vandn(x00515001, x00555005, x0C0C0C0C);
+
+	vandn(x33000330, a2, x00FFF00F);
+	vor(x77555775, a1, x33000330);
+	vandn(x30303030, a2, a3);
+	vxor(x3030CFCF, a5, x30303030);
+	vand(x30104745, x77555775, x3030CFCF);
+	vor(x30555745, x00555005, x30104745);
+
+	vnot(xFF000FF0, x00FFF00F);
+	vxor(xCF1048B5, x30104745, xFF000FF0);
+	vandn(x080A080A, a3, x77555775);
+	vxor(xC71A40BF, xCF1048B5, x080A080A);
+	vxor(xCB164CB3, x0C0C0C0C, xC71A40BF);
+	vor(x10, x00515001, a6);
+	vxor(x11, x10, xCB164CB3);
+	*out2 = x11;
+
+	vxor(x9E4319E6, a1, xCB164CB3);
+	vand(x000019E6, a5, x9E4319E6);
+	vxor(xF429738C, a2, xC71A40BF);
+	vxor(xF4296A6A, x000019E6, xF429738C);
+	vxor(xC729695A, x33000330, xF4296A6A);
+
+	vxor(xC47C3D2F, x30555745, xF4296A6A);
+	vor(xF77F3F3F, a2, xC47C3D2F);
+	vxor(x9E43E619, a5, x9E4319E6);
+	vxor(x693CD926, xF77F3F3F, x9E43E619);
+	vand(x20, x30555745, a6);
+	vxor(x21, x20, x693CD926);
+	*out3 = x21;
+
+	vxor(xF719A695, x3030CFCF, xC729695A);
+	vor(xF4FF73FF, a4, xF429738C);
+	vxor(x03E6D56A, xF719A695, xF4FF73FF);
+	vxor(x56B3803F, a1, x03E6D56A);
+	vand(x30, x56B3803F, a6);
+	vxor(x31, x30, xC729695A);
+	*out4 = x31;
+
+	vandn(xF700A600, xF719A695, a4);
+	vand(x61008000, x693CD926, xF700A600);
+	vxor(x03B7856B, x00515001, x03E6D56A);
+	vxor(x62B7056B, x61008000, x03B7856B);
+	vor(x00, x62B7056B, a6);
+	vxor(x01, x00, xC729695A);
+	*out1 = x01;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x55005500, x5A0F5A0F, x3333FFFF, x66666666, x22226666, x2D2D6969,
+	    x25202160;
+	vtype x00FFFF00, x33CCCC33, x4803120C, x2222FFFF, x6A21EDF3, x4A01CC93;
+	vtype x5555FFFF, x7F75FFFF, x00D20096, x7FA7FF69;
+	vtype x0A0A0000, x0AD80096, x00999900, x0AD99996;
+	vtype x22332233, x257AA5F0, x054885C0, xFAB77A3F, x2221EDF3, xD89697CC;
+	vtype x05B77AC0, x05F77AD6, x36C48529, x6391D07C, xBB0747B0;
+	vtype x4C460000, x4EDF9996, x2D4E49EA, xBBFFFFB0, x96B1B65A;
+	vtype x5AFF5AFF, x52B11215, x4201C010, x10B0D205;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x55005500, a1, a5);
+	vxor(x5A0F5A0F, a4, x55005500);
+	vor(x3333FFFF, a3, a6);
+	vxor(x66666666, a1, a3);
+	vand(x22226666, x3333FFFF, x66666666);
+	vxor(x2D2D6969, a4, x22226666);
+	vandn(x25202160, x2D2D6969, x5A0F5A0F);
+
+	vxor(x00FFFF00, a5, a6);
+	vxor(x33CCCC33, a3, x00FFFF00);
+	vandn(x4803120C, x5A0F5A0F, x33CCCC33);
+	vor(x2222FFFF, a6, x22226666);
+	vxor(x6A21EDF3, x4803120C, x2222FFFF);
+	vandn(x4A01CC93, x6A21EDF3, x25202160);
+
+	vor(x5555FFFF, a1, a6);
+	vor(x7F75FFFF, x6A21EDF3, x5555FFFF);
+	vandn(x00D20096, a5, x2D2D6969);
+	vxor(x7FA7FF69, x7F75FFFF, x00D20096);
+
+	vandn(x0A0A0000, a4, x5555FFFF);
+	vxor(x0AD80096, x00D20096, x0A0A0000);
+	vandn(x00999900, x00FFFF00, x66666666);
+	vor(x0AD99996, x0AD80096, x00999900);
+
+	vandn(x22332233, a3, x55005500);
+	vxor(x257AA5F0, x5A0F5A0F, x7F75FFFF);
+	vandn(x054885C0, x257AA5F0, x22332233);
+	vnot(xFAB77A3F, x054885C0);
+	vand(x2221EDF3, x3333FFFF, x6A21EDF3);
+	vxor(xD89697CC, xFAB77A3F, x2221EDF3);
+	vandn(x20, x7FA7FF69, a2);
+	vxor(x21, x20, xD89697CC);
+	*out3 = x21;
+
+	vxor(x05B77AC0, x00FFFF00, x054885C0);
+	vor(x05F77AD6, x00D20096, x05B77AC0);
+	vxor(x36C48529, x3333FFFF, x05F77AD6);
+	vxor(x6391D07C, a1, x36C48529);
+	vxor(xBB0747B0, xD89697CC, x6391D07C);
+	vor(x00, x25202160, a2);
+	vxor(x01, x00, xBB0747B0);
+	*out1 = x01;
+
+	vxor(x4C460000, x3333FFFF, x7F75FFFF);
+	vor(x4EDF9996, x0AD99996, x4C460000);
+	vxor(x2D4E49EA, x6391D07C, x4EDF9996);
+	vor(xBBFFFFB0, x00FFFF00, xBB0747B0);
+	vxor(x96B1B65A, x2D4E49EA, xBBFFFFB0);
+	vor(x10, x4A01CC93, a2);
+	vxor(x11, x10, x96B1B65A);
+	*out2 = x11;
+
+	vor(x5AFF5AFF, a5, x5A0F5A0F);
+	vandn(x52B11215, x5AFF5AFF, x2D4E49EA);
+	vand(x4201C010, x4A01CC93, x6391D07C);
+	vxor(x10B0D205, x52B11215, x4201C010);
+	vor(x30, x10B0D205, a2);
+	vxor(x31, x30, x0AD99996);
+	*out4 = x31;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x33CC33CC;
+	vtype x55550000, x00AA00FF, x33BB33FF;
+	vtype x33CC0000, x11441144, x11BB11BB, x003311BB;
+	vtype x00000F0F, x336600FF, x332200FF, x332200F0;
+	vtype x0302000F, xAAAAAAAA, xA9A8AAA5, x33CCCC33, x33CCC030, x9A646A95;
+	vtype x00333303, x118822B8, xA8208805, x3CC3C33C, x94E34B39;
+	vtype x0331330C, x3FF3F33C, xA9DF596A, xA9DF5F6F, x962CAC53;
+	vtype x97D27835, x81D25825, x812D58DA, x802158DA, x1A45324F;
+	vtype x0A451047, xBBDFDD7B, xB19ACD3C;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x33CC33CC, a2, a5);
+
+	vandn(x55550000, a1, a6);
+	vandn(x00AA00FF, a5, x55550000);
+	vor(x33BB33FF, a2, x00AA00FF);
+
+	vandn(x33CC0000, x33CC33CC, a6);
+	vand(x11441144, a1, x33CC33CC);
+	vxor(x11BB11BB, a5, x11441144);
+	vandn(x003311BB, x11BB11BB, x33CC0000);
+
+	vand(x00000F0F, a3, a6);
+	vxor(x336600FF, x00AA00FF, x33CC0000);
+	vand(x332200FF, x33BB33FF, x336600FF);
+	vandn(x332200F0, x332200FF, x00000F0F);
+
+	vand(x0302000F, a3, x332200FF);
+	vnot(xAAAAAAAA, a1);
+	vxor(xA9A8AAA5, x0302000F, xAAAAAAAA);
+	vxor(x33CCCC33, a6, x33CC33CC);
+	vandn(x33CCC030, x33CCCC33, x00000F0F);
+	vxor(x9A646A95, xA9A8AAA5, x33CCC030);
+	vandn(x10, a4, x332200F0);
+	vxor(x11, x10, x9A646A95);
+	*out2 = x11;
+
+	vandn(x00333303, a2, x33CCC030);
+	vxor(x118822B8, x11BB11BB, x00333303);
+	vandn(xA8208805, xA9A8AAA5, x118822B8);
+	vxor(x3CC3C33C, a3, x33CCCC33);
+	vxor(x94E34B39, xA8208805, x3CC3C33C);
+	vandn(x00, x33BB33FF, a4);
+	vxor(x01, x00, x94E34B39);
+	*out1 = x01;
+
+	vxor(x0331330C, x0302000F, x00333303);
+	vor(x3FF3F33C, x3CC3C33C, x0331330C);
+	vxor(xA9DF596A, x33BB33FF, x9A646A95);
+	vor(xA9DF5F6F, x00000F0F, xA9DF596A);
+	vxor(x962CAC53, x3FF3F33C, xA9DF5F6F);
+
+	vxor(x97D27835, x94E34B39, x0331330C);
+	vand(x81D25825, xA9DF5F6F, x97D27835);
+	vxor(x812D58DA, a5, x81D25825);
+	vandn(x802158DA, x812D58DA, x33CC0000);
+	vxor(x1A45324F, x9A646A95, x802158DA);
+	vor(x20, x1A45324F, a4);
+	vxor(x21, x20, x962CAC53);
+	*out3 = x21;
+
+	vandn(x0A451047, x1A45324F, x118822B8);
+	vor(xBBDFDD7B, x33CCCC33, xA9DF596A);
+	vxor(xB19ACD3C, x0A451047, xBBDFDD7B);
+	vor(x30, x003311BB, a4);
+	vxor(x31, x30, xB19ACD3C);
+	*out4 = x31;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x44444444, x0F0FF0F0, x4F4FF4F4, x00FFFF00, x00AAAA00, x4FE55EF4;
+	vtype x3C3CC3C3, x3C3C0000, x7373F4F4, x0C840A00;
+	vtype x00005EF4, x00FF5EFF, x00555455, x3C699796;
+	vtype x000FF000, x55AA55AA, x26D9A15E, x2FDFAF5F, x2FD00F5F;
+	vtype x55AAFFAA, x28410014, x000000FF, x000000CC, x284100D8;
+	vtype x204000D0, x3C3CC3FF, x1C3CC32F, x4969967A;
+	vtype x4CC44CC4, x40C040C0, x69963C69, x9669C396, xD6A98356;
+	vtype x000F00F0, xFEBDC3D7, xFEB0C307, x4CEEEEC4, xB25E2DC3;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x44444444, a1, a2);
+	vxor(x0F0FF0F0, a3, a6);
+	vor(x4F4FF4F4, x44444444, x0F0FF0F0);
+	vxor(x00FFFF00, a4, a6);
+	vandn(x00AAAA00, x00FFFF00, a1);
+	vxor(x4FE55EF4, x4F4FF4F4, x00AAAA00);
+
+	vxor(x3C3CC3C3, a2, x0F0FF0F0);
+	vandn(x3C3C0000, x3C3CC3C3, a6);
+	vxor(x7373F4F4, x4F4FF4F4, x3C3C0000);
+	vandn(x0C840A00, x4FE55EF4, x7373F4F4);
+
+	vand(x00005EF4, a6, x4FE55EF4);
+	vor(x00FF5EFF, a4, x00005EF4);
+	vand(x00555455, a1, x00FF5EFF);
+	vxor(x3C699796, x3C3CC3C3, x00555455);
+	vandn(x30, x4FE55EF4, a5);
+	vxor(x31, x30, x3C699796);
+	*out4 = x31;
+
+	vand(x000FF000, x0F0FF0F0, x00FFFF00);
+	vxor(x55AA55AA, a1, a4);
+	vxor(x26D9A15E, x7373F4F4, x55AA55AA);
+	vor(x2FDFAF5F, a3, x26D9A15E);
+	vandn(x2FD00F5F, x2FDFAF5F, x000FF000);
+
+	vor(x55AAFFAA, x00AAAA00, x55AA55AA);
+	vandn(x28410014, x3C699796, x55AAFFAA);
+	vand(x000000FF, a4, a6);
+	vandn(x000000CC, x000000FF, a2);
+	vxor(x284100D8, x28410014, x000000CC);
+
+	vandn(x204000D0, x284100D8, a3);
+	vor(x3C3CC3FF, x3C3CC3C3, x000000FF);
+	vandn(x1C3CC32F, x3C3CC3FF, x204000D0);
+	vxor(x4969967A, a1, x1C3CC32F);
+	vand(x10, x2FD00F5F, a5);
+	vxor(x11, x10, x4969967A);
+	*out2 = x11;
+
+	vandn(x4CC44CC4, x4FE55EF4, a2);
+	vandn(x40C040C0, x4CC44CC4, a3);
+	vxor(x69963C69, x3C3CC3C3, x55AAFFAA);
+	vnot(x9669C396, x69963C69);
+	vxor(xD6A98356, x40C040C0, x9669C396);
+	vandn(x00, a5, x0C840A00);
+	vxor(x01, x00, xD6A98356);
+	*out1 = x01;
+
+	vand(x000F00F0, a4, x0F0FF0F0);
+	vor(xFEBDC3D7, x3C3CC3C3, xD6A98356);
+	vandn(xFEB0C307, xFEBDC3D7, x000F00F0);
+	vor(x4CEEEEC4, x00AAAA00, x4CC44CC4);
+	vxor(xB25E2DC3, xFEB0C307, x4CEEEEC4);
+	vor(x20, x284100D8, a5);
+	vxor(x21, x20, xB25E2DC3);
+	*out3 = x21;
+}
+
+MAYBE_INLINE static void
+andn_s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x5A5A5A5A, x0F0FF0F0;
+	vtype x33FF33FF, x33FFCC00, x0C0030F0, x0C0CC0C0, x0CF3C03F, x5EFBDA7F,
+	    x52FBCA0F, x61C8F93C;
+	vtype x00C0C03C, x0F0F30C0, x3B92A366, x30908326, x3C90B3D6;
+	vtype x33CC33CC, x0C0CFFFF, x379E5C99, x04124C11, x56E9861E, xA91679E1;
+	vtype x9586CA37, x8402C833, x84C2C83F, xB35C94A6;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x5A5A5A5A, a1, a3);
+	vxor(x0F0FF0F0, a3, a5);
+	vor(x33FF33FF, a2, a4);
+	vxor(x33FFCC00, a5, x33FF33FF);
+	vandn(x0C0030F0, x0F0FF0F0, x33FFCC00);
+	vandn(x0C0CC0C0, x0F0FF0F0, a2);
+	vxor(x0CF3C03F, a4, x0C0CC0C0);
+	vor(x5EFBDA7F, x5A5A5A5A, x0CF3C03F);
+	vandn(x52FBCA0F, x5EFBDA7F, x0C0030F0);
+	vxor(x61C8F93C, a2, x52FBCA0F);
+
+	vand(x00C0C03C, x0CF3C03F, x61C8F93C);
+	vandn(x0F0F30C0, x0F0FF0F0, x00C0C03C);
+	vxor(x3B92A366, x5A5A5A5A, x61C8F93C);
+	vandn(x30908326, x3B92A366, x0F0F30C0);
+	vxor(x3C90B3D6, x0C0030F0, x30908326);
+
+	vxor(x33CC33CC, a2, a4);
+	vor(x0C0CFFFF, a5, x0C0CC0C0);
+	vxor(x379E5C99, x3B92A366, x0C0CFFFF);
+	vandn(x04124C11, x379E5C99, x33CC33CC);
+	vxor(x56E9861E, x52FBCA0F, x04124C11);
+	vandn(x00, a6, x3C90B3D6);
+	vxor(x01, x00, x56E9861E);
+	*out1 = x01;
+
+	vnot(xA91679E1, x56E9861E);
+	vandn(x10, x3C90B3D6, a6);
+	vxor(x11, x10, xA91679E1);
+	*out2 = x11;
+
+	vxor(x9586CA37, x3C90B3D6, xA91679E1);
+	vandn(x8402C833, x9586CA37, x33CC33CC);
+	vor(x84C2C83F, x00C0C03C, x8402C833);
+	vxor(xB35C94A6, x379E5C99, x84C2C83F);
+	vor(x20, x61C8F93C, a6);
+	vxor(x21, x20, xB35C94A6);
+	*out3 = x21;
+
+	vand(x30, a6, x61C8F93C);
+	vxor(x31, x30, xB35C94A6);
+	*out4 = x31;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x77777777, x77770000, x22225555, x11116666, x1F1F6F6F;
+	vtype x70700000, x43433333, x00430033, x55557777, x55167744, x5A19784B;
+	vtype x5A1987B4, x7A3BD7F5, x003B00F5, x221955A0, x05050707, x271C52A7;
+	vtype x2A2A82A0, x6969B193, x1FE06F90, x16804E00, xE97FB1FF;
+	vtype x43403302, x35CAED30, x37DEFFB7, x349ECCB5, x0B01234A;
+	vtype x101884B4, x0FF8EB24, x41413333, x4FF9FB37, x4FC2FBC2;
+	vtype x22222222, x16BCEE97, x0F080B04, x19B4E593;
+	vtype x5C5C5C5C, x4448184C, x2DDABE71, x6992A63D;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vor(x77777777, a1, a3);
+	vandn(x77770000, x77777777, a6);
+	vxor(x22225555, a1, x77770000);
+	vxor(x11116666, a3, x22225555);
+	vor(x1F1F6F6F, a4, x11116666);
+
+	vandn(x70700000, x77770000, a4);
+	vxor(x43433333, a3, x70700000);
+	vand(x00430033, a5, x43433333);
+	vor(x55557777, a1, x11116666);
+	vxor(x55167744, x00430033, x55557777);
+	vxor(x5A19784B, a4, x55167744);
+
+	vxor(x5A1987B4, a6, x5A19784B);
+	vor(x7A3BD7F5, x22225555, x5A1987B4);
+	vand(x003B00F5, a5, x7A3BD7F5);
+	vxor(x221955A0, x22225555, x003B00F5);
+	vand(x05050707, a4, x55557777);
+	vxor(x271C52A7, x221955A0, x05050707);
+
+	vandn(x2A2A82A0, x7A3BD7F5, a1);
+	vxor(x6969B193, x43433333, x2A2A82A0);
+	vxor(x1FE06F90, a5, x1F1F6F6F);
+	vandn(x16804E00, x1FE06F90, x6969B193);
+	vnot(xE97FB1FF, x16804E00);
+	vandn(x20, xE97FB1FF, a2);
+	vxor(x21, x20, x5A19784B);
+	*out3 = x21;
+
+	vandn(x43403302, x43433333, x003B00F5);
+	vxor(x35CAED30, x2A2A82A0, x1FE06F90);
+	vor(x37DEFFB7, x271C52A7, x35CAED30);
+	vandn(x349ECCB5, x37DEFFB7, x43403302);
+	vandn(x0B01234A, x1F1F6F6F, x349ECCB5);
+
+	vand(x101884B4, x5A1987B4, x349ECCB5);
+	vxor(x0FF8EB24, x1FE06F90, x101884B4);
+	vand(x41413333, x43433333, x55557777);
+	vor(x4FF9FB37, x0FF8EB24, x41413333);
+	vxor(x4FC2FBC2, x003B00F5, x4FF9FB37);
+	vand(x30, x4FC2FBC2, a2);
+	vxor(x31, x30, x271C52A7);
+	*out4 = x31;
+
+	vxor(x22222222, a1, x77777777);
+	vxor(x16BCEE97, x349ECCB5, x22222222);
+	vand(x0F080B04, a4, x0FF8EB24);
+	vxor(x19B4E593, x16BCEE97, x0F080B04);
+	vor(x00, x0B01234A, a2);
+	vxor(x01, x00, x19B4E593);
+	*out1 = x01;
+
+	vxor(x5C5C5C5C, x1F1F6F6F, x43433333);
+	vandn(x4448184C, x5C5C5C5C, x19B4E593);
+	vxor(x2DDABE71, x22225555, x0FF8EB24);
+	vxor(x6992A63D, x4448184C, x2DDABE71);
+	vand(x10, x1F1F6F6F, a2);
+	vxor(x11, x10, x6992A63D);
+	*out2 = x11;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x33CC33CC;
+	vtype x3333FFFF, x11115555, x22DD6699, x22DD9966, x00220099;
+	vtype x00551144, x33662277, x5A5A5A5A, x7B7E7A7F, x59A31CE6;
+	vtype x09030C06, x09030000, x336622FF, x3A6522FF;
+	vtype x484D494C, x0000B6B3, x0F0FB9BC, x00FC00F9, x0FFFB9FD;
+	vtype x5DF75DF7, x116600F7, x1E69B94B, x1668B94B;
+	vtype x7B7B7B7B, x411E5984, x1FFFFDFD, x5EE1A479;
+	vtype x3CB4DFD2, x004B002D, xB7B2B6B3, xCCC9CDC8, xCC82CDE5;
+	vtype x0055EEBB, x5A5AECE9, x0050ECA9, xC5CAC1CE, xC59A2D67;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x33CC33CC, a2, a5);
+
+	vor(x3333FFFF, a2, a6);
+	vand(x11115555, a1, x3333FFFF);
+	vxor(x22DD6699, x33CC33CC, x11115555);
+	vxor(x22DD9966, a6, x22DD6699);
+	vandn(x00220099, a5, x22DD9966);
+
+	vand(x00551144, a1, x22DD9966);
+	vxor(x33662277, a2, x00551144);
+	vxor(x5A5A5A5A, a1, a3);
+	vor(x7B7E7A7F, x33662277, x5A5A5A5A);
+	vxor(x59A31CE6, x22DD6699, x7B7E7A7F);
+
+	vand(x09030C06, a3, x59A31CE6);
+	vandn(x09030000, x09030C06, a6);
+	vor(x336622FF, x00220099, x33662277);
+	vxor(x3A6522FF, x09030000, x336622FF);
+	vand(x30, x3A6522FF, a4);
+	vxor(x31, x30, x59A31CE6);
+	*out4 = x31;
+
+	vxor(x484D494C, a2, x7B7E7A7F);
+	vandn(x0000B6B3, a6, x484D494C);
+	vxor(x0F0FB9BC, a3, x0000B6B3);
+	vandn(x00FC00F9, a5, x09030C06);
+	vor(x0FFFB9FD, x0F0FB9BC, x00FC00F9);
+
+	vor(x5DF75DF7, a1, x59A31CE6);
+	vand(x116600F7, x336622FF, x5DF75DF7);
+	vxor(x1E69B94B, x0F0FB9BC, x116600F7);
+	vandn(x1668B94B, x1E69B94B, x09030000);
+	vor(x20, x00220099, a4);
+	vxor(x21, x20, x1668B94B);
+	*out3 = x21;
+
+	vor(x7B7B7B7B, a2, x5A5A5A5A);
+	vxor(x411E5984, x3A6522FF, x7B7B7B7B);
+	vor(x1FFFFDFD, x11115555, x0FFFB9FD);
+	vxor(x5EE1A479, x411E5984, x1FFFFDFD);
+
+	vxor(x3CB4DFD2, x22DD6699, x1E69B94B);
+	vandn(x004B002D, a5, x3CB4DFD2);
+	vnot(xB7B2B6B3, x484D494C);
+	vxor(xCCC9CDC8, x7B7B7B7B, xB7B2B6B3);
+	vxor(xCC82CDE5, x004B002D, xCCC9CDC8);
+	vandn(x10, xCC82CDE5, a4);
+	vxor(x11, x10, x5EE1A479);
+	*out2 = x11;
+
+	vxor(x0055EEBB, a6, x00551144);
+	vxor(x5A5AECE9, a1, x0F0FB9BC);
+	vand(x0050ECA9, x0055EEBB, x5A5AECE9);
+	vxor(xC5CAC1CE, x09030C06, xCCC9CDC8);
+	vxor(xC59A2D67, x0050ECA9, xC5CAC1CE);
+	vandn(x00, x0FFFB9FD, a4);
+	vxor(x01, x00, xC59A2D67);
+	*out1 = x01;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0FF00FF0, x3CC33CC3, x00003CC3, x0F000F00, x5A555A55, x00001841;
+	vtype x00000F00, x33333C33, x7B777E77, x0FF0F00F, x74878E78;
+	vtype x003C003C, x5A7D5A7D, x333300F0, x694E5A8D;
+	vtype x0FF0CCCC, x000F0303, x5A505854, x33CC000F, x699C585B;
+	vtype x7F878F78, x21101013, x7F979F7B, x30030CC0, x4F9493BB;
+	vtype x6F9CDBFB, x0000DBFB, x00005151, x26DAC936, x26DA9867;
+	vtype x21FF10FF, x21FFCB04, x2625C9C9, x27FFCBCD;
+	vtype x27FF1036, x27FF103E, xB06B6C44, x97947C7A;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vxor(x0FF00FF0, a4, a5);
+	vxor(x3CC33CC3, a3, x0FF00FF0);
+	vand(x00003CC3, a6, x3CC33CC3);
+	vand(x0F000F00, a4, x0FF00FF0);
+	vxor(x5A555A55, a2, x0F000F00);
+	vand(x00001841, x00003CC3, x5A555A55);
+
+	vand(x00000F00, a6, x0F000F00);
+	vxor(x33333C33, a3, x00000F00);
+	vor(x7B777E77, x5A555A55, x33333C33);
+	vxor(x0FF0F00F, a6, x0FF00FF0);
+	vxor(x74878E78, x7B777E77, x0FF0F00F);
+	vandn(x30, a1, x00001841);
+	vxor(x31, x30, x74878E78);
+	*out4 = x31;
+
+	vandn(x003C003C, a5, x3CC33CC3);
+	vor(x5A7D5A7D, x5A555A55, x003C003C);
+	vxor(x333300F0, x00003CC3, x33333C33);
+	vxor(x694E5A8D, x5A7D5A7D, x333300F0);
+
+	vxor(x0FF0CCCC, x00003CC3, x0FF0F00F);
+	vandn(x000F0303, a4, x0FF0CCCC);
+	vandn(x5A505854, x5A555A55, x000F0303);
+	vxor(x33CC000F, a5, x333300F0);
+	vxor(x699C585B, x5A505854, x33CC000F);
+
+	vor(x7F878F78, x0F000F00, x74878E78);
+	vand(x21101013, a3, x699C585B);
+	vor(x7F979F7B, x7F878F78, x21101013);
+	vandn(x30030CC0, x3CC33CC3, x0FF0F00F);
+	vxor(x4F9493BB, x7F979F7B, x30030CC0);
+	vandn(x00, x4F9493BB, a1);
+	vxor(x01, x00, x694E5A8D);
+	*out1 = x01;
+
+	vor(x6F9CDBFB, x699C585B, x4F9493BB);
+	vand(x0000DBFB, a6, x6F9CDBFB);
+	vand(x00005151, a2, x0000DBFB);
+	vxor(x26DAC936, x694E5A8D, x4F9493BB);
+	vxor(x26DA9867, x00005151, x26DAC936);
+
+	vor(x21FF10FF, a5, x21101013);
+	vxor(x21FFCB04, x0000DBFB, x21FF10FF);
+	vxor(x2625C9C9, a5, x26DAC936);
+	vor(x27FFCBCD, x21FFCB04, x2625C9C9);
+	vand(x20, x27FFCBCD, a1);
+	vxor(x21, x20, x699C585B);
+	*out3 = x21;
+
+	vxor(x27FF1036, x0000DBFB, x27FFCBCD);
+	vor(x27FF103E, x003C003C, x27FF1036);
+	vnot(xB06B6C44, x4F9493BB);
+	vxor(x97947C7A, x27FF103E, xB06B6C44);
+	vandn(x10, x97947C7A, a1);
+	vxor(x11, x10, x26DA9867);
+	*out2 = x11;
+}
+
+
+
+MAYBE_INLINE static void
+andn_s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0C0C0C0C, x0000F0F0, x00FFF00F, x00555005, x00515001;
+	vtype x33000330, x77555775, x30303030, x3030CFCF, x30104745, x30555745;
+	vtype xFF000FF0, xCF1048B5, x080A080A, xC71A40BF, xCB164CB3;
+	vtype x9E4319E6, x000019E6, xF429738C, xF4296A6A, xC729695A;
+	vtype xC47C3D2F, xF77F3F3F, x9E43E619, x693CD926;
+	vtype xF719A695, xF4FF73FF, x03E6D56A, x56B3803F;
+	vtype xF700A600, x61008000, x03B7856B, x62B7056B;
+	vtype x00, x01, x10, x11, x20, x21, x30, x31;
+
+	vandn(x0C0C0C0C, a3, a2);
+	vandn(x0000F0F0, a5, a3);
+	vxor(x00FFF00F, a4, x0000F0F0);
+	vand(x00555005, a1, x00FFF00F);
+	vandn(x00515001, x00555005, x0C0C0C0C);
+
+	vandn(x33000330, a2, x00FFF00F);
+	vor(x77555775, a1, x33000330);
+	vandn(x30303030, a2, a3);
+	vxor(x3030CFCF, a5, x30303030);
+	vand(x30104745, x77555775, x3030CFCF);
+	vor(x30555745, x00555005, x30104745);
+
+	vnot(xFF000FF0, x00FFF00F);
+	vxor(xCF1048B5, x30104745, xFF000FF0);
+	vandn(x080A080A, a3, x77555775);
+	vxor(xC71A40BF, xCF1048B5, x080A080A);
+	vxor(xCB164CB3, x0C0C0C0C, xC71A40BF);
+	vor(x10, x00515001, a6);
+	vxor(x11, x10, xCB164CB3);
+	*out2 = x11;
+
+	vxor(x9E4319E6, a1, xCB164CB3);
+	vand(x000019E6, a5, x9E4319E6);
+	vxor(xF429738C, a2, xC71A40BF);
+	vxor(xF4296A6A, x000019E6, xF429738C);
+	vxor(xC729695A, x33000330, xF4296A6A);
+
+	vxor(xC47C3D2F, x30555745, xF4296A6A);
+	vor(xF77F3F3F, a2, xC47C3D2F);
+	vxor(x9E43E619, a5, x9E4319E6);
+	vxor(x693CD926, xF77F3F3F, x9E43E619);
+	vand(x20, x30555745, a6);
+	vxor(x21, x20, x693CD926);
+	*out3 = x21;
+
+	vxor(xF719A695, x3030CFCF, xC729695A);
+	vor(xF4FF73FF, a4, xF429738C);
+	vxor(x03E6D56A, xF719A695, xF4FF73FF);
+	vxor(x56B3803F, a1, x03E6D56A);
+	vand(x30, x56B3803F, a6);
+	vxor(x31, x30, xC729695A);
+	*out4 = x31;
+
+	vandn(xF700A600, xF719A695, a4);
+	vand(x61008000, x693CD926, xF700A600);
+	vxor(x03B7856B, x00515001, x03E6D56A);
+	vxor(x62B7056B, x61008000, x03B7856B);
+	vor(x00, x62B7056B, a6);
+	vxor(x01, x00, xC729695A);
+	*out1 = x01;
+}
+
+
+MAYBE_INLINE static void
+vsel_s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0F0F3333, x3C3C3C3C, x55FF55FF, x69C369C3, x0903B73F, x09FCB7C0,
+	    x5CA9E295;
+	vtype x55AFD1B7, x3C3C69C3, x6993B874;
+	vtype x5CEDE59F, x09FCE295, x5D91A51E, x529E962D;
+	vtype x29EEADC0, x4B8771A3, x428679F3, x6B68D433;
+	vtype x5BA7E193, x026F12F3, x6B27C493, x94D83B6C;
+	vtype x965E0B0F, x3327A113, x847F0A1F, xD6E19C32;
+	vtype x0DBCE883, x3A25A215, x37994A96;
+	vtype x8A487EA7, x8B480F07, xB96C2D16;
+	vtype x0, x1, x2, x3;
+
+	vsel(x0F0F3333, a3, a2, a5);
+	vxor(x3C3C3C3C, a2, a3);
+	vor(x55FF55FF, a1, a4);
+	vxor(x69C369C3, x3C3C3C3C, x55FF55FF);
+	vsel(x0903B73F, a5, x0F0F3333, x69C369C3);
+	vxor(x09FCB7C0, a4, x0903B73F);
+	vxor(x5CA9E295, a1, x09FCB7C0);
+
+	vsel(x55AFD1B7, x5CA9E295, x55FF55FF, x0F0F3333);
+	vsel(x3C3C69C3, x3C3C3C3C, x69C369C3, a5);
+	vxor(x6993B874, x55AFD1B7, x3C3C69C3);
+
+	vsel(x5CEDE59F, x55FF55FF, x5CA9E295, x6993B874);
+	vsel(x09FCE295, x09FCB7C0, x5CA9E295, a5);
+	vsel(x5D91A51E, x5CEDE59F, x6993B874, x09FCE295);
+	vxor(x529E962D, x0F0F3333, x5D91A51E);
+
+	vsel(x29EEADC0, x69C369C3, x09FCB7C0, x5CEDE59F);
+	vsel(x4B8771A3, x0F0F3333, x69C369C3, x5CA9E295);
+	vsel(x428679F3, a5, x4B8771A3, x529E962D);
+	vxor(x6B68D433, x29EEADC0, x428679F3);
+
+	vsel(x5BA7E193, x5CA9E295, x4B8771A3, a3);
+	vsel(x026F12F3, a4, x0F0F3333, x529E962D);
+	vsel(x6B27C493, x6B68D433, x5BA7E193, x026F12F3);
+	vnot(x94D83B6C, x6B27C493);
+	vsel(x0, x94D83B6C, x6B68D433, a6);
+	*out1 = x0;
+
+	vsel(x965E0B0F, x94D83B6C, a3, x428679F3);
+	vsel(x3327A113, x5BA7E193, a2, x69C369C3);
+	vsel(x847F0A1F, x965E0B0F, a4, x3327A113);
+	vxor(xD6E19C32, x529E962D, x847F0A1F);
+	vsel(x1, xD6E19C32, x5CA9E295, a6);
+	*out2 = x1;
+
+	vsel(x0DBCE883, x09FCE295, x3C3C69C3, x847F0A1F);
+	vsel(x3A25A215, x3327A113, x5CA9E295, x0903B73F);
+	vxor(x37994A96, x0DBCE883, x3A25A215);
+	vsel(x3, x37994A96, x529E962D, a6);
+	*out4 = x3;
+
+	vxor(x8A487EA7, x5CA9E295, xD6E19C32);
+	vsel(x8B480F07, a3, x8A487EA7, x847F0A1F);
+	vsel(xB96C2D16, x8B480F07, x3C3C3C3C, x3A25A215);
+	vsel(x2, xB96C2D16, x6993B874, a6);
+	*out3 = x2;
+}
+
+
+MAYBE_INLINE static void
+vsel_s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x55553333, x0055FF33, x33270F03, x66725A56, x00FFFF00, x668DA556;
+	vtype x0F0F5A56, xF0F0A5A9, xA5A5969A, xA55A699A;
+	vtype x0F5AF03C, x6600FF56, x87A5F09C;
+	vtype x875AF03C, xF00F0FA9, xB44BC32D;
+	vtype x6627A556, xD26C667B, x278DB412, xB66CB43B;
+	vtype x668DC32D, x99723CD2, x996C66D2;
+	vtype xD20E4EA9, x27993333, xD2994E33;
+	vtype x9927C3E1, x089F3F0C, x09976748;
+	vtype x0, x1, x2, x3;
+
+	vsel(x55553333, a1, a3, a6);
+	vsel(x0055FF33, a6, x55553333, a5);
+	vsel(x33270F03, a3, a4, x0055FF33);
+	vxor(x66725A56, a1, x33270F03);
+	vxor(x00FFFF00, a5, a6);
+	vxor(x668DA556, x66725A56, x00FFFF00);
+
+	vsel(x0F0F5A56, a4, x66725A56, a6);
+	vnot(xF0F0A5A9, x0F0F5A56);
+	vxor(xA5A5969A, x55553333, xF0F0A5A9);
+	vxor(xA55A699A, x00FFFF00, xA5A5969A);
+	vsel(x1, xA55A699A, x668DA556, a2);
+	*out2 = x1;
+
+	vxor(x0F5AF03C, a4, x0055FF33);
+	vsel(x6600FF56, x66725A56, a6, x00FFFF00);
+	vsel(x87A5F09C, xA5A5969A, x0F5AF03C, x6600FF56);
+
+	vsel(x875AF03C, x87A5F09C, x0F5AF03C, a5);
+	vsel(xF00F0FA9, xF0F0A5A9, a4, x00FFFF00);
+	vsel(xB44BC32D, x875AF03C, xF00F0FA9, a3);
+
+	vsel(x6627A556, x66725A56, x668DA556, x0055FF33);
+	vxor(xD26C667B, xB44BC32D, x6627A556);
+	vsel(x278DB412, x668DA556, xA5A5969A, a1);
+	vsel(xB66CB43B, xD26C667B, x278DB412, x6600FF56);
+
+	vsel(x668DC32D, x668DA556, xB44BC32D, a6);
+	vnot(x99723CD2, x668DC32D);
+	vsel(x996C66D2, x99723CD2, xD26C667B, x00FFFF00);
+	vsel(x0, x996C66D2, xB44BC32D, a2);
+	*out1 = x0;
+
+	vsel(xD20E4EA9, xF00F0FA9, xD26C667B, x668DC32D);
+	vsel(x27993333, x278DB412, a3, x0055FF33);
+	vsel(xD2994E33, xD20E4EA9, x27993333, a5);
+	vsel(x3, x87A5F09C, xD2994E33, a2);
+	*out4 = x3;
+
+	vxor(x9927C3E1, x0055FF33, x99723CD2);
+	vsel(x089F3F0C, a4, x00FFFF00, x27993333);
+	vsel(x09976748, x089F3F0C, x9927C3E1, x0F0F5A56);
+	vsel(x2, xB66CB43B, x09976748, a2);
+	*out3 = x2;
+}
+
+
+MAYBE_INLINE static void
+vsel_s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0F330F33, x0F33F0CC, x5A66A599;
+	vtype x2111B7BB, x03FF3033, x05BB50EE, x074F201F, x265E97A4;
+	vtype x556BA09E, x665A93AC, x99A56C53;
+	vtype x25A1A797, x5713754C, x66559355, x47B135C6;
+	vtype x9A5A5C60, xD07AF8F8, x87698DB4, xE13C1EE1;
+	vtype x000CFFCF, x9A485CCE, x0521DDF4, x9E49915E;
+	vtype xD069F8B4, x030FF0C3, xD2699876;
+	vtype xD579DDF4, xD579F0C3, xB32C6396;
+	vtype x0, x1, x2, x3;
+
+	vsel(x0F330F33, a4, a3, a5);
+	vxor(x0F33F0CC, a6, x0F330F33);
+	vxor(x5A66A599, a2, x0F33F0CC);
+
+	vsel(x2111B7BB, a3, a6, x5A66A599);
+	vsel(x03FF3033, a5, a3, x0F33F0CC);
+	vsel(x05BB50EE, a5, x0F33F0CC, a2);
+	vsel(x074F201F, x03FF3033, a4, x05BB50EE);
+	vxor(x265E97A4, x2111B7BB, x074F201F);
+
+	vsel(x556BA09E, x5A66A599, x05BB50EE, a4);
+	vsel(x665A93AC, x556BA09E, x265E97A4, a3);
+	vnot(x99A56C53, x665A93AC);
+	vsel(x1, x265E97A4, x99A56C53, a1);
+	*out2 = x1;
+
+	vxor(x25A1A797, x03FF3033, x265E97A4);
+	vsel(x5713754C, a2, x0F33F0CC, x074F201F);
+	vsel(x66559355, x665A93AC, a2, a5);
+	vsel(x47B135C6, x25A1A797, x5713754C, x66559355);
+
+	vxor(x9A5A5C60, x03FF3033, x99A56C53);
+	vsel(xD07AF8F8, x9A5A5C60, x556BA09E, x5A66A599);
+	vxor(x87698DB4, x5713754C, xD07AF8F8);
+	vxor(xE13C1EE1, x66559355, x87698DB4);
+
+	vsel(x000CFFCF, a4, a6, x0F33F0CC);
+	vsel(x9A485CCE, x9A5A5C60, x000CFFCF, x05BB50EE);
+	vsel(x0521DDF4, x87698DB4, a6, x9A5A5C60);
+	vsel(x9E49915E, x9A485CCE, x66559355, x0521DDF4);
+	vsel(x0, x9E49915E, xE13C1EE1, a1);
+	*out1 = x0;
+
+	vsel(xD069F8B4, xD07AF8F8, x87698DB4, a5);
+	vsel(x030FF0C3, x000CFFCF, x03FF3033, a4);
+	vsel(xD2699876, xD069F8B4, x9E49915E, x030FF0C3);
+	vsel(x3, x5A66A599, xD2699876, a1);
+	*out4 = x3;
+
+	vsel(xD579DDF4, xD07AF8F8, a2, x5713754C);
+	vsel(xD579F0C3, xD579DDF4, x030FF0C3, a6);
+	vxor(xB32C6396, x66559355, xD579F0C3);
+	vsel(x2, xB32C6396, x47B135C6, a1);
+	*out3 = x2;
+}
+
+
+MAYBE_INLINE static void
+vsel_s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0505AFAF, x0555AF55, x0A5AA05A, x46566456, x0A0A5F5F, x0AF55FA0,
+	    x0AF50F0F, x4CA36B59;
+	vtype xB35C94A6;
+	vtype x01BB23BB, x5050FAFA, xA31C26BE, xA91679E1;
+	vtype x56E9861E;
+	vtype x50E9FA1E, x0AF55F00, x827D9784, xD2946D9A;
+	vtype x31F720B3, x11FB21B3, x4712A7AD, x9586CA37;
+	vtype x0, x1, x2, x3;
+
+	vsel(x0505AFAF, a5, a3, a1);
+	vsel(x0555AF55, x0505AFAF, a1, a4);
+	vxor(x0A5AA05A, a3, x0555AF55);
+	vsel(x46566456, a1, x0A5AA05A, a2);
+	vsel(x0A0A5F5F, a3, a5, a1);
+	vxor(x0AF55FA0, a4, x0A0A5F5F);
+	vsel(x0AF50F0F, x0AF55FA0, a3, a5);
+	vxor(x4CA36B59, x46566456, x0AF50F0F);
+
+	vnot(xB35C94A6, x4CA36B59);
+
+	vsel(x01BB23BB, a4, a2, x0555AF55);
+	vxor(x5050FAFA, a1, x0505AFAF);
+	vsel(xA31C26BE, xB35C94A6, x01BB23BB, x5050FAFA);
+	vxor(xA91679E1, x0A0A5F5F, xA31C26BE);
+
+	vnot(x56E9861E, xA91679E1);
+
+	vsel(x50E9FA1E, x5050FAFA, x56E9861E, a4);
+	vsel(x0AF55F00, x0AF50F0F, x0AF55FA0, x0A0A5F5F);
+	vsel(x827D9784, xB35C94A6, x0AF55F00, a2);
+	vxor(xD2946D9A, x50E9FA1E, x827D9784);
+	vsel(x2, xD2946D9A, x4CA36B59, a6);
+	*out3 = x2;
+	vsel(x3, xB35C94A6, xD2946D9A, a6);
+	*out4 = x3;
+
+	vsel(x31F720B3, a2, a4, x0AF55FA0);
+	vsel(x11FB21B3, x01BB23BB, x31F720B3, x5050FAFA);
+	vxor(x4712A7AD, x56E9861E, x11FB21B3);
+	vxor(x9586CA37, xD2946D9A, x4712A7AD);
+	vsel(x0, x56E9861E, x9586CA37, a6);
+	*out1 = x0;
+	vsel(x1, x9586CA37, xA91679E1, a6);
+	*out2 = x1;
+}
+
+
+MAYBE_INLINE static void
+vsel_s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x550F550F, xAAF0AAF0, xA5F5A5F5, x96C696C6, x00FFFF00, x963969C6;
+	vtype x2E3C2E3C, xB73121F7, x1501DF0F, x00558A5F, x2E69A463;
+	vtype x0679ED42, x045157FD, xB32077FF, x9D49D39C;
+	vtype xAC81CFB2, xF72577AF, x5BA4B81D;
+	vtype x5BA477AF, x4895469F, x3A35273A, x1A35669A;
+	vtype x12E6283D, x9E47D3D4, x1A676AB4;
+	vtype x2E3C69C6, x92C7C296, x369CC1D6;
+	vtype x891556DF, xE5E77F82, x6CF2295D;
+	vtype x0, x1, x2, x3;
+
+	vsel(x550F550F, a1, a3, a5);
+	vnot(xAAF0AAF0, x550F550F);
+	vsel(xA5F5A5F5, xAAF0AAF0, a1, a3);
+	vxor(x96C696C6, a2, xA5F5A5F5);
+	vxor(x00FFFF00, a5, a6);
+	vxor(x963969C6, x96C696C6, x00FFFF00);
+
+	vsel(x2E3C2E3C, a3, xAAF0AAF0, a2);
+	vsel(xB73121F7, a2, x963969C6, x96C696C6);
+	vsel(x1501DF0F, a6, x550F550F, xB73121F7);
+	vsel(x00558A5F, x1501DF0F, a5, a1);
+	vxor(x2E69A463, x2E3C2E3C, x00558A5F);
+
+	vsel(x0679ED42, x00FFFF00, x2E69A463, x96C696C6);
+	vsel(x045157FD, a6, a1, x0679ED42);
+	vsel(xB32077FF, xB73121F7, a6, x045157FD);
+	vxor(x9D49D39C, x2E69A463, xB32077FF);
+	vsel(x2, x9D49D39C, x2E69A463, a4);
+	*out3 = x2;
+
+	vsel(xAC81CFB2, xAAF0AAF0, x1501DF0F, x0679ED42);
+	vsel(xF72577AF, xB32077FF, x550F550F, a1);
+	vxor(x5BA4B81D, xAC81CFB2, xF72577AF);
+	vsel(x1, x5BA4B81D, x963969C6, a4);
+	*out2 = x1;
+
+	vsel(x5BA477AF, x5BA4B81D, xF72577AF, a6);
+	vsel(x4895469F, x5BA477AF, x00558A5F, a2);
+	vsel(x3A35273A, x2E3C2E3C, a2, x963969C6);
+	vsel(x1A35669A, x4895469F, x3A35273A, x5BA4B81D);
+
+	vsel(x12E6283D, a5, x5BA4B81D, x963969C6);
+	vsel(x9E47D3D4, x96C696C6, x9D49D39C, xAC81CFB2);
+	vsel(x1A676AB4, x12E6283D, x9E47D3D4, x4895469F);
+
+	vsel(x2E3C69C6, x2E3C2E3C, x963969C6, a6);
+	vsel(x92C7C296, x96C696C6, x1A676AB4, a1);
+	vsel(x369CC1D6, x2E3C69C6, x92C7C296, x5BA4B81D);
+	vsel(x0, x369CC1D6, x1A676AB4, a4);
+	*out1 = x0;
+
+	vsel(x891556DF, xB32077FF, x4895469F, x3A35273A);
+	vsel(xE5E77F82, xF72577AF, x00FFFF00, x12E6283D);
+	vxor(x6CF2295D, x891556DF, xE5E77F82);
+	vsel(x3, x1A35669A, x6CF2295D, a4);
+	*out4 = x3;
+}
+
+
+MAYBE_INLINE static void
+vsel_s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x555500FF, x666633CC, x606F30CF, x353A659A, x353A9A65, xCAC5659A;
+	vtype x353A6565, x0A3F0A6F, x6C5939A3, x5963A3C6;
+	vtype x35FF659A, x3AF06A95, x05CF0A9F, x16E94A97;
+	vtype x86CD4C9B, x12E0FFFD, x942D9A67;
+	vtype x142956AB, x455D45DF, x1C3EE619;
+	vtype xC3C36393, x2D1B471E, xC70B631E, x925E63E1;
+	vtype x8C2F1A67, x965B6386, x69A49C79;
+	vtype x1C2E8201, xA56850B5, xB946D2B4;
+	vtype x0, x1, x2, x3;
+
+	vsel(x555500FF, a1, a4, a5);
+	vxor(x666633CC, a2, x555500FF);
+	vsel(x606F30CF, x666633CC, a4, a3);
+	vxor(x353A659A, a1, x606F30CF);
+	vxor(x353A9A65, a5, x353A659A);
+	vnot(xCAC5659A, x353A9A65);
+
+	vsel(x353A6565, x353A659A, x353A9A65, a4);
+	vsel(x0A3F0A6F, a3, a4, x353A6565);
+	vxor(x6C5939A3, x666633CC, x0A3F0A6F);
+	vxor(x5963A3C6, x353A9A65, x6C5939A3);
+
+	vsel(x35FF659A, a4, x353A659A, x353A6565);
+	vxor(x3AF06A95, a3, x35FF659A);
+	vsel(x05CF0A9F, a4, a3, x353A9A65);
+	vsel(x16E94A97, x3AF06A95, x05CF0A9F, x6C5939A3);
+
+	vsel(x86CD4C9B, xCAC5659A, x05CF0A9F, x6C5939A3);
+	vsel(x12E0FFFD, a5, x3AF06A95, x16E94A97);
+	vsel(x942D9A67, x86CD4C9B, x353A9A65, x12E0FFFD);
+	vsel(x0, xCAC5659A, x942D9A67, a6);
+	*out1 = x0;
+
+	vsel(x142956AB, x353A659A, x942D9A67, a2);
+	vsel(x455D45DF, a1, x86CD4C9B, x142956AB);
+	vxor(x1C3EE619, x5963A3C6, x455D45DF);
+	vsel(x3, x5963A3C6, x1C3EE619, a6);
+	*out4 = x3;
+
+	vsel(xC3C36393, xCAC5659A, a2, a3);
+	vsel(x2D1B471E, x353A659A, a3, x5963A3C6);
+	vsel(xC70B631E, xC3C36393, x2D1B471E, x05CF0A9F);
+	vxor(x925E63E1, x555500FF, xC70B631E);
+
+	vsel(x8C2F1A67, x942D9A67, x0A3F0A6F, x5963A3C6);
+	vsel(x965B6386, x925E63E1, xC70B631E, x8C2F1A67);
+	vnot(x69A49C79, x965B6386);
+	vsel(x1, x925E63E1, x69A49C79, a6);
+	*out2 = x1;
+
+	vsel(x1C2E8201, x942D9A67, x1C3EE619, x8C2F1A67);
+	vxor(xA56850B5, a2, x965B6386);
+	vxor(xB946D2B4, x1C2E8201, xA56850B5);
+	vsel(x2, x16E94A97, xB946D2B4, a6);
+	*out3 = x2;
+}
+
+
+MAYBE_INLINE static void
+vsel_s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x44447777, x4B4B7878, x22772277, x0505F5F5, x220522F5, x694E5A8D;
+	vtype x00FFFF00, x66666666, x32353235, x26253636, x26DAC936;
+	vtype x738F9C63, x11EF9867, x26DA9867;
+	vtype x4B4B9C63, x4B666663, x4E639396;
+	vtype x4E4B393C, xFF00FF00, xFF05DD21, xB14EE41D;
+	vtype xD728827B, x6698807B, x699C585B;
+	vtype x738C847B, xA4A71E18, x74878E78;
+	vtype x333D9639, x74879639, x8B7869C6;
+	vtype x0, x1, x2, x3;
+
+	vsel(x44447777, a2, a6, a3);
+	vxor(x4B4B7878, a4, x44447777);
+	vsel(x22772277, a3, a5, a2);
+	vsel(x0505F5F5, a6, a2, a4);
+	vsel(x220522F5, x22772277, x0505F5F5, a5);
+	vxor(x694E5A8D, x4B4B7878, x220522F5);
+
+	vxor(x00FFFF00, a5, a6);
+	vxor(x66666666, a2, a3);
+	vsel(x32353235, a3, x220522F5, a4);
+	vsel(x26253636, x66666666, x32353235, x4B4B7878);
+	vxor(x26DAC936, x00FFFF00, x26253636);
+	vsel(x0, x26DAC936, x694E5A8D, a1);
+	*out1 = x0;
+
+	vxor(x738F9C63, a2, x26DAC936);
+	vsel(x11EF9867, x738F9C63, a5, x66666666);
+	vsel(x26DA9867, x26DAC936, x11EF9867, a6);
+
+	vsel(x4B4B9C63, x4B4B7878, x738F9C63, a6);
+	vsel(x4B666663, x4B4B9C63, x66666666, x00FFFF00);
+	vxor(x4E639396, x0505F5F5, x4B666663);
+
+	vsel(x4E4B393C, x4B4B7878, x4E639396, a2);
+	vnot(xFF00FF00, a5);
+	vsel(xFF05DD21, xFF00FF00, x738F9C63, x32353235);
+	vxor(xB14EE41D, x4E4B393C, xFF05DD21);
+	vsel(x1, xB14EE41D, x26DA9867, a1);
+	*out2 = x1;
+
+	vxor(xD728827B, x66666666, xB14EE41D);
+	vsel(x6698807B, x26DA9867, xD728827B, x4E4B393C);
+	vsel(x699C585B, x6698807B, x694E5A8D, xFF05DD21);
+	vsel(x2, x699C585B, x4E639396, a1);
+	*out3 = x2;
+
+	vsel(x738C847B, x738F9C63, xD728827B, x4B4B7878);
+	vxor(xA4A71E18, x738F9C63, xD728827B);
+	vsel(x74878E78, x738C847B, xA4A71E18, a4);
+
+	vsel(x333D9639, x32353235, x738C847B, xB14EE41D);
+	vsel(x74879639, x74878E78, x333D9639, a6);
+	vnot(x8B7869C6, x74879639);
+	vsel(x3, x74878E78, x8B7869C6, a1);
+	*out4 = x3;
+}
+
+
+MAYBE_INLINE static void
+vsel_s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype * out1, vtype * out2, vtype * out3, vtype * out4)
+{
+	vtype x0505F5F5, x05FAF50A, x0F0F00FF, x22227777, x07DA807F, x34E9B34C;
+	vtype x00FFF00F, x0033FCCF, x5565B15C, x0C0C3F3F, x59698E63;
+	vtype x3001F74E, x30555745, x693CD926;
+	vtype x0C0CD926, x0C3F25E9, x38D696A5;
+	vtype xC729695A;
+	vtype x03D2117B, xC778395B, xCB471CB2;
+	vtype x5425B13F, x56B3803F, x919AE965;
+	vtype x17B3023F, x75555755, x62E6556A, xA59E6C31;
+	vtype x0, x1, x2, x3;
+
+	vsel(x0505F5F5, a5, a1, a3);
+	vxor(x05FAF50A, a4, x0505F5F5);
+	vsel(x0F0F00FF, a3, a4, a5);
+	vsel(x22227777, a2, a5, a1);
+	vsel(x07DA807F, x05FAF50A, x0F0F00FF, x22227777);
+	vxor(x34E9B34C, a2, x07DA807F);
+
+	vsel(x00FFF00F, x05FAF50A, a4, a3);
+	vsel(x0033FCCF, a5, x00FFF00F, a2);
+	vsel(x5565B15C, a1, x34E9B34C, x0033FCCF);
+	vsel(x0C0C3F3F, a3, a5, a2);
+	vxor(x59698E63, x5565B15C, x0C0C3F3F);
+
+	vsel(x3001F74E, x34E9B34C, a5, x05FAF50A);
+	vsel(x30555745, x3001F74E, a1, x00FFF00F);
+	vxor(x693CD926, x59698E63, x30555745);
+	vsel(x2, x693CD926, x59698E63, a6);
+	*out3 = x2;
+
+	vsel(x0C0CD926, x0C0C3F3F, x693CD926, a5);
+	vxor(x0C3F25E9, x0033FCCF, x0C0CD926);
+	vxor(x38D696A5, x34E9B34C, x0C3F25E9);
+
+	vnot(xC729695A, x38D696A5);
+
+	vsel(x03D2117B, x07DA807F, a2, x0C0CD926);
+	vsel(xC778395B, xC729695A, x03D2117B, x30555745);
+	vxor(xCB471CB2, x0C3F25E9, xC778395B);
+	vsel(x1, xCB471CB2, x34E9B34C, a6);
+	*out2 = x1;
+
+	vsel(x5425B13F, x5565B15C, x0C0C3F3F, x03D2117B);
+	vsel(x56B3803F, x07DA807F, x5425B13F, x59698E63);
+	vxor(x919AE965, xC729695A, x56B3803F);
+	vsel(x3, xC729695A, x919AE965, a6);
+	*out4 = x3;
+
+	vsel(x17B3023F, x07DA807F, a2, x59698E63);
+	vor(x75555755, a1, x30555745);
+	vxor(x62E6556A, x17B3023F, x75555755);
+	vxor(xA59E6C31, xC778395B, x62E6556A);
+	vsel(x0, xA59E6C31, x38D696A5, a6);
+	*out1 = x0;
+}
+
+static void anf_s1(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    vnot(*out1, (((((((((((((((((((((((((a1 ^ a2) ^ a3) ^ m6) ^ m7) ^ m9) ^ m11) ^ m12) ^ m13) ^ m14) ^ m15) ^ a5) ^ m17) ^ m21) ^ m27) ^ m28) ^ m29) ^ a6) ^ m41) ^ m43) ^ m44) ^ m45) ^ m47) ^ m51) ^ m55) ^ m56));
+    vnot(*out2, (((((((((((((((((((((((((((((((a2 ^ m3) ^ a3) ^ m5) ^ m7) ^ m10) ^ m13) ^ m15) ^ m17) ^ m19) ^ m20) ^ m23) ^ m24) ^ m25) ^ m26) ^ a6) ^ m33) ^ m34) ^ m35) ^ m38) ^ m39) ^ m40) ^ m42) ^ m44) ^ m47) ^ m48) ^ m52) ^ m53) ^ m55) ^ m59) ^ m60) ^ m61));
+    vnot(*out3, ((((((((((((((((((((((((((((((((((((a1 ^ m3) ^ m6) ^ m7) ^ a4) ^ m10) ^ m11) ^ m12) ^ m13) ^ m14) ^ m15) ^ a5) ^ m17) ^ m18) ^ m20) ^ m22) ^ m23) ^ m24) ^ m27) ^ a6) ^ m34) ^ m35) ^ m36) ^ m38) ^ m39) ^ m42) ^ m43) ^ m44) ^ m46) ^ m47) ^ m49) ^ m51) ^ m55) ^ m56) ^ m58) ^ m59) ^ m61));
+    *out4 = ((((((((((((((((((((((((((((a2 ^ m5) ^ m7) ^ a4) ^ m9) ^ m13) ^ m15) ^ m17) ^ m18) ^ m19) ^ m20) ^ m21) ^ m25) ^ m26) ^ m27) ^ m29) ^ m33) ^ m34) ^ m38) ^ m41) ^ m42) ^ m45) ^ m47) ^ m48) ^ m49) ^ m51) ^ m54) ^ m55) ^ m61);
+}
+
+static void anf_s2(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    vnot(*out1, (((((((((((((((((((a1 ^ a3) ^ m6) ^ m7) ^ m10) ^ a5) ^ m24) ^ m25) ^ m26) ^ m27) ^ a6) ^ m34) ^ m35) ^ m38) ^ m39) ^ m49) ^ m51) ^ m53) ^ m57) ^ m59));
+    vnot(*out2, ((((((((((((((a1 ^ a2) ^ m6) ^ a4) ^ m10) ^ a5) ^ m23) ^ m27) ^ a6) ^ m36) ^ m42) ^ m55) ^ m56) ^ m59) ^ m60));
+    vnot(*out3, ((((((((((((((((((((((((((((a1 ^ a2) ^ m3) ^ m5) ^ m7) ^ a4) ^ m11) ^ m12) ^ m13) ^ m15) ^ a5) ^ m19) ^ m20) ^ m21) ^ m23) ^ m25) ^ m28) ^ m29) ^ m35) ^ m38) ^ m42) ^ m43) ^ m44) ^ m45) ^ m49) ^ m50) ^ m55) ^ m58) ^ m59));
+    vnot(*out4, (((((((((((((((((((((((a1 ^ m3) ^ a3) ^ m5) ^ a4) ^ m19) ^ m20) ^ m21) ^ m22) ^ m26) ^ m33) ^ m34) ^ m36) ^ m37) ^ m39) ^ m43) ^ m49) ^ m51) ^ m53) ^ m54) ^ m55) ^ m56) ^ m57) ^ m58));
+}
+
+static void anf_s3(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    vnot(*out1, (((((((((((((((((((((((((((((a2 ^ m3) ^ a3) ^ m5) ^ m7) ^ m9) ^ m10) ^ m11) ^ m12) ^ m13) ^ m14) ^ m15) ^ a5) ^ m20) ^ m22) ^ m24) ^ m25) ^ m26) ^ m27) ^ m33) ^ m40) ^ m41) ^ m53) ^ m54) ^ m56) ^ m57) ^ m58) ^ m59) ^ m60) ^ m61));
+    *out2 = ((((((((((((((((((((((((((((a1 ^ m3) ^ a3) ^ m6) ^ m7) ^ m10) ^ m11) ^ m14) ^ m15) ^ m18) ^ m19) ^ m20) ^ m22) ^ m23) ^ m24) ^ a6) ^ m34) ^ m35) ^ m38) ^ m39) ^ m40) ^ m42) ^ m50) ^ m51) ^ m54) ^ m55) ^ m56) ^ m57) ^ m61);
+    vnot(*out3, ((((((((((((((((((((((((((((((((((((((a1 ^ a2) ^ m6) ^ a4) ^ m9) ^ m10) ^ m11) ^ m12) ^ m14) ^ m15) ^ a5) ^ m18) ^ m19) ^ m20) ^ m21) ^ m25) ^ m26) ^ m28) ^ a6) ^ m33) ^ m35) ^ m36) ^ m38) ^ m40) ^ m41) ^ m43) ^ m44) ^ m45) ^ m46) ^ m47) ^ m50) ^ m51) ^ m52) ^ m53) ^ m56) ^ m57) ^ m59) ^ m60) ^ m61));
+    *out4 = (((((((((((((((((((a1 ^ a2) ^ m3) ^ m5) ^ m7) ^ a4) ^ m17) ^ m19) ^ m20) ^ m21) ^ m23) ^ m24) ^ m25) ^ a6) ^ m33) ^ m35) ^ m39) ^ m41) ^ m47) ^ m51);
+}
+
+static void anf_s4(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    *out1 = ((((((((((((((((((((((((((((((((a1 ^ m6) ^ a4) ^ m9) ^ m11) ^ m13) ^ m15) ^ a5) ^ m18) ^ m19) ^ m20) ^ m22) ^ m23) ^ m26) ^ m27) ^ m29) ^ a6) ^ m34) ^ m36) ^ m40) ^ m41) ^ m45) ^ m46) ^ m48) ^ m49) ^ m50) ^ m51) ^ m53) ^ m54) ^ m55) ^ m56) ^ m58) ^ m61);
+    vnot(*out2, (((((((((((((((((((((((((((a1 ^ a2) ^ a3) ^ m6) ^ m11) ^ m14) ^ m15) ^ m17) ^ m20) ^ m21) ^ m24) ^ m27) ^ m34) ^ m36) ^ m40) ^ m41) ^ m45) ^ m46) ^ m48) ^ m49) ^ m50) ^ m51) ^ m53) ^ m54) ^ m55) ^ m56) ^ m58) ^ m61));
+    vnot(*out3, (((((((((((((((((((((((((((((((((a2 ^ m3) ^ a3) ^ m9) ^ m11) ^ m14) ^ m15) ^ a5) ^ m17) ^ m19) ^ m21) ^ m23) ^ m24) ^ m25) ^ m27) ^ m28) ^ m29) ^ a6) ^ m33) ^ m34) ^ m37) ^ m38) ^ m39) ^ m40) ^ m41) ^ m46) ^ m48) ^ m49) ^ m50) ^ m55) ^ m57) ^ m58) ^ m60) ^ m61));
+    vnot(*out4, ((((((((((((((((((((((((((((((a1 ^ m3) ^ a3) ^ m5) ^ m6) ^ m7) ^ a4) ^ m11) ^ m15) ^ m18) ^ m19) ^ m21) ^ m24) ^ m26) ^ m27) ^ m33) ^ m34) ^ m37) ^ m38) ^ m39) ^ m40) ^ m41) ^ m46) ^ m48) ^ m49) ^ m50) ^ m55) ^ m57) ^ m58) ^ m60) ^ m61));
+}
+
+static void anf_s5(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    *out1 = (((((((((((((((((((((((((((((a2 ^ m5) ^ m10) ^ m11) ^ m12) ^ m15) ^ a5) ^ m17) ^ m24) ^ m26) ^ m27) ^ m28) ^ m29) ^ a6) ^ m36) ^ m37) ^ m38) ^ m39) ^ m40) ^ m41) ^ m42) ^ m43) ^ m44) ^ m48) ^ m49) ^ m51) ^ m53) ^ m54) ^ m59) ^ m60);
+    *out2 = (((((((((((((((((((((a1 ^ a3) ^ m7) ^ a4) ^ m10) ^ m15) ^ a5) ^ m25) ^ m29) ^ a6) ^ m35) ^ m36) ^ m38) ^ m39) ^ m43) ^ m44) ^ m46) ^ m47) ^ m49) ^ m52) ^ m57) ^ m60);
+    vnot(*out3, (((((((((((((((((((((((((((((((((((((((a1 ^ a2) ^ m5) ^ m7) ^ a4) ^ m9) ^ m11) ^ m12) ^ m13) ^ m14) ^ m15) ^ a5) ^ m18) ^ m19) ^ m20) ^ m21) ^ m22) ^ m24) ^ m25) ^ m26) ^ m28) ^ m29) ^ m33) ^ m35) ^ m36) ^ m37) ^ m40) ^ m42) ^ m44) ^ m45) ^ m46) ^ m47) ^ m48) ^ m49) ^ m50) ^ m54) ^ m55) ^ m59) ^ m60) ^ m61));
+    *out4 = ((((((((((((((((((((((((((((((((((m3 ^ a3) ^ m5) ^ m7) ^ m9) ^ m10) ^ m11) ^ m15) ^ m18) ^ m19) ^ m20) ^ m22) ^ m23) ^ m24) ^ m25) ^ m27) ^ m28) ^ m29) ^ m33) ^ m34) ^ m35) ^ m36) ^ m37) ^ m39) ^ m42) ^ m44) ^ m45) ^ m48) ^ m50) ^ m51) ^ m52) ^ m55) ^ m58) ^ m60) ^ m61);
+}
+
+static void anf_s6(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    vnot(*out1, (((((((((((((((((((((((((((a2 ^ m5) ^ m6) ^ m12) ^ a5) ^ m17) ^ m21) ^ m24) ^ m28) ^ m33) ^ m36) ^ m37) ^ m39) ^ m40) ^ m41) ^ m43) ^ m44) ^ m46) ^ m47) ^ m48) ^ m49) ^ m52) ^ m53) ^ m55) ^ m56) ^ m57) ^ m59) ^ m60));
+    vnot(*out2, (((((((((((((((((((((a1 ^ a2) ^ a3) ^ m5) ^ m7) ^ a4) ^ m10) ^ a5) ^ m20) ^ m23) ^ m25) ^ m27) ^ m28) ^ m29) ^ a6) ^ m37) ^ m39) ^ m47) ^ m53) ^ m55) ^ m57) ^ m58));
+    *out3 = (((((((((((((((((((m3 ^ m5) ^ m6) ^ m7) ^ a4) ^ m17) ^ m20) ^ m21) ^ m22) ^ m26) ^ m27) ^ a6) ^ m33) ^ m37) ^ m50) ^ m53) ^ m55) ^ m56) ^ m57) ^ m59);
+    *out4 = ((((((((((((((((((((((((a1 ^ a3) ^ m6) ^ m10) ^ m12) ^ m13) ^ m14) ^ a5) ^ m21) ^ m25) ^ m28) ^ m29) ^ m33) ^ m35) ^ m39) ^ m43) ^ m44) ^ m45) ^ m46) ^ m56) ^ m57) ^ m58) ^ m59) ^ m60) ^ m61);
+}
+
+static void anf_s7(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    *out1 = ((((((((((((((((((((((((((m3 ^ a3) ^ m6) ^ m7) ^ m9) ^ m10) ^ m11) ^ m14) ^ m15) ^ a5) ^ m17) ^ m21) ^ m23) ^ m27) ^ m28) ^ m29) ^ a6) ^ m33) ^ m37) ^ m38) ^ m39) ^ m46) ^ m47) ^ m49) ^ m57) ^ m60) ^ m61);
+    vnot(*out2, (((((((((((((((((a1 ^ a2) ^ m3) ^ m5) ^ m6) ^ a4) ^ m9) ^ m10) ^ m15) ^ a5) ^ m29) ^ m33) ^ m34) ^ m39) ^ m43) ^ m58) ^ m59) ^ m60));
+    *out3 = (((((((((((((((((((((((((((a2 ^ a3) ^ m5) ^ m7) ^ a4) ^ m11) ^ a5) ^ m17) ^ m21) ^ m23) ^ m24) ^ m26) ^ m27) ^ m33) ^ m36) ^ m39) ^ m44) ^ m45) ^ m46) ^ m47) ^ m48) ^ m49) ^ m53) ^ m55) ^ m56) ^ m58) ^ m60) ^ m61);
+    *out4 = (((((((((((((((((a1 ^ a2) ^ a3) ^ m6) ^ m12) ^ a5) ^ m24) ^ m28) ^ a6) ^ m39) ^ m41) ^ m42) ^ m43) ^ m45) ^ m51) ^ m57) ^ m58) ^ m61);
+}
+
+static void anf_s8(vtype a1, vtype a2, vtype a3, vtype a4, vtype a5, vtype a6,
+    vtype *out1, vtype *out2, vtype *out3, vtype *out4)
+{
+    vtype m3, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m17;
+    vtype m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29;
+    vtype m30, m31, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42;
+    vtype m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54;
+    vtype m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    vand(m3, a2, a1);
+    vand(m5, a3, a1);
+    vand(m6, a3, a2);
+    vand(m7, m6, a1);
+    vand(m9, a4, a1);
+    vand(m10, a4, a2);
+    vand(m11, m10, a1);
+    vand(m12, a4, a3);
+    vand(m13, m12, a1);
+    vand(m14, m12, a2);
+    vand(m15, m14, a1);
+    vand(m17, a5, a1);
+    vand(m18, a5, a2);
+    vand(m19, m18, a1);
+    vand(m20, a5, a3);
+    vand(m21, m20, a1);
+    vand(m22, m20, a2);
+    vand(m23, m22, a1);
+    vand(m24, a5, a4);
+    vand(m25, m24, a1);
+    vand(m26, m24, a2);
+    vand(m27, m26, a1);
+    vand(m28, m24, a3);
+    vand(m29, m28, a1);
+    vand(m30, m28, a2);
+    vand(m31, m30, a1);
+    vand(m33, a6, a1);
+    vand(m34, a6, a2);
+    vand(m35, m34, a1);
+    vand(m36, a6, a3);
+    vand(m37, m36, a1);
+    vand(m38, m36, a2);
+    vand(m39, m38, a1);
+    vand(m40, a6, a4);
+    vand(m41, m40, a1);
+    vand(m42, m40, a2);
+    vand(m43, m42, a1);
+    vand(m44, m40, a3);
+    vand(m45, m44, a1);
+    vand(m46, m44, a2);
+    vand(m47, m46, a1);
+    vand(m48, a6, a5);
+    vand(m49, m48, a1);
+    vand(m50, m48, a2);
+    vand(m51, m50, a1);
+    vand(m52, m48, a3);
+    vand(m53, m52, a1);
+    vand(m54, m52, a2);
+    vand(m55, m54, a1);
+    vand(m56, m48, a4);
+    vand(m57, m56, a1);
+    vand(m58, m56, a2);
+    vand(m59, m58, a1);
+    vand(m60, m56, a3);
+    vand(m61, m60, a1);
+    vand(m62, m60, a2);
+    vand(m63, m62, a1);
+    vnot(*out1, (((((((((((((((((((((((((((((a1 ^ a3) ^ m10) ^ m12) ^ m13) ^ m14) ^ m15) ^ a5) ^ m18) ^ m21) ^ m25) ^ m26) ^ a6) ^ m33) ^ m34) ^ m37) ^ m39) ^ m40) ^ m42) ^ m43) ^ m44) ^ m45) ^ m46) ^ m47) ^ m49) ^ m50) ^ m55) ^ m56) ^ m57) ^ m59));
+    vnot(*out2, ((((((((((((((((((((((a2 ^ m5) ^ m6) ^ m7) ^ a4) ^ m9) ^ m10) ^ m11) ^ m13) ^ m15) ^ a5) ^ m18) ^ m19) ^ m20) ^ m21) ^ m26) ^ m27) ^ a6) ^ m41) ^ m45) ^ m47) ^ m49) ^ m53));
+    *out3 = ((((((((((((((((((((((a1 ^ a2) ^ a3) ^ m9) ^ a5) ^ m17) ^ m19) ^ m20) ^ m21) ^ m23) ^ m24) ^ m25) ^ m34) ^ m38) ^ m41) ^ m42) ^ m46) ^ m49) ^ m50) ^ m55) ^ m57) ^ m58) ^ m59);
+    vnot(*out4, (((((((((((((((((((((((((((a2 ^ a3) ^ m5) ^ m7) ^ a4) ^ m11) ^ a5) ^ m17) ^ m21) ^ m23) ^ m24) ^ m26) ^ m27) ^ m33) ^ m38) ^ m40) ^ m43) ^ m44) ^ m45) ^ m47) ^ m48) ^ m50) ^ m51) ^ m52) ^ m53) ^ m55) ^ m57) ^ m60));
+}
+

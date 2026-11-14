@@ -1,0 +1,45 @@
+AES-128-GCM floor model -- x86-64 / AMD Zen 4 (VAES + VPCLMULQDQ)
+==============================================================================
+Host reference: 1 core cycle = 0.5494 TSC ticks (Ryzen 9 7945HX, measured)
+
+Instruction-level breakdown at aes_width=64, ghash_group=512
+------------------------------------------------------------------------------
+  AES:      8 regs x (9 VAESENC + 1 VAESENCLAST) = 80 AES ops
+            AES thr = 1.00 core/op
+  counter:  24 x (VPSHUFB + VPADDD) + 1 broadcast
+  GHASH:    32 x VPCLMULQDQ_ZMM + 1 x PCLMULQDQ + 1 reduction
+            VPCLMULQDQ thr = 2.00 core/op
+            reduction = 7.7 core cycles (calibrated)
+  memory:   8 x 512-bit load + 8 x 512-bit store + 8 x VPSHUFB
+  per-group core cycles: CTR=108.5  GHASH=85.7
+  per-group cpb (core):  CTR=0.2119  GHASH=0.1674
+  setup:    542.4 core cycles (H powers + key schedule)
+
+Theoretical cpb matrix (core cycles / byte)
+==============================================================================
+Fused floor = max(CTR, GHASH); serial floor = CTR + GHASH.
+ghash_group is tied to the AES width, as the task requests.
+
+    size    width        CTR      GHASH     GHASHc      setup        max   max(TSC)
+-----------------------------------------------------------------------------------
+    8192       16     0.4688     0.7312     0.7312     0.0068     0.7380     0.4055
+    8192       32     0.2344     0.4281     0.4281     0.0087     0.4368     0.2400
+    8192       64     0.2188     0.3000     0.2766     0.0125     0.3125     0.1717
+   65536       16     0.4688     0.7312     0.7312     0.0008     0.7321     0.4022
+   65536       32     0.2344     0.4281     0.4281     0.0011     0.4292     0.2358
+   65536       64     0.2188     0.3000     0.2766     0.0016     0.3016     0.1657
+
+Reference: shipped kernel configuration (aes_width=64, ghash_group=512)
+------------------------------------------------------------------------------
+    size        CTR      GHASH     GHASHc      setup        max        sum   max(TSC)
+-------------------------------------------------------------------------------------
+    8192     0.2119     0.1674     0.1439     0.0662     0.2781     0.4455     0.1528
+   65536     0.2119     0.1674     0.1439     0.0083     0.2202     0.3876     0.1210
+
+Task calibration check (shipped config, 64 KiB)
+------------------------------------------------------------------------------
+  model CTR floor (64B/512B)  = 0.1164 TSC cpb   (task: ~0.13)
+  model GHASH floor (512B)    = 0.0791 TSC cpb   (task: 0.0814)
+    with the task's 34 CLMUL   = 0.0812 TSC cpb
+  model fused max (perfect)   = 0.1210 TSC cpb
+  model fused sum (serial)    = 0.2129 TSC cpb

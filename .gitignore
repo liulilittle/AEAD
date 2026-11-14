@@ -1,0 +1,5 @@
+build/
+.opencode/tmp/
+.opencode/backups/
+*.o
+*.a
