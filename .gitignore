@@ -5,3 +5,5 @@ build-deliver-aarch64/
 .opencode/backups/
 *.o
 *.a
+__pycache__/
+*.pyc

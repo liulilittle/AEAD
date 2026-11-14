@@ -193,3 +193,5 @@
 - ㊿**补七十二 / 剩余 verify 日志生成（轮 415）**：新增 6 个（03/05/09/12/13/16），共 12/16。verify-16 rc=1 为设计预期（静态扫描多后端库）。未生成 4 个：01/02（--clean 会清构建树）、07（MSVC 不可用）、10（全矩阵长时）。经验：① verify 日志生成须避免破坏性命令（--clean）；② rc=1 的日志须判定是否为设计预期（静态扫描多后端库）；③ 未生成日志须诚实标注原因。
 
 - ㊿**补七十三 / SP241 文档漂移修复（轮 416）**：发现 3 处漂移：① plan.md 哈希锚停在轮 285（27e9247f），实际 66ae43c1（轮 396 W8 遗漏）；② README §6.4 仍写 sv*/xar（轮 287 未落地）；③ README §6.6 缺 --allow-known-gap（轮 396 未同步）。修复：plan.md 追加第 7 次哈希锚；README §6.4 改 SVE-only 助记符、§6.6 加 --allow-known-gap+SUMMARY: PASS。经验：① 资产修正后必须同步 plan.md 哈希锚 + README（W8 检查项，轮 396 遗漏）；② 文档漂移须用 checker 或哈希锚核对（不可凭记忆）；③ 轮 287 的 README 修复曾未落地（须复核）。
+
+- ㊿**补七十四 / git 工作树卫生 + pycache 修复（轮 417）**：发现 __pycache__/ 未 gitignore（20 .pyc 未跟踪 + gen-kats.pyc 误提交，轮 410 产物）。修复：gitignore 加 __pycache__/ + *.pyc；git rm --cached 移除误提交 .pyc（本地保留）。经验：① py_compile/脚本运行会产生 __pycache__，须 gitignore；② 误提交的产物须 git rm --cached（不删本地）；③ 工作树卫生须终审（git status 无未跟踪产物）。

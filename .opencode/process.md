@@ -1052,6 +1052,13 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：文档漂移为记录层面（不影响产品）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 417（自动续推）git 工作树卫生终审 + pycache 修复**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「工作树卫生」。
+  - **发现真实缺口** [BASH:git status:输出]：`__pycache__/` 未被 gitignore（20 个 .pyc 未跟踪 + `gen-kats.cpython-312.pyc` 被误提交，轮 410 py_compile 产物）。
+  - **修复**（W3 备份 `backups/.gitignore.*.pre-pyc`）：`.gitignore` 加 `__pycache__/` + `*.pyc`；`git rm --cached` 移除误提交的 .pyc（本地文件保留）。
+  - **验证** [BASH:git status + check-ignore:输出]：工作树干净（仅 `.gitignore` 修改 + 索引删除 + `__LOCK__` 历史遗留）；本地 .pyc 保留；gitignore 覆盖。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：`__LOCK__` 为历史遗留（保留）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
