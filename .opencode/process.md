@@ -1197,6 +1197,14 @@
   - 偏差自纠 2 项：① 初版示例含伪造 URL → 删除；② 示例块含 `#include` 违反既有惯例（既有文档无任何含 include 的块）→ 移除。
   - 诚实边界：`check-doc-snippets.sh` 只扫 `docs/snippets/`，不覆盖 `docs/api/`（新文档无自动校验）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 434（自动续推）公共 API 文档覆盖对账 + KDF 补齐**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（f60d153）。G4b 换维度到「文档覆盖对账」。
+  - **审计** [BASH:pub_cover2.py:输出]：473 个公共 API 函数，未文档化 **52**（修正口径后）。
+  - **分组** [BASH:uncov_grp.py:输出]：KDF 9 / 流式 16（通配覆盖）/ DSA 8 / TLS 14 / ascon 1 / 其他。
+  - **修复** [WRITE:docs/api/aead_kdf.en.md + .zh.md]：补「通用 HMAC（任意摘要）」+「通用 HKDF（任意摘要）」两章节（9 函数 + 常量 + 上下文 + 表）。
+  - **验证** [BASH:verify_kdf.py:输出]：未文档化 52→**43**；新文档 0 URL；doc 门禁 PASS。
+  - 偏差自纠 2 项：① 初版只匹配「符号后跟括号」致 80 误报（表中反引号无括号）→ 改纯词匹配 52；② 流式组 16 判为缺口实为**通配惯例**（`/* same shape */`）→ 修正。
+  - 诚实边界：仍剩 43（DSA 8/TLS 14/ascon 1/流式通配 16）；本轮仅补 KDF 组；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

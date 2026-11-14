@@ -208,3 +208,5 @@
 - ㊿**补八十八 / .recovered 残留审计（轮 432）**：全树 4 个 .recovered 文件（internal.h/sve2_kernels.c/cmakelists.txt/ACCEPTANCE 片段）均为更旧快照；唯一独有符号 aead_chacha20_xor_arm（旧分发，轮 430 已定案不接）→ 无未合并有效内容；CMake/脚本零引用（不参与构建）。处置：写 RECOVERED_FILES.md 索引入库（f13c0a3）。经验：① 历史快照须显式标注「非当前事实 + 不参与构建」；② 符号级差异核对可证明当前树未遗漏有效内容；③ write 工具相对路径可能解析到 .opencode/（须核对落点）。
 
 - ㊿**补八十九 / 补 aead_sm3_batch 公共文档（轮 433）**：缺口：29 个公共头唯一无文档的是 aead_sm3_batch.h（已安装公共 API）。产出 en/zh 文档（5 函数+3 常量+流式上下文+示例）；验证 5/5 符号一致、0 URL、0 include 块。经验：① 写文档前先核对既有同类文档的代码块惯例（声明块不带 include、示例无 URL）；② 公共头文档覆盖须用「头清单 vs 文档清单」对账（hdr_doc 模式）；③ check-doc-snippets.sh 只扫 docs/snippets/ 不覆盖 docs/api/。
+
+- ㊿**补九十 / 公共 API 文档对账 + KDF 补齐（轮 434）**：审计 473 个公共 API：未文档化 52（修正口径），补 KDF 组 9 个（通用 HMAC/HKDF）→ 43。剩余：DSA 8 / TLS 14 / ascon 1 / 流式通配 16（语义已覆盖）。经验：① 符号覆盖审计须排除「表格反引号」与「通配说明」两种合法省略（否则误报）；② 文档缺口须逐组核对其余章节是否已语义覆盖（流式组是通配惯例）；③ 通用（摘要参数化）入口与特化版并存时两组都要文档化。
