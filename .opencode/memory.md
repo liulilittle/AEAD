@@ -121,3 +121,5 @@
 - ㊿**补三十六 / build-s390x-endian.sh 修复 sm3_batch_openssl 缺口（轮 380）**：发现真实缺口——s390x 交叉编译 test_digest_sm3_batch_openssl 失败（openssl/opensslconf.h 缺失），因 L170 排除清单含 test_digest_sm3_openssl.c 但缺 test_digest_sm3_batch_openssl.c。修复：L170 加 test_digest_sm3_batch_openssl.c；tests/qemu-s390x.expect 加 SKIP 条目。验证：RESULT PASS（56 passed / 7 skipped / 0 failed / 374 cases）。经验：① 交叉编译排除清单须覆盖所有链接 host libcrypto 的测试（含 batch 变体）；② 排除清单与 expect 清单须同步（否则 SKIP 声明与实际构建不一致）；③ 大端门控是 host-endianness 假设的唯一保障。
 
 - ㊿**补三十七 / audit-a-fixsetup.sh 验证（轮 381）**：rc=0——RSYNC_DONE；CFG=0；BUILD=0；TARGETS_OK（bench_digest/test_digest_kat/test_soft_aes）；bench_x86 源码禁用后 build rc=1（预期非零）。经验：① 审计修复环境须独立于主树（rsync 副本）；② 负路径须证明「禁用后无法构建」（rc=1）；③ 脚本为一次性环境设置，非产品代码路径。
+
+- ㊿**补三十八 / audit-a-fixdiff.sh 历史备份缺失（轮 382）**：audit-a-fixdiff.sh 引用备份目录 .opencode/backups/perf-floor-gate-fix-20261025-120510 不存在（该备份来自 10-25 事故前树，恢复时未带入）。当前脚本状态：bash -n perf-floor-gate.sh SYNTAX_OK；SHA/diff 无法执行（备份缺失）。经验：① 历史审计工具的备份锚点在恢复库中可能不可用，须诚实标注；② 非产品代码路径的脚本缺失不影响产品正确性；③ 备份目录命名须含日期戳（如 perf-floor-gate-fix-YYYYMMDD-HHMMSS）。
