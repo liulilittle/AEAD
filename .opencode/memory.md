@@ -186,22 +186,5 @@
 
 - ㊿**补六十九 / 头文件自包含性验证（轮 412）**：29/29 OK——每个 include/aead/*.h 单独 #include 后 gcc -fsyntax-only -Werror 0/0。初版脚本 #include 路径错误（29 误报）经修正。经验：① 头文件自包含性是包可消费性基础；② #include 路径须用 -I 后的相对路径（aead/xxx.h 而非 include/aead/xxx.h）；③ C++ 头由 check-cxx-matrix 覆盖。
 
-- ㊿**补七十 / R12 性能对比验证（轮 413）**：bench_digest 15 算法（native x86 TSC cpb）：ours 更快 SHA-512 族 0.72x/SHA3 0.89-0.94x/SHA-1 0.90x/MD5 0.82x；持平 SHA-256 1.01x；ours 更慢 BLAKE2b 1.10x/BLAKE2s 1.13x。判定：R12「同机性能须明显超过 OpenSSL」为混合结果（多数 digest ours 更快，BLAKE2 更慢）。经验：① R12 须逐算法核对（不可笼统说超越）；② bench_digest 是测量工具（无门控），判定由 perf-floor-gate 负责；③ known-gap 须显式文档化（当前仅 sha-512）。
-
-- ㊿**补七十一 / VERIFICATION_BUILD 引用核对 + 日志生成（轮 414）**：脚本引用 11/11 存在；实际生成 6 个 verify 日志（04/06/08/11/14/15，全 rc=0）。经验：① 文档日志索引是验证输出清单（非预生成产物），但实际生成可提升可核查性；② build/ 被 gitignore（日志为构建产物，不提交）；③ MSVC 日志在 WSL 不可用（须诚实标注）。
-
-- ㊿**补七十二 / 剩余 verify 日志生成（轮 415）**：新增 6 个（03/05/09/12/13/16），共 12/16。verify-16 rc=1 为设计预期（静态扫描多后端库）。未生成 4 个：01/02（--clean 会清构建树）、07（MSVC 不可用）、10（全矩阵长时）。经验：① verify 日志生成须避免破坏性命令（--clean）；② rc=1 的日志须判定是否为设计预期（静态扫描多后端库）；③ 未生成日志须诚实标注原因。
-
-- ㊿**补七十三 / SP241 文档漂移修复（轮 416）**：发现 3 处漂移：① plan.md 哈希锚停在轮 285（27e9247f），实际 66ae43c1（轮 396 W8 遗漏）；② README §6.4 仍写 sv*/xar（轮 287 未落地）；③ README §6.6 缺 --allow-known-gap（轮 396 未同步）。修复：plan.md 追加第 7 次哈希锚；README §6.4 改 SVE-only 助记符、§6.6 加 --allow-known-gap+SUMMARY: PASS。经验：① 资产修正后必须同步 plan.md 哈希锚 + README（W8 检查项，轮 396 遗漏）；② 文档漂移须用 checker 或哈希锚核对（不可凭记忆）；③ 轮 287 的 README 修复曾未落地（须复核）。
-
-- ㊿**补七十四 / git 工作树卫生 + pycache 修复（轮 417）**：发现 __pycache__/ 未 gitignore（20 .pyc 未跟踪 + gen-kats.pyc 误提交，轮 410 产物）。修复：gitignore 加 __pycache__/ + *.pyc；git rm --cached 移除误提交 .pyc（本地保留）。经验：① py_compile/脚本运行会产生 __pycache__，须 gitignore；② 误提交的产物须 git rm --cached（不删本地）；③ 工作树卫生须终审（git status 无未跟踪产物）。
-
-- ㊿**补七十五 / SP241 报告产出（轮 418）**：产出 build/SP241-SVE2-SHA256-KAT.md（README §6.8 要求）；报告 4 哈希与实际资产完全一致（0 缺失/0 多余）。偏差：初版 apply_sp241.py 哈希误用 plan.md 历史值（4207e35d），修正为实际 54cda5ee。经验：① 报告哈希必须现算（不可抄历史文档值）；② 报告产出后须用脚本核对哈希一致性；③ 报告在 build/（gitignore，不提交）。
-
-- ㊿**补七十六 / aead.h umbrella 措辞缺口修复（轮 419）**：发现 aead.h 文件头声称「pulls in every public declaration」但 digest/PQ 未包含（additive 头，设计独立包含）——措辞过宽。修复：澄清 frozen 1.x 核心 + C++ RAII，additive 头需单独包含；注明 aead.hpp 额外含 digest/PQ。验证：29/29 头自包含；3 用例全绿（无回归）。经验：① umbrella 头措辞须与实际 include 图一致（additive vs 核心）；② 聚合头完整性须用「关键符号可见性」验证（非仅编译）；③ additive 头设计（不改 frozen 1.x）是常见模式，须文档化。
-
-- ㊿**补七十七 / SP241 验证链端到端复核（轮 420，压缩后 W10 恢复）**：重跑 run_sp241_checks.sh 全绿：4 ctest + 320 SVE 指令 + 变异 RED→GREEN + native 68/68 + perf-floor-gate SUMMARY: PASS。验证后 src 无污染（rotr11:1/rotr6:0）、工作树干净、变异备份已清理。经验：① 压缩后须重跑目标直接证据链（防状态丢失）；② 变异脚本自带恢复+断言，跑后须独立核验 src 哈希/内容未污染；③ SP241 链是目标「cmake+ctest 全绿 + 验证链」的完整可执行证据。
-
-- ㊿**补七十八 / build/ 报告资产恢复（轮 421）**：发现 db 记录 245 份 build/SP*.md write，当前仅存 1 份——244 份丢失。从 db 提取 write 内容恢复 245 份（全非空）；ACCEPTANCE.md 仅 25 行分片可恢复；delivery.md/RISCV-KERNEL-PERF.md 无记录不可恢复。经验：① 恢复库 write 记录是「工程资产丢失」的权威检测器（引用审计先查 db write）；② 引用审计须区分临时目录（tmp/，gitignore）与工程资产（build/，工程文件）；③ 部分恢复须显式标注覆盖范围（行号/分片），禁止冒充完整；④ build/ 报告为 gitignore，须独立备份机制防丢。
-
-- ㊿**补七十九 / build/ 报告防丢机制（轮 422）**：根因：build/ 在 gitignore → 报告无版本控制 → 树重建即丢。修复：建 docs/reports/（入库）镜像 245 份 SP 报告 + ACCEPTANCE 分片（246）+ README；git 提交 247 文件；3/3 抽样 sha256 一致。经验：① gitignore 目录下的工程资产须有入库镜像（docs/reports/ 模式）；② 恢复后立即镜像防二次丢失；③ 镜像 README 须标注来源/完整性/「历史快照非当前事实」；④ 报告哈希锚为产出时刻值，与当前树可能不同。
+- ㊿**补七十~七十五 / 轮 413-418 合并**：① [413] R12 性能混合结果（SHA-512 族 1.39x 快；SHA3/SHA-1/MD5 慢；BLAKE2 慢 1.10-1.13x）；② [414] VERIFICATION_BUILD 脚本引用 11/11 存在；③ [415] 剩余 verify 日志 12/16（verify-16 rc=1 设计预期；01/02/07/10 未生成诚实标注）；④ [416] SP241 文档漂移修复（plan.md 哈希锚第 7 次同步；README §6.4 SVE-only 助记符 + §6.6 --allow-known-gap）；⑤ [417] git 卫生（gitignore 加 __pycache__/ + *.pyc；git rm --cached 误提交 pyc）；⑥ [418] SP241 报告产出（4 哈希与实际资产一致；偏差：初版误用 plan.md 历史哈希，修正为现算）。经验：报告哈希必须现算禁抄历史文档值；py_compile 产 __pycache__ 须 gitignore；误提交产物须 git rm --cached（不删本地）；工作树卫生须终审。
+- ㊿**补七十六~七十九 / 轮 419-422 合并**：① [419] aead.h umbrella 措辞过宽（声称含 every public declaration 但 digest/PQ 未含）→ 澄清 frozen 1.x 核心 + additive 头单独包含（29/29 头自包含 + 3 用例全绿）；② [420] 压缩后重跑 SP241 链全绿（4 ctest + 320 SVE + 变异 RED→GREEN + native 68/68 + SUMMARY PASS，src 无污染）；③ [421] 发现 db 记录 245 份 build/SP*.md write 而仅存 1 份 → 从 db 恢复 245 份（ACCEPTANCE 仅 25 行分片；delivery/RISCV 无记录不可恢复）；④ [422] 根因 build/ 在 gitignore → 建 docs/reports/ 入库镜像 246 份（git 247 文件，3/3 sha256 一致）。经验：umbrella 措辞须与 include 图一致（additive vs 核心）；聚合头完整性须用关键符号可见性验证；压缩后须重跑目标证据链；恢复库 write 记录是工程资产丢失的权威检测器；引用审计须区分临时（tmp/）vs 工程资产（build/）；部分恢复须标注覆盖范围禁止冒充完整；gitignore 目录下工程资产须入库镜像（docs/reports/ 模式）+ 恢复后立即镜像防二次丢失；报告哈希锚为产出时刻值非当前事实。

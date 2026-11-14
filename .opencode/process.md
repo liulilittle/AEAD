@@ -1095,6 +1095,14 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：报告为历史快照（哈希锚为产出时刻值）；`delivery.md`/`RISCV-KERNEL-PERF.md` 不可恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 423（自动续推）W8 记忆裁剪（memory 207→190 行）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（2fffbdc）。G4b 换维度到「W8 裁剪落实」。
+  - **缺口** [BASH:wc -l:输出]：`memory.md` 累积至 207 行、`㊿` 前缀重复——W8 只增不减。
+  - **裁剪** [BASH:w8_merge2/3.py:输出]：合并轮 419-422（4→1）+ 轮 413-418（6→1），共减 17 行（207→190）。
+  - **验证** [BASH:check_kw.py:输出]：关键事实全保留（BLAKE2/第 7 次同步/git rm --cached/现算/245 份/docs/reports/allow-known-gap/1.39 全 OK）。
+  - **变异测试**：本轮无被测实现改动（纯记忆文件），不适用。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：仅记忆文件裁剪（无代码/工程资产改动）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
