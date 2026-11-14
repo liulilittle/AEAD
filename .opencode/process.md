@@ -1122,6 +1122,17 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：tier_probe.h 为历史快照（当前树未引用）；`.opencode/tmp/` 临时产物不恢复；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 426（自动续推）db edit 工具审计 + bench/ 判定**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（0f56269）。G4b 换维度到「edit 引入内容审计」。
+  - **审计** [BASH:db_edit_audit.py:输出]：1174 次 edit 涉及 108 文件；工程文件（非 tmp/build/docs/reports）中 **2 个 edit 目标不存在**：`bench/bench_common.c`（17 edits）、`scripts/check-doc-pair-consistency.py`（6 edits）。
+  - **核查** [BASH:db_bench3/4/5/6.py + check_bench_refs.py:输出]：
+    - `bench/bench_common.c`：**无 write 全文**（仅 17 edit + 10 read 分片，行 52-73/600-619/675-694/704-717 等不连续）；`bench/` 无 write、无 bash 创建 → **历史半成品**。
+    - `scripts/check-doc-pair-consistency.py`：内容与已恢复的 `.sh` 同名文件重复（轮 424 已恢复 .sh，内容为 Python）——`.py` 为重复名。
+    - 当前树 `CMakeLists.txt:524-529` 对 `bench/` **容错跳过**（不存在则 STATUS 提示）→ bench 缺失不影响构建。
+  - **处置**：`bench/` 保持空目录（不强行拼接半成品）；`.py` 不单独恢复（.sh 已含内容）。
+  - **无回归** [BASH:ctest:输出]：digest_kat + digest_dispatch 2/2 PASS（bench 不参与 ctest）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：bench_common.c 不可完整恢复（半成品）；bench/ 缺失由 CMakeLists 容错；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
