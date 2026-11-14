@@ -944,6 +944,13 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：`__LOCK__` 为历史遗留（11-13 空文件），不删用户文件；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 401（自动续推）qemu-matrix.sh --backends soft（部分完成）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「forced-backend 矩阵」。
+  - **运行** [BASH:run_qemu_matrix_soft.sh:输出]：矩阵被工具 600s 时限截断（长命令）；已完成部分 **41 PASS / 1 TIMEOUT**（`test_aead_diff` @ Skylake-Client）。
+  - **TIMEOUT 根因**：native `test_aead_diff` 37s（[BASH:time:输出]），qemu 模拟下更慢 → Skylake-Client 超时——**已知环境限制**（非产品缺陷）。
+  - **诚实标注**：矩阵未完整跑完（工具时限）；已运行部分全 PASS（除 1 环境限制 TIMEOUT）。
+  - 偏差自纠：无（一次性正确）。
+  - 诚实边界：矩阵未完整运行；qemu 模拟差分测试慢；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。

@@ -161,3 +161,5 @@
 - ㊿**补五十六 / perf-floor-gate.sh 完整运行（轮 400）**：SUMMARY PASS——correctness 10 pass；negative 3 pass（sha512-k0/ghash-shl1/aes-sbox 红→绿）；performance 6 pass + 1 known-gap（sha-512 ratio 1.2966，允许）。经验：① 性能下限须有负控（红→绿）证明非空转；② known-gap 须显式允许（--allow-known-gap）并文档化；③ 性能为 native x86 单核 TSC，不可外推真硅片。
 
 - ㊿**补五十七 / .gitignore 补 build-deliver（轮 400b）**：发现 build-deliver/、build-deliver-aarch64/ 未被 gitignore（只含 build/）→ 修复加两行。验证：两目录已忽略；__LOCK__（11-13 空文件）为历史遗留，保留不删。经验：① 构建目录须全部 gitignore（build/ 前缀不等于 build-deliver/）；② 工作树卫生须定期核验（git status 无未跟踪构建产物）；③ 历史遗留文件不擅自删除。
+
+- ㊿**补五十八 / qemu-matrix soft 部分运行（轮 401）**：矩阵被工具 600s 时限截断；已完成 41 PASS / 1 TIMEOUT（test_aead_diff @ Skylake-Client）。TIMEOUT 根因：native 37s，qemu 模拟更慢——已知环境限制非产品缺陷。经验：① 长矩阵须拆分子集（--only）避免工具时限；② qemu 模拟下重测试（差分/PQ）易超时，须与 native 对照；③ 部分完成的矩阵须诚实标注（不得报全绿）。
