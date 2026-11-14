@@ -36,11 +36,14 @@ cmake --build build-deliver-aarch64 --target test_arm_sve2_sha256 -j8 2>&1 | gre
 
 echo; echo "== [3/6] the 4 ctest entries =="
 cd build-deliver-aarch64 || exit 1
-ctest -R '^arm_sve2_sha256' --output-on-failure 2>&1 | tee /tmp/sp241-ctest.log \
+# -V prints each test's stdout (the HWCAP2 line); without it a passing test is silent.
+ctest -R '^arm_sve2_sha256' -V 2>&1 | tee /tmp/sp241-ctest.log \
   | grep -E 'Test #|Passed|Failed|raw HWCAP2'
 grep -qE '100% tests passed, 0 tests failed' /tmp/sp241-ctest.log \
   || fail "arm_sve2_sha256 ctest not all green"
-grep -q 'raw HWCAP2=0x' /tmp/sp241-ctest.log || echo "note: HWCAP2 print not captured (verify -cpu max actually exposes SVE2)"
+grep -q 'raw HWCAP2=0x' /tmp/sp241-ctest.log \
+  && grep -q 'sve2_available=1' /tmp/sp241-ctest.log \
+  || fail "HWCAP2/SVE2 gate line not captured -- -cpu max must expose SVE2 (bit 1)"
 
 echo; echo "== [4/6] objdump SVE-instruction proof on the kernel object =="
 OBJ=$(find "$ROOT/build-deliver-aarch64" -name 'sve2_kernels.c.o' | head -1)
