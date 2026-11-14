@@ -36,7 +36,12 @@ static const size_t k_sizes[] = {
 
 static const aead_backend k_backends[] = {
     AEAD_BACKEND_AESNI, AEAD_BACKEND_AVX2, AEAD_BACKEND_VAES,
-    AEAD_BACKEND_AVX512, AEAD_BACKEND_GFNI
+    AEAD_BACKEND_AVX512, AEAD_BACKEND_GFNI,
+    /* SP157: the AArch64 bulk kernel (src/arm/xts_ce.c) was absent from this
+     * list, so no build ever compared aead_xts_ce_bulk() against the portable
+     * path.  The list is compiled on every target; aead_backend_available()
+     * below skips it where it does not exist. */
+    AEAD_BACKEND_NEON
 };
 
 /* Run one data unit through XTS with a fixed backend. */
