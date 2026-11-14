@@ -417,6 +417,10 @@ aead_status aead_hkdf_sha256(const uint8_t *salt, size_t salt_len,
 #define AEAD_TLS12_MASTER_SECRET_BYTES   48u
 #define AEAD_TLS12_VERIFY_DATA_BYTES     12u
 
+aead_status aead_tls12_prf(aead_digest_alg alg,
+    const uint8_t *secret, size_t secret_len, const char *label,
+    const uint8_t *seed, size_t seed_len,
+    uint8_t *out, size_t out_len);
 aead_status aead_tls12_master_secret(aead_digest_alg alg,
     const uint8_t *premaster_secret, size_t premaster_secret_len,
     const uint8_t client_random[32], const uint8_t server_random[32],
@@ -447,6 +451,157 @@ aead_status aead_tls12_exporter(aead_digest_alg alg,
 `use_context` mirrors OpenSSL's `SSL_export_keying_material(..., use_context)`:
 when 0 the context is omitted; when 1 the **two-byte big-endian context length**
 is appended even for an empty context. The two cases are not interchangeable.
+
+### `aead_tls12_prf`
+
+```c
+aead_status aead_tls12_prf(aead_digest_alg alg,
+                           const uint8_t *secret, size_t secret_len,
+                           const char *label,
+                           const uint8_t *seed, size_t seed_len,
+                           uint8_t *out, size_t out_len);
+```
+
+`PRF(secret, label, seed) = P_hash(secret, label || seed)` (RFC 5246 §5).
+`label` is a NUL-terminated ASCII string (opaque<0..255>; longer than 255 bytes
+is `AEAD_ERR_LENGTH_LIMIT`); `seed` may be NULL when `seed_len == 0`. There is no
+255-block cap: P_hash chains A(i) and can emit any length.
+
+### TLS 1.0/1.1 PRF
+
+```c
+aead_status aead_tls10_prf(const uint8_t *secret, size_t secret_len,
+                           const char *label,
+                           const uint8_t *seed, size_t seed_len,
+                           uint8_t *out, size_t out_len);
+```
+
+`out = P_MD5(S1, label || seed) XOR P_SHA1(S2, label || seed)` (RFC 2246 §5).
+`S1` and `S2` are the two halves of `secret`, each `ceil(secret_len / 2)`
+bytes; an odd-length secret repeats its middle byte in both halves.
+
+---
+
+## TLS 1.3 key schedule (RFC 8446 section 7)
+
+The TLS 1.3 schedule is exposed both as **state-machine helpers** (the
+`aead_tls13_key_schedule` context) and as **individual step functions** for a
+caller that manages its own state.
+
+### Schedule context
+
+```c
+#define AEAD_TLS13_SCHEDULE_BYTES  128u
+#define AEAD_TLS13_SCHEDULE_ALIGN  64u
+
+typedef enum aead_tls13_stage {
+    AEAD_TLS13_STAGE_EARLY     = 0,
+    AEAD_TLS13_STAGE_HANDSHAKE = 1,
+    AEAD_TLS13_STAGE_MASTER    = 2
+} aead_tls13_stage;
+
+typedef struct aead_tls13_key_schedule {
+    AEAD_ALIGN(AEAD_TLS13_SCHEDULE_ALIGN)
+        uint8_t opaque[AEAD_TLS13_SCHEDULE_BYTES];
+} aead_tls13_key_schedule;
+```
+
+Opaque, 64-byte aligned, 128 bytes (header 16 | secret 64 | pad 48). Holds one
+secret at a time; the stage records which one.
+
+### `aead_tls13_schedule_init`
+
+```c
+aead_status aead_tls13_schedule_init(aead_tls13_key_schedule *sched,
+                                     aead_digest_alg alg,
+                                     const uint8_t *psk, size_t psk_len);
+```
+
+Initialise at `AEAD_TLS13_STAGE_EARLY`. `psk` may be NULL when `psk_len == 0`
+(the no-PSK schedule).
+
+### `aead_tls13_schedule_handshake`
+
+```c
+aead_status aead_tls13_schedule_handshake(aead_tls13_key_schedule *sched,
+                                          const uint8_t *shared,
+                                          size_t shared_len);
+```
+
+Advance EARLY -> HANDSHAKE with the ECDHE shared secret.
+
+### `aead_tls13_schedule_master`
+
+```c
+aead_status aead_tls13_schedule_master(aead_tls13_key_schedule *sched);
+```
+
+Advance HANDSHAKE -> MASTER.
+
+### `aead_tls13_schedule_secret`
+
+```c
+aead_status aead_tls13_schedule_secret(const aead_tls13_key_schedule *sched,
+                                       aead_tls13_stage stage,
+                                       uint8_t *out, size_t out_cap,
+                                       size_t *out_len);
+```
+
+Copy the secret of `stage` (which must already have been reached).
+
+### `aead_tls13_schedule_clear`
+
+```c
+void aead_tls13_schedule_clear(aead_tls13_key_schedule *sched);
+```
+
+Zero the context.
+
+### Step functions (stateless)
+
+Each helper performs one RFC 8446 section 7 step and writes HashLen bytes:
+
+```c
+aead_status aead_tls13_hkdf_expand_label(aead_digest_alg alg,
+                                         const uint8_t *secret, size_t secret_len,
+                                         const char *label,
+                                         const uint8_t *context, size_t context_len,
+                                         uint8_t *out, size_t out_len);
+aead_status aead_tls13_derive_secret(aead_digest_alg alg,
+                                     const uint8_t *secret, size_t secret_len,
+                                     const char *label,
+                                     const uint8_t *transcript_hash, size_t hash_len,
+                                     uint8_t *out, size_t out_len);
+aead_status aead_tls13_early_secret(aead_digest_alg alg,
+                                    const uint8_t *psk, size_t psk_len,
+                                    uint8_t *out);
+aead_status aead_tls13_handshake_secret(aead_digest_alg alg,
+                                        const uint8_t *early,
+                                        const uint8_t *shared, size_t shared_len,
+                                        uint8_t *out);
+aead_status aead_tls13_master_secret(aead_digest_alg alg,
+                                     const uint8_t *handshake,
+                                     uint8_t *out);
+aead_status aead_tls13_traffic_keys(aead_digest_alg alg,
+                                    const uint8_t *secret,
+                                    const char *key_log_label,
+                                    uint8_t *key, size_t key_len,
+                                    uint8_t *iv, size_t iv_len);
+```
+
+| Function | RFC 8446 step |
+| --- | --- |
+| `aead_tls13_early_secret` | Early Secret = HKDF-Extract(0, PSK) |
+| `aead_tls13_handshake_secret` | Handshake Secret = HKDF-Extract(Derive-Secret(Early,"derived",""), ECDHE) |
+| `aead_tls13_master_secret` | Master Secret = HKDF-Extract(Derive-Secret(Handshake,"derived",""), 0) |
+| `aead_tls13_derive_secret` | Derive-Secret(Secret, Label, Transcript-Hash(Messages)) |
+| `aead_tls13_hkdf_expand_label` | HKDF-Expand-Label(Secret, Label, Context, Length) |
+| `aead_tls13_traffic_keys` | key/iv = HKDF-Expand-Label(secret, "key"/"iv", "", len) |
+
+`aead_tls13_traffic_keys` fixes the IV label to `"iv"`; `key_log_label` selects
+the key label and passing NULL uses RFC 8446 section 7.3's `"key"`.
+
+---
 
 ## TLS 1.3 Finished and exporter (RFC 8446)
 

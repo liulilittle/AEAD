@@ -110,6 +110,17 @@ typedef struct aead_tls_hs_keys {
 
 输入在 init 时**复制**进上下文,调用方可立即释放。
 
+## `aead_tls_handshake_set_keys`
+
+```c
+aead_status aead_tls_handshake_set_keys(aead_tls_handshake *hs,
+                                        const aead_tls_hs_keys *keys);
+```
+
+在 `aead_tls_handshake_init()` 以 `keys == NULL` 调用后，提供（或替换）原始
+密钥输入，并（重新）推导 TLS 1.3 early secret。长度限制与 `init()` 相同。
+面向「调用方稍后设置密钥」路径：**先不要喂入任何握手消息**。
+
 ---
 
 ## `aead_tls_handshake_step`

@@ -411,6 +411,10 @@ aead_status aead_hkdf_sha256(const uint8_t *salt, size_t salt_len,
 #define AEAD_TLS12_MASTER_SECRET_BYTES   48u
 #define AEAD_TLS12_VERIFY_DATA_BYTES     12u
 
+aead_status aead_tls12_prf(aead_digest_alg alg,
+    const uint8_t *secret, size_t secret_len, const char *label,
+    const uint8_t *seed, size_t seed_len,
+    uint8_t *out, size_t out_len);
 aead_status aead_tls12_master_secret(aead_digest_alg alg,
     const uint8_t *premaster_secret, size_t premaster_secret_len,
     const uint8_t client_random[32], const uint8_t server_random[32],
@@ -441,6 +445,156 @@ aead_status aead_tls12_exporter(aead_digest_alg alg,
 `use_context` 对应 OpenSSL 的 `SSL_export_keying_material(..., use_context)`:
 为 0 时省略 context;为 1 时即使 context 为空也追加**2 字节大端 context 长度**。
 两种情形不可互换。
+
+### `aead_tls12_prf`
+
+```c
+aead_status aead_tls12_prf(aead_digest_alg alg,
+                           const uint8_t *secret, size_t secret_len,
+                           const char *label,
+                           const uint8_t *seed, size_t seed_len,
+                           uint8_t *out, size_t out_len);
+```
+
+`PRF(secret, label, seed) = P_hash(secret, label || seed)`（RFC 5246 §5）。
+`label` 为 NUL 结尾 ASCII 串（opaque<0..255>；超过 255 字节为
+`AEAD_ERR_LENGTH_LIMIT`）；`seed` 在 `seed_len == 0` 时可为 NULL。无 255 块
+上限：P_hash 链式 A(i)，可输出任意长度。
+
+### TLS 1.0/1.1 PRF
+
+```c
+aead_status aead_tls10_prf(const uint8_t *secret, size_t secret_len,
+                           const char *label,
+                           const uint8_t *seed, size_t seed_len,
+                           uint8_t *out, size_t out_len);
+```
+
+`out = P_MD5(S1, label || seed) XOR P_SHA1(S2, label || seed)`（RFC 2246 §5）。
+`S1`/`S2` 为 `secret` 的两半，各 `ceil(secret_len / 2)` 字节；奇数长度密钥
+在两半中重复其中间字节。
+
+---
+
+## TLS 1.3 密钥调度（RFC 8446 第 7 节）
+
+TLS 1.3 调度同时以**状态机助手**（`aead_tls13_key_schedule` 上下文）与
+**单步函数**（供自管状态的调用方）两种形式暴露。
+
+### 调度上下文
+
+```c
+#define AEAD_TLS13_SCHEDULE_BYTES  128u
+#define AEAD_TLS13_SCHEDULE_ALIGN  64u
+
+typedef enum aead_tls13_stage {
+    AEAD_TLS13_STAGE_EARLY     = 0,
+    AEAD_TLS13_STAGE_HANDSHAKE = 1,
+    AEAD_TLS13_STAGE_MASTER    = 2
+} aead_tls13_stage;
+
+typedef struct aead_tls13_key_schedule {
+    AEAD_ALIGN(AEAD_TLS13_SCHEDULE_ALIGN)
+        uint8_t opaque[AEAD_TLS13_SCHEDULE_BYTES];
+} aead_tls13_key_schedule;
+```
+
+不透明、64 字节对齐、128 字节（头 16 | 密钥 64 | 填充 48）。一次持有一个
+密钥；stage 记录是哪一个。
+
+### `aead_tls13_schedule_init`
+
+```c
+aead_status aead_tls13_schedule_init(aead_tls13_key_schedule *sched,
+                                     aead_digest_alg alg,
+                                     const uint8_t *psk, size_t psk_len);
+```
+
+在 `AEAD_TLS13_STAGE_EARLY` 初始化。`psk` 在 `psk_len == 0` 时可为 NULL
+（无 PSK 调度）。
+
+### `aead_tls13_schedule_handshake`
+
+```c
+aead_status aead_tls13_schedule_handshake(aead_tls13_key_schedule *sched,
+                                          const uint8_t *shared,
+                                          size_t shared_len);
+```
+
+以 ECDHE 共享密钥从 EARLY 推进到 HANDSHAKE。
+
+### `aead_tls13_schedule_master`
+
+```c
+aead_status aead_tls13_schedule_master(aead_tls13_key_schedule *sched);
+```
+
+从 HANDSHAKE 推进到 MASTER。
+
+### `aead_tls13_schedule_secret`
+
+```c
+aead_status aead_tls13_schedule_secret(const aead_tls13_key_schedule *sched,
+                                       aead_tls13_stage stage,
+                                       uint8_t *out, size_t out_cap,
+                                       size_t *out_len);
+```
+
+拷贝 `stage` 的密钥（该 stage 必须已到达）。
+
+### `aead_tls13_schedule_clear`
+
+```c
+void aead_tls13_schedule_clear(aead_tls13_key_schedule *sched);
+```
+
+清零上下文。
+
+### 单步函数（无状态）
+
+每个助手执行 RFC 8446 第 7 节的一步，写入 HashLen 字节：
+
+```c
+aead_status aead_tls13_hkdf_expand_label(aead_digest_alg alg,
+                                         const uint8_t *secret, size_t secret_len,
+                                         const char *label,
+                                         const uint8_t *context, size_t context_len,
+                                         uint8_t *out, size_t out_len);
+aead_status aead_tls13_derive_secret(aead_digest_alg alg,
+                                     const uint8_t *secret, size_t secret_len,
+                                     const char *label,
+                                     const uint8_t *transcript_hash, size_t hash_len,
+                                     uint8_t *out, size_t out_len);
+aead_status aead_tls13_early_secret(aead_digest_alg alg,
+                                    const uint8_t *psk, size_t psk_len,
+                                    uint8_t *out);
+aead_status aead_tls13_handshake_secret(aead_digest_alg alg,
+                                        const uint8_t *early,
+                                        const uint8_t *shared, size_t shared_len,
+                                        uint8_t *out);
+aead_status aead_tls13_master_secret(aead_digest_alg alg,
+                                     const uint8_t *handshake,
+                                     uint8_t *out);
+aead_status aead_tls13_traffic_keys(aead_digest_alg alg,
+                                    const uint8_t *secret,
+                                    const char *key_log_label,
+                                    uint8_t *key, size_t key_len,
+                                    uint8_t *iv, size_t iv_len);
+```
+
+| 函数 | RFC 8446 步骤 |
+| --- | --- |
+| `aead_tls13_early_secret` | Early Secret = HKDF-Extract(0, PSK) |
+| `aead_tls13_handshake_secret` | Handshake Secret = HKDF-Extract(Derive-Secret(Early,"derived",""), ECDHE) |
+| `aead_tls13_master_secret` | Master Secret = HKDF-Extract(Derive-Secret(Handshake,"derived",""), 0) |
+| `aead_tls13_derive_secret` | Derive-Secret(Secret, Label, Transcript-Hash(Messages)) |
+| `aead_tls13_hkdf_expand_label` | HKDF-Expand-Label(Secret, Label, Context, Length) |
+| `aead_tls13_traffic_keys` | key/iv = HKDF-Expand-Label(secret, "key"/"iv", "", len) |
+
+`aead_tls13_traffic_keys` 的 IV 标签固定为 `"iv"`；`key_log_label` 选择密钥
+标签，传 NULL 即用 RFC 8446 第 7.3 节的 `"key"`。
+
+---
 
 ## TLS 1.3 Finished 与 exporter（RFC 8446）
 

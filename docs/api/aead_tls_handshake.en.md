@@ -131,6 +131,18 @@ typedef struct aead_tls_hs_keys {
 
 The inputs are **copied** into the context at init, so the caller may free them.
 
+### `aead_tls_handshake_set_keys`
+
+```c
+aead_status aead_tls_handshake_set_keys(aead_tls_handshake *hs,
+                                        const aead_tls_hs_keys *keys);
+```
+
+Supply (or replace) the raw key inputs after `aead_tls_handshake_init()` was
+called with `keys == NULL`, and (re)derive the TLS 1.3 early secret. The same
+length limits as `init()` apply. Intended for the "caller sets the secrets
+later" path: **feed no handshake messages first**.
+
 ---
 
 ## `aead_tls_handshake_step`
