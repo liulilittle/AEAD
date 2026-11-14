@@ -1262,6 +1262,15 @@
   - 偏差自纠：无（一次性正确）。
   - 诚实边界：R12 未严格达成（摘要多项慢）；优化/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 442（自动续推）最新树目标证据重跑**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（e177560）。G4b 换维度到「目标直接证据复核」。
+  - **native** [BASH:reverify.sh:输出]：build **0 诊断**；ctest **100% tests passed, 0 failed / 68**。
+  - **SP241 链** [BASH:run_sp241_checks.sh:输出]：**ALL SP241 CHECKS GREEN**（320 SVE 指令；变异 RED→GREEN；native 68/68 + SUMMARY: PASS）。
+  - **src 完整性** [BASH:check_sve2.py:输出]：`rotr11:1 rotr6:0`（未污染）。
+  - **核实**：`blocks fn: 3` 计数含轮 430 注释引用（L134），git 无 diff → **非缺陷**（检查脚本计注释文本）。
+  - **变异测试**：SP241 链第5步（SIG0 rotr 11→6 RED→restore GREEN）本轮重跑仍成立。
+  - 偏差自纠：1 项——`blocks fn` 计数上升经核实为注释文本（代码未变）。
+  - 诚实边界：qemu 模拟（非真硅片）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
