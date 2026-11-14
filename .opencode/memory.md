@@ -187,3 +187,5 @@
 - ㊿**补六十九 / 头文件自包含性验证（轮 412）**：29/29 OK——每个 include/aead/*.h 单独 #include 后 gcc -fsyntax-only -Werror 0/0。初版脚本 #include 路径错误（29 误报）经修正。经验：① 头文件自包含性是包可消费性基础；② #include 路径须用 -I 后的相对路径（aead/xxx.h 而非 include/aead/xxx.h）；③ C++ 头由 check-cxx-matrix 覆盖。
 
 - ㊿**补七十 / R12 性能对比验证（轮 413）**：bench_digest 15 算法（native x86 TSC cpb）：ours 更快 SHA-512 族 0.72x/SHA3 0.89-0.94x/SHA-1 0.90x/MD5 0.82x；持平 SHA-256 1.01x；ours 更慢 BLAKE2b 1.10x/BLAKE2s 1.13x。判定：R12「同机性能须明显超过 OpenSSL」为混合结果（多数 digest ours 更快，BLAKE2 更慢）。经验：① R12 须逐算法核对（不可笼统说超越）；② bench_digest 是测量工具（无门控），判定由 perf-floor-gate 负责；③ known-gap 须显式文档化（当前仅 sha-512）。
+
+- ㊿**补七十一 / VERIFICATION_BUILD 引用核对 + 日志生成（轮 414）**：脚本引用 11/11 存在；实际生成 6 个 verify 日志（04/06/08/11/14/15，全 rc=0）。经验：① 文档日志索引是验证输出清单（非预生成产物），但实际生成可提升可核查性；② build/ 被 gitignore（日志为构建产物，不提交）；③ MSVC 日志在 WSL 不可用（须诚实标注）。
