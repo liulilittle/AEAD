@@ -213,3 +213,9 @@
   - Task2（58df8bc）：`src/x86/rc4_multi_avx2.c` 4 流（lane 连续 `in[r*len]`）；3/3。
   - Task3（fe529b8）：native 70/70 + aarch64 66/66；审计 13/13。
   - **教训**：① 密码内核**必须先建独立权威参考**（hashlib/RFC 伪代码）再实现，否则在错误前提上反复试错；② 宏 `(x)|~(z)` 的实参约定须逐条 AST 提取（库 F4 于 (c,d,a) 为 `c|~a`）；③ 头文件布局语义须与测试一致；④ 编译失败时旧 .o 会残留，须删 .o 强制重编。
+
+- ㊿**补一〇四 / 终审修复（轮 458）**：复核 verdict WITH FIXES（2 Important）。
+  - **I2 根因深于报告**：`aead_md5_compress4_bulk` 未接入 digest 层（digest_api.c:468 `aead_md5_compress_impl` 忽略 `impl`），门控测试在任何后端恒真→ **删除**（假测试禁止）。复核建议 force-soft 无效，已记录设计事实。
+  - I1：RC4 头文件前置条件 + `len==0` 测试；M1/M2/M6 清理；Recomm.5 四 lane 断言。
+  - [BASH:ctest] native 70/70；aarch64 66/66；audit 13/13；变异 A/B RED→GREEN byte-identical。f65cfe2。
+  - **教训**：① 复核报告的修复建议须先验证前提（force soft 无法让未接线内核执行）；② 「门控/计数」类断言必须先确认被测路径真的可达，否则是恒真假绿；③ 新内核若无生产调用者，须在交付说明中显式标注，禁止让测试制造「已接线」假象。
