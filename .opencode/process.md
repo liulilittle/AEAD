@@ -721,3 +721,9 @@
   - **门缺陷自纠**：体块吞注释 → 修正（M1 自曝）。
   - **验证** [BASH]：M1 GREEN→RED→GREEN PROVEN；C0 0/0；ctest 70/70。70a3a0a。
   - **诚实边界**：signatures 40 处漂移未修（下轮）；qemu/真硅片未验证。
+
+- **轮次 465（自动续推）doc-signatures 40 处漂移修复**：
+  - **发现** [BASH]：44 不匹配（4 门缺陷 + 40 文档漂移）。
+  - **修复** [WRITE:门 canon 顺序 + 4 文档（ecc en/zh、pubkey en/zh）]：0 不匹配。
+  - **验证** [BASH]：check-doc-gates.sh **17/17 PASS rc=0**；M1/M2 变异 PROVEN；C0 0/0。3053e11。
+  - **诚实边界**：本轮仅注释/文档；未跑交叉树（下轮全量回归）。

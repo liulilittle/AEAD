@@ -315,3 +315,14 @@
     C0 0/0；ctest 70/70；70a3a0a。
   - **教训**：① 「门 PASS」可能因门**盲区**（只扫 13/56）而非树达标；必须核对门的**扫描总数**；
     ② 家族覆盖规则若把成员自己的注释吞掉，删注释将永不报警（M1 自曝）。
+
+- ㊿**补一一二 / doc-signatures 40 处漂移 + 数组衰减顺序回归（轮 465）**：
+  - **发现** [BASH:check-doc-signatures.py]：44 不匹配 = 4 门缺陷 + 40 真实文档漂移。
+  - **门缺陷**：`canon_param` 先跑名称剥离再跑数组衰减 → `const uint8_t sk_seed[16]`→`const uint8_t`
+    （应 `const uint8_t *`）。SP261 明确「数组衰减优先」，恢复版回归。修正：衰减先行并 return。
+  - **文档漂移**（en/zh 对称，按 header 权威）：ecc point_compress/decompress 参数；
+    rsa_v15_encrypt_seed 补 `seed_len`；dsa_k_rfc6979 补 `k_cap`；16 处 rsa/dsa format 补参数名。
+  - **证据**：signatures 0 不匹配；**check-doc-gates.sh 全 17 门 PASS rc=0**（轮 463 后首次全绿）；
+    变异 M1（还原 1 行 ecc）/M2（还原旧衰减顺序）双 RED→GREEN **PROVEN**；3053e11。
+  - **教训**：① 「文档签名与头文件一致」是**持续漂移**源（header 演进而文档未跟）；
+    ② 门的正则**顺序**（衰减 vs 剥名）决定判定，恢复版可回归历史修复。
