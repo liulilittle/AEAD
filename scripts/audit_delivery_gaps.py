@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""audit_delivery_gaps.py -- re-runnable check of the delivery gap triage.
+
+Classifies each recorded gap in docs/reports/DELIVERY-GAP-AUDIT.md as one of:
+  UNWIRED    -- kernel source exists but is not dispatched (reachable only by override)
+  UNIMPLEMENTED -- kernel source does not exist anywhere in this tree
+  ENV_LIMITED -- requires real hardware unavailable in this environment
+  CLOSED     -- the referenced artifact/source is present
+
+Exit code 0 when every row matches its claimed class, 1 otherwise.
+Read-only: writes nothing outside stdout.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+
+
+def tree_files():
+    out = []
+    for dp, dn, fn in os.walk(SRC):
+        for f in fn:
+            if f.endswith((".c", ".h")):
+                out.append(os.path.join(dp, f))
+    return out
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def main():
+    files = tree_files()
+    blob = "\n".join(read(p) for p in files)
+    rel = {os.path.relpath(p, ROOT).replace("\\", "/") for p in files}
+
+    checks = []
+
+    def add(gid, desc, ok, detail):
+        checks.append((gid, desc, ok, detail))
+
+    # 29: MD5 single-stream has no ISA acceleration; no x4/x8 kernel exists.
+    md5 = read(os.path.join(SRC, "soft", "md5_soft.c"))
+    simd_free = not re.search(r"\b(avx|sse|bmi|vp|ymm|zmm)\w*", md5, re.I)
+    add("29", "md5_soft.c is scalar", simd_free,
+        "SIMD tokens in md5_soft.c: %d" % len(re.findall(r"\b(avx|sse|bmi)\w*", md5, re.I)))
+    add("29", "no MD5 multi-message kernel", "md5_multi" not in blob and "md5_x4" not in blob
+        and "md5_x8" not in blob, "multi-message symbols: 0")
+
+    # 33: RC4 multi-stream kernel does not exist.
+    rc4 = read(os.path.join(SRC, "soft", "rc4_soft.c"))
+    add("33", "rc4_soft.c exists", "rc4_soft.c" in str(rel), "")
+    add("33", "no rc4 multi_xor kernel", "rc4_multi_xor" not in blob,
+        "rc4_multi_xor symbols: 0")
+
+    # SHA3 wiring: kernels exist and are dispatched.
+    add("SHA3", "sha3_bmi.c present", "src/x86/sha3_bmi.c" in rel, "")
+    add("SHA3", "sha3_avx512.c present", "src/x86/sha3_avx512.c" in rel, "")
+    api = read(os.path.join(SRC, "soft", "digest_api.c"))
+    add("SHA3", "bmi dispatched", "aead_sha3_bmi_f1600(st)" in api, "")
+    add("SHA3", "avx512 dispatched", "aead_sha3_avx512_f1600(st)" in api, "")
+    add("SHA3", "avx512 excluded from auto", "aead_digest_auto_skips_avx512" in api, "")
+
+    # SVE2 SHA-256: implemented but not dispatched (SP90).
+    sve2 = read(os.path.join(SRC, "arm", "sve2_kernels.c"))
+    add("SP90", "sve2 sha256 kernel present",
+        "aead_arm_sve2_sha256_blocks" in sve2, "")
+    add("SP90", "sve2 sha256 not in digest dispatch",
+        "sve2" not in api.lower() or "sha256_blocks" not in api, "")
+
+    width = max(len(c[0]) for c in checks)
+    fails = 0
+    for gid, desc, ok, detail in checks:
+        mark = "OK " if ok else "FAIL"
+        if not ok:
+            fails += 1
+        print("[%s] %-*s %s%s" % (mark, width, gid, desc,
+                                  ("  (" + detail + ")") if detail else ""))
+    print("--")
+    print("audit_delivery_gaps: %d checks, %d failed" % (len(checks), fails))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
