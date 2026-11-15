@@ -53,6 +53,7 @@
 #  define AEAD_ATOMIC_PLAIN 1
 #endif
 
+/* Acquire-load *p, or a plain read in the single-threaded build. */
 AEAD_INLINE uint32_t aead_atomic_load_u32(const uint32_t *p)
 {
 #if defined(AEAD_ATOMIC_GNU)
@@ -65,6 +66,7 @@ AEAD_INLINE uint32_t aead_atomic_load_u32(const uint32_t *p)
 #endif
 }
 
+/* Release-store v to *p, or a plain write in the single-threaded build. */
 AEAD_INLINE void aead_atomic_store_u32(uint32_t *p, uint32_t v)
 {
 #if defined(AEAD_ATOMIC_GNU)

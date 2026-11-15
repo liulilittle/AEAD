@@ -188,6 +188,7 @@ typedef struct aead_gv_powers {
     __m512i p_d;
 } aead_gv_powers;
 
+/* Squaring-tree initialisation of the H^j table from the hash key H. */
 static inline void aead_gv_powers_init(aead_gv_powers *pw,
                                        const uint8_t h[16])
 {
@@ -286,6 +287,7 @@ typedef struct aead_gv_powers32 {
 #  pragma warning(pop)
 #endif
 
+/* Squaring-tree initialisation of the H^j table (see aead_gv_powers_init). */
 static inline void aead_gv_powers32_init(aead_gv_powers32 *pw,
                                           const uint8_t h[16])
 {

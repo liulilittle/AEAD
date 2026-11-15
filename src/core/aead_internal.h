@@ -85,6 +85,7 @@ AEAD_STATIC_ASSERT(AEAD_SM4_RK_BYTES <= AEAD_AES_RK_BYTES, sm4_rk_fits);
 
 #define AEAD_HDR_OF(ctx) ((aead_hdr *)(void *)(ctx))
 
+/* Fill a context header: magic/kind, ABI version, algorithm ids and lengths. */
 AEAD_INLINE void aead_hdr_init(void *ctx, aead_ctx_kind kind,
                                       aead_cipher cipher, aead_backend backend,
                                       uint8_t rounds, uint8_t key_len,
@@ -102,6 +103,7 @@ AEAD_INLINE void aead_hdr_init(void *ctx, aead_ctx_kind kind,
     h->reserved = 0u;
 }
 
+/* Validate a context header against its expected kind; NULL is invalid. */
 AEAD_INLINE int aead_hdr_valid(const void *ctx, aead_ctx_kind kind) {
     const aead_hdr *h;
     if (ctx == NULL) {
@@ -164,6 +166,7 @@ AEAD_INLINE uint64_t aead_load_le64(const uint8_t *p) {
     ((void)(len), (void)(limit), 0)
 #endif
 
+/* Big-endian load/store helpers (explicit; never rely on host order). */
 AEAD_INLINE void aead_store_be32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16);
     p[2] = (uint8_t)(v >> 8);  p[3] = (uint8_t)v;
