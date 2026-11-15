@@ -94,6 +94,13 @@ def main():
     add("gate", "coverage gate does not run ctest -N (it rewrites the log)",
         "n=$(cd \"$d\" && ctest -N" not in gate, "")
 
+    # round 462: the qemu cross-suite verdict must recognise a real zero-test run.
+    qcs = read(os.path.join(ROOT, "scripts", "qemu-cross-suite.sh"))
+    add("qcs", "verdict recognises 'No tests were found'",
+        "No tests were found" in qcs, "")
+    add("qcs", "selftest zero-tests case uses the real ctest format",
+        "No tests were found!!!" in qcs, "")
+
     # SVE2 SHA-256: implemented but not dispatched (SP90).
     sve2 = read(os.path.join(SRC, "arm", "sve2_kernels.c"))
     add("SP90", "sve2 sha256 kernel present",

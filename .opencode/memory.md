@@ -275,3 +275,14 @@
     变异（还原旧模式）GREEN→RED→GREEN PROVEN。提交 d8b7322，sha `e02fe2eb…`/184L。
   - **教训**：① 计数器模式必须从**真实日志**采样（禁止凭记忆/旧格式）；② 门读证据前不得自己改写证据源
     （`ctest -N` 是写操作）；③ selftest 夹具名必须匹配被测选择器，否则恒假绿；④ 「门报 GAP」先判门自身。
+
+- ㊿**补一〇九 / qemu-cross-suite verdict 误判 0 测试（轮 462）**：
+  - **发现**：全脚本 selftest 扫描（[BASH:w462_selftests.py]）命中 `qemu-cross-suite.sh --selftest` FAIL 1/6。
+  - **根因**：ctest 对 0 测试树输出 `No tests were found!!!` 且 **rc=0**（[BASH:zero_ctest.sh] 实测）；
+    `verdict` 只解析 `N% tests passed ... out of M` 摘要行 → 0 测试被判「no CTest summary」，
+    而 selftest 期望子串 `zero tests`（verdict 从不产生）→ 恒 FAIL。
+  - **修复**：verdict 增 `No tests were found` 分支（报 zero tests）；selftest 用例改真实格式。
+  - **证据**：[BASH:selftest] 6/6 ALL PASS；变异（删分支）GREEN→RED→GREEN PROVEN；c407bcb，
+    sha `76fba941e9396affc26a48e5cf6a76784cf938688bdb8643178ccaf7745f358c`/229L。
+  - **教训**：① 「selftest FAIL」本身即缺陷信号，须逐个跑全部脚本 selftest（轮 461 前从未跑）；
+    ② 判定分支须覆盖真实工具的全部输出形态（0 测试 rc=0 是反直觉形态）；③ 夹具须用真实格式。

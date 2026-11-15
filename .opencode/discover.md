@@ -162,3 +162,10 @@
 - 修复：计数改 CTestTestfile `add_test`；夹具改 `build-*` + `restore_logs` 环绕 + 断言区分 GAP/OK/NOTESTS。
 - 证据：`--selftest` PASS；全门 7/7 0 gap；变异 GREEN→RED→GREEN PROVEN；d8b7322（sha e02fe2eb…/184L）。
 - 教训：门读证据前不得改写证据源；夹具名必须匹配被测选择器；计数器模式须从真实输出采样。
+
+## [D-462] qemu-cross-suite verdict 误判 0 测试（轮 462 修复）
+- 症状：`--selftest` 6 例中 `zero-tests` 恒 FAIL。
+- 根因：ctest 0 测试输出 `No tests were found!!!`（rc=0），verdict 未识别 → 误报「无摘要」；
+  selftest 期望 `zero tests` 子串（verdict 从不产生）。
+- 修复：verdict 增 0 测试分支；夹具改真实格式。证据：selftest 6/6 PASS + 变异 PROVEN；c407bcb。
+- 教训：selftest FAIL 即缺陷信号；判定须覆盖真实工具全部输出形态（含 rc=0 的 0 测试）。

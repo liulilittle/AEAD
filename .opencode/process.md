@@ -698,3 +698,10 @@
   - **变异** [BASH:w461_mut.py]：还原旧模式→build-deliver 转 GAP；RESTORE GREEN；GREEN→RED→GREEN PROVEN。
   - **证据**：d8b7322；门 sha `e02fe2eb816855cdbf02abd2b9aacb0e9e4816021e04e299960b4584cae72852`/184L。
   - **诚实边界**：ASan 树 67/68（pq_slhdsa 按 delivery.md:466 权威 `-E` 排除，未跑）；qemu/真硅片仍未验证。
+
+- **轮次 462（自动续推）qemu-cross-suite verdict 0 测试误判修复**：
+  - **发现** [BASH:w462_selftests.py]：全 38 脚本 selftest 扫描，仅 `qemu-cross-suite.sh` FAIL 1/6。
+  - **根因**：0 测试树真实输出 `No tests were found!!!` rc=0；verdict 只解析摘要行 → 误判「无摘要」。
+  - **修复** [WRITE:scripts/qemu-cross-suite.sh]：增分支 + selftest 用例改真实格式。
+  - **验证** [BASH:selftest] 6/6 PASS；[BASH:w462_mut.py] GREEN→RED→GREEN PROVEN。c407bcb。
+  - **诚实边界**：真实 qemu 交叉运行未在本轮重跑（仅 verdict 逻辑层验证）。
