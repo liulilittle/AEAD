@@ -734,3 +734,11 @@
     审计 **26/26**（新增 5 项 doc 门回归检查，4608ada）。
   - **证据**：4608ada。
   - **诚实边界**：ASan 树 pq_slhdsa 未跑（权威 -E）；qemu 非真硅片。
+
+- **轮次 467（自动续推）build-all 聚合门首跑 + qemu 矩阵 TIMEOUT 判定**：
+  - **动作** [BASH:build-all.sh --quick --no-msvc --keep-going]：gcc/clang native、aarch64、
+    tests-OFF、qemu smoke 均 **STAGE OK**；qemu matrix 运行中（长）。
+  - **判定** [BASH:w467_difftime.py + w467_cpu.py]：矩阵报 `x86_64 qemu64/Westmere auto test_aead_diff
+    TIMEOUT`，但**单跑** qemu64 95.2s / Westmere 76.7s / Haswell 79.6s 均 < 120s 门限 →
+    **负载噪声**（build-all 并行阶段争用），**非产品缺陷**。
+  - **诚实边界**：矩阵未跑完（pq_slhdsa SLOW 每 CPU 120s）；TIMEOUT 项待矩阵空闲复跑确认。

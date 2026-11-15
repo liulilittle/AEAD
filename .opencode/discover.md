@@ -192,3 +192,9 @@
 - 修复：衰减先行；4 文档 en/zh 按 header 对齐 40 处。
 - 证据：17/17 门 PASS；M1/M2 PROVEN；3053e11。
 - 教训：文档/头文件签名是持续漂移源；门正则顺序即判定，恢复版可回归。
+
+## [D-467] qemu 矩阵 test_aead_diff TIMEOUT 判定为负载噪声
+- 症状：build-all 的 qemu matrix 报 x86_64 qemu64/Westmere auto test_aead_diff TIMEOUT。
+- 判定 [BASH]：单跑该测试 qemu64 95.2s / Westmere 76.7s / Haswell 79.6s，均 < 120s 门限；
+  矩阵串行但与 build-all 并行阶段争用 CPU → 超时。非产品缺陷。
+- 下一步：矩阵空闲复跑该两项确认；或按 SP 惯例登记 SLOW。
