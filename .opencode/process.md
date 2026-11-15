@@ -1326,3 +1326,10 @@
   - **处置**：经 manage_subagent prompt 直发原会话恢复（未用 task 新建，符合调度条款）；首次 title 7 词超限（BAD_TITLE）→ 改 4 词成功。
   - **偏差自纠**：无（按条款恢复）。
   - 诚实边界：模型相关错误已记录未擅自换模型；Task 1 未完成前无实现结论。
+
+- **轮次 449（自动续推）Task 2 brief 预备 + W8 裁剪**：get_goal 确认子代理 `ses_e22652d8…` busy/pending（唤醒已由平台代发，不重复催）。
+  - **产出** [WRITE:.superpowers/sdd/2026-11-15-md5-x4-rc4-multi/task-2-brief.md]：Task 2（RC4 multi）完整 brief（签名/测试/变异/验证命令），非重叠（只写 SDD 目录）。
+  - **W8 裁剪** [BASH:w8_merge.py:输出 213->209]：memory.md 合并 轮 413-422 与 424-437 四段为两段（W3 备份 `backups/memory.md.*.pre-w8`）；e51f6e5。
+  - **进度观察** [BASH:git status]：`tests/x86/test_md5_x4.c` 已出现、`tests/x86/CMakeLists.txt` 已改（子代理产出中）。
+  - **偏差自纠**：无。
+  - 诚实边界：Task 1 未完成前不评其实现；等待其报告后复核。
