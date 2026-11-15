@@ -159,10 +159,10 @@ static void seed_g(const __m128i x[4], __m128i z[4])
     __m128i w[4];
     __m128i p[4];
     __m128i s[4];
-    __m128i m0 = _mm_set1_epi8((char)SEED_M0);
-    __m128i m1 = _mm_set1_epi8((char)SEED_M1);
-    __m128i m2 = _mm_set1_epi8((char)SEED_M2);
-    __m128i m3 = _mm_set1_epi8((char)SEED_M3);
+    __m128i m0 = _mm_set1_epi8((char)-4);
+    __m128i m1 = _mm_set1_epi8((char)-13);
+    __m128i m2 = _mm_set1_epi8((char)-49);
+    __m128i m3 = _mm_set1_epi8((char)0x3f);
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -210,7 +210,7 @@ static void seed_g(const __m128i x[4], __m128i z[4])
 static void seed_add32(const __m128i a[4], const __m128i b[4], __m128i s[4])
 {
     __m128i c = _mm_setzero_si128();
-    __m128i ff = _mm_set1_epi8((char)0xff);
+    __m128i ff = _mm_set1_epi8((char)-1);
     __m128i one = _mm_set1_epi8((char)1);
     int i;
 

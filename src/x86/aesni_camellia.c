@@ -123,16 +123,26 @@ static inline __m128i cam_s1(__m128i x)
  *   srli = (hi >> (8-n)) | (lo >> (8-n)) ->  high byte is the shifted high byte
  * The two cross-boundary carries are the only bits masked off.
  */
+/* Broadcast a 16-bit mask.  The cast lives here so MSVC's /W4 /WX does not
+ * see a narrowing constant at every call site (C4310); the value is the same
+ * 16-bit pattern, and going through a function argument is a plain
+ * implementation-defined conversion rather than a constant-expression
+ * truncation diagnostic. */
+static __inline __m128i cam_set1_epi16(int v)
+{
+    return _mm_set1_epi16((short)v);
+}
+
 static inline __m128i cam_rotl8(__m128i x, unsigned n)
 {
     __m128i slli = _mm_slli_epi16(x, (int)n);
     __m128i srli = _mm_srli_epi16(x, (int)(8u - n));
     __m128i lo = _mm_or_si128(
-        _mm_and_si128(slli, _mm_set1_epi16((short)0x00ff)),
-        _mm_and_si128(srli, _mm_set1_epi16((short)((0xffu >> (8u - n)) & 0xffu))));
+        _mm_and_si128(slli, cam_set1_epi16(0x00ff)),
+        _mm_and_si128(srli, cam_set1_epi16((int)((0xffu >> (8u - n)) & 0xffu))));
     __m128i hi = _mm_or_si128(
-        _mm_and_si128(slli, _mm_set1_epi16((short)(((0xffu << n) & 0xffu) << 8))),
-        _mm_and_si128(srli, _mm_set1_epi16((short)0xff00)));
+        _mm_and_si128(slli, cam_set1_epi16((int)(((0xffu << n) & 0xffu) << 8))),
+        _mm_and_si128(srli, cam_set1_epi16(0xff00)));
     return _mm_or_si128(lo, hi);
 }
 
@@ -146,12 +156,12 @@ static inline __m128i cam_rotl8(__m128i x, unsigned n)
  */
 static inline __m128i cam_bsl1(__m128i x)
 {
-    return _mm_and_si128(_mm_slli_epi16(x, 1), _mm_set1_epi16((short)0xfefe));
+    return _mm_and_si128(_mm_slli_epi16(x, 1), cam_set1_epi16(0xfefe));
 }
 
 static inline __m128i cam_bsr7(__m128i x)
 {
-    return _mm_and_si128(_mm_srli_epi16(x, 7), _mm_set1_epi16((short)0x0101));
+    return _mm_and_si128(_mm_srli_epi16(x, 7), cam_set1_epi16(0x0101));
 }
 
 static void cam_rotl32_1(const __m128i a[4], __m128i b[4])

@@ -48,6 +48,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 /* ------------------------------------------------------------------ */
 /* Affine tables (derived from RFC 5794's SB1..SB4, see tests)          */
@@ -181,7 +182,7 @@ static void aria_diff(__m128i r[16])
     ARIA_XOR7(o[13], r[0], r[3], r[6], r[7], r[8], r[10], r[13]);
     ARIA_XOR7(o[14], r[0], r[3], r[4], r[5], r[9], r[11], r[14]);
     ARIA_XOR7(o[15], r[1], r[2], r[4], r[5], r[8], r[10], r[15]);
-    __builtin_memcpy(r, o, sizeof(o));
+    memcpy(r, o, sizeof(o));
 }
 
 /* Block-major <-> bytesliced.  In register i = block i; out register j holds
