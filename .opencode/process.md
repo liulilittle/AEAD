@@ -1297,6 +1297,14 @@
   - 偏差自纠：1 项——**提问失真**（轮 444 报告照搬「不接线」结论，未区分「编译未接线/未分派/auto 排除可覆盖」；实际 AVX-512 可经 `AEAD_DIGEST_BACKEND=avx512` 覆盖）。
   - 诚实边界：实测为本机 Zen 4 TSC（非真硅片）；AVX-512 批量场景未验证（单流 API 无法表达）；SHA-512 族 0.72x 为架构性；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 446（自动续推）交付缺口清点**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（d986ce9）。G4b 换维度到「交付缺口分类」。
+  - **证据** [READ:recovered/files/build/delivery.md §7 + BASH:md5_soft.py + md5_rc4_scan.py + db_md5_src.py:输出]：#29 MD5 单流无 ISA 加速（`md5_soft.c` 0 SIMD，串行链）；#33 RC4 多流内核**不存在**（仅 `rc4_soft.c`）；db 无 md5_avx2/rc4_multi 源码（仅提及）→ **从未实现**。
+  - **缺口三分**（本轮厘清）：① **未接线**（内核在、未分派，如 SVE2 SHA-256/BLAKE2 AVX2）；② **未实现**（内核不存在，如 MD5 x4/x8、RC4 multi）；③ **环境限制**（#4 s390x CPACF/#13 ARM 性能/#16 SVE2 负控/#35 RISC-V 性能）。
+  - **产出** [WRITE:docs/reports/DELIVERY-GAP-AUDIT.md]：当前树核实表 + 真实缺口表 + R12 关系 + G1 决策项。
+  - **偏差自纠**：2 项——① WSL 中 db 路径引号误创建空文件 `C:\...\opencode.db`（已 `rm`，工作树恢复仅 `__LOCK__`）；② 轮 444 报告混用「未接线/未实现」。
+  - **变异测试**：本轮无被测实现改动（清点），不适用。
+  - 诚实边界：delivery.md 为 db 恢复的事故前快照；MD5/RC4 多流实现属**新功能**（非恢复）且需扩冻结 API；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
