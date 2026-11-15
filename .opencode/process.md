@@ -1355,3 +1355,10 @@
   - **验证** [BASH:ctest + audit_delivery_gaps.py]：全绿。
   - 偏差自纠：① Task 2 测试语义错（got XOR 后 vs keystream）→ 已修；② 布局错（交错 vs lane 连续）→ 已统一。
   - 诚实边界：内核仅内部批量路径（不接单流默认）；真硅片未验证。
+
+- **轮次 458（自动续推）终审修复**：
+  - 复核 verdict WITH FIXES（I1/I2）。**I2 根因比报告更深**：x4 内核未接入 digest 层（[BASH:grep md5_compress → digest_api.c:468 忽略 impl]），门控测试任何后端恒真 → 已删除（假测试禁止）。
+  - I1：RC4 头文件前置条件 + len==0 测试；M1/M2/M6 清理；Recomm.5 四 lane 断言。
+  - [BASH:ctest] native **70/70**；[BASH:ctest aarch64] **66/66**；[BASH:audit] 13/13。
+  - 变异：RC4 PRGA j（:61 RED）、MD5 T[0]（:157 RED）→ 还原 byte-identical。提交 f65cfe2。
+  - **偏差自纠**：复核者建议 (a) force soft 无效（内核无生产调用者）；改为删除测试并记录设计事实。
