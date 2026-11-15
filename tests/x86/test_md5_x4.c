@@ -26,6 +26,7 @@
 
 #include "aead_digest_internal.h"
 #include "aead_md5_x4_internal.h"
+#include "aead_md5_avx2_internal.h"
 
 #include <aead/aead_cpu.h>
 
@@ -305,3 +306,68 @@ AEAD_TEST(md5_x4_calls_count_real_invocations)
  * kernel's execution count is therefore pinned only where the kernel is
  * actually invoked: md5_x4_calls_count_real_invocations above.
  */
+
+/* ------------------------------------------------------------------ */
+/* Single-stream AVX2 MD5 tier (aead_md5_blocks_stream_avx2)          */
+/* ------------------------------------------------------------------ */
+
+AEAD_TEST(md5_stream_avx2_matches_portable)
+{
+    aead_prng prng;
+    unsigned c;
+
+    aead_prng_seed(&prng, 0x51EED5A1u);
+
+    for (c = 0u; c < 6u; c++) {
+        static const size_t counts[6] = { 1u, 2u, 3u, 5u, 8u, 13u };
+        size_t nb = counts[c];
+        uint8_t in[64u * 13u];
+        uint32_t got[4];
+        uint32_t ref[4];
+        size_t b;
+
+        aead_prng_bytes(&prng, in, sizeof(in));
+
+        got[0] = 0x67452301u;
+        got[1] = 0xefcdab89u;
+        got[2] = 0x98badcfeu;
+        got[3] = 0x10325476u;
+        ref[0] = got[0];
+        ref[1] = got[1];
+        ref[2] = got[2];
+        ref[3] = got[3];
+
+        aead_md5_blocks_stream_avx2(got, in, nb);
+        for (b = 0u; b < nb; b++) {
+            aead_md5_compress(ref, in + 64u * b);
+        }
+        AEAD_CHECK_EQ_U64((uint64_t)got[0], (uint64_t)ref[0]);
+        AEAD_CHECK_EQ_U64((uint64_t)got[1], (uint64_t)ref[1]);
+        AEAD_CHECK_EQ_U64((uint64_t)got[2], (uint64_t)ref[2]);
+        AEAD_CHECK_EQ_U64((uint64_t)got[3], (uint64_t)ref[3]);
+    }
+}
+
+AEAD_TEST(md5_stream_avx2_zero_blocks_is_noop)
+{
+    /* nblocks == 0 is a legal call: it must compress nothing and leave the
+     * chaining value exactly as it was (NULL data is never dereferenced). */
+    uint32_t got[4];
+    uint32_t ref[4];
+
+    got[0] = 0x01234567u;
+    got[1] = 0x89abcdefu;
+    got[2] = 0xfedcba98u;
+    got[3] = 0x76543210u;
+    ref[0] = got[0];
+    ref[1] = got[1];
+    ref[2] = got[2];
+    ref[3] = got[3];
+
+    aead_md5_blocks_stream_avx2(got, NULL, 0u);
+    AEAD_CHECK_EQ_U64((uint64_t)got[0], (uint64_t)ref[0]);
+    AEAD_CHECK_EQ_U64((uint64_t)got[1], (uint64_t)ref[1]);
+    AEAD_CHECK_EQ_U64((uint64_t)got[2], (uint64_t)ref[2]);
+    AEAD_CHECK_EQ_U64((uint64_t)got[3], (uint64_t)ref[3]);
+}
+

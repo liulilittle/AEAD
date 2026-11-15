@@ -85,6 +85,14 @@ AEAD_TEST(digest_dispatch_choices)
                        || alg == AEAD_DIGEST_SHA512_224
                        || alg == AEAD_DIGEST_SHA512_256);
             break;
+        case AEAD_DIGEST_IMPL_MD5_AVX2:
+            /* x86 AVX2 MD5 tier (md5_avx2.c).  MD5 only, and only where the
+             * dispatcher's own run-time check passes. */
+            AEAD_CHECK(alg == AEAD_DIGEST_MD5);
+#if defined(AEAD_ARCH_X86_64)
+            AEAD_CHECK(aead_cpu_has(AEAD_CPU_AVX2) != 0);
+#endif
+            break;
         default:
             AEAD_CHECK_MSG(0, "unknown implementation id");
             break;

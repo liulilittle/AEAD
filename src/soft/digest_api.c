@@ -17,6 +17,7 @@
 
 #if defined(AEAD_ARCH_X86_64)
 #  include "../x86/aead_x86_digest_internal.h"
+#  include "../core/aead_md5_avx2_internal.h"
 #endif
 #if defined(AEAD_ARCH_ARM64)
 #  include "../arm/aead_arm_digest_internal.h"
@@ -171,6 +172,13 @@ static int aead_digest_impl_supported(aead_digest_alg alg, unsigned impl)
         }
         return aead_cpu_has(AEAD_CPU_BMI) != 0;
     }
+    if (impl == AEAD_DIGEST_IMPL_MD5_AVX2) {
+        /* md5_avx2.c is compiled -mavx2 and uses only AVX2 (no BMI). */
+        if (alg != AEAD_DIGEST_MD5) {
+            return 0;
+        }
+        return aead_cpu_has(AEAD_CPU_AVX2) != 0;
+    }
 #else
     (void)alg;
 #endif
@@ -242,6 +250,16 @@ static unsigned aead_digest_best_impl(aead_digest_alg alg)
     if (aead_digest_impl_supported(alg, AEAD_DIGEST_IMPL_BMI)) {
         return AEAD_DIGEST_IMPL_BMI;
     }
+    /*
+     * MD5: the x86 AVX2 tier (md5_avx2.c) is selected by auto.  Its rounds stay
+     * scalar (MD5 is a serial chain), but the chaining value stays in registers
+     * for the whole run and the message words are read straight from the input
+     * block, which removes the portable kernel's per-block state round trip and
+     * per-block stack wipe.  It measures below the SHA-512 tier on this host.
+     */
+    if (aead_digest_impl_supported(alg, AEAD_DIGEST_IMPL_MD5_AVX2)) {
+        return AEAD_DIGEST_IMPL_MD5_AVX2;
+    }
     if (aead_digest_impl_supported(alg, AEAD_DIGEST_IMPL_ARMCE)) {
         return AEAD_DIGEST_IMPL_ARMCE;
     }
@@ -310,6 +328,9 @@ unsigned aead_digest_override(int *valid)
                 } else if (strcmp(env, "bmi") == 0) {
                     want = AEAD_DIGEST_IMPL_BMI;
                     known = 1;
+                } else if (strcmp(env, "md5-avx2") == 0) {
+                    want = AEAD_DIGEST_IMPL_MD5_AVX2;
+                    known = 1;
                 }
             }
             g_override_impl = want;
@@ -341,6 +362,12 @@ unsigned aead_digest_pick_impl(aead_digest_alg alg)
     }
     want = aead_digest_override(&valid);
     if (valid != 0) {
+        /* "avx2" names the AVX2 tier of the algorithm, not the SHA-512 kernel
+         * specifically: for MD5 that tier carries its own id. */
+        if (want == AEAD_DIGEST_IMPL_AVX2
+            && aead_digest_impl_supported(alg, AEAD_DIGEST_IMPL_MD5_AVX2)) {
+            return AEAD_DIGEST_IMPL_MD5_AVX2;
+        }
         if (aead_digest_impl_supported(alg, want)) {
             return want;
         }
@@ -359,6 +386,7 @@ const char *aead_digest_impl_name(unsigned impl)
     case AEAD_DIGEST_IMPL_AVX512: return "avx512";
     case AEAD_DIGEST_IMPL_BMI:    return "bmi";
     case AEAD_DIGEST_IMPL_ARMCE:  return "armce";
+    case AEAD_DIGEST_IMPL_MD5_AVX2:    return "md5-avx2";
     default:                      return "unknown";
     }
 }
@@ -1014,11 +1042,25 @@ static void aead_md_blocks(const aead_md_desc *d, unsigned impl,
         uint32_t s[4];
         unsigned i;
 
-        (void)impl;
         for (i = 0u; i < 4u; i++) {
             s[i] = aead_load_le32(st + 4u * i);
         }
+#if defined(AEAD_ARCH_X86_64)
+        /*
+         * MD5: the bulk path is the one that matters.  Hashing a large buffer
+         * goes through here, not through aead_md5_compress_impl(), so wiring
+         * only the single-block entry point would leave every large input on
+         * the portable kernel.
+         */
+        if (impl == AEAD_DIGEST_IMPL_MD5_AVX2) {
+            aead_md5_blocks_stream_avx2(s, data, nblocks);
+        } else {
+            aead_md5_compress_bulk(s, data, nblocks);
+        }
+#else
+        (void)impl;
         aead_md5_compress_bulk(s, data, nblocks);
+#endif
         for (i = 0u; i < 4u; i++) {
             aead_store_le32(st + 4u * i, s[i]);
         }

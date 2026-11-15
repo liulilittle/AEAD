@@ -41,6 +41,7 @@
 #include <immintrin.h>
 
 #include "../core/aead_md5_x4_internal.h"
+#include "../core/aead_md5_avx2_internal.h"
 
 #include "../core/aead_internal.h"
 
@@ -203,5 +204,66 @@ void aead_md5_compress4_bulk(uint32_t st4[16], const uint8_t *data,
     g_md5_x4_calls++;
     for (b = 0u; b < nblocks; b++) {
         aead_md5x4_block4(st4, data + 256u * b);
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Single-stream tier (aead_md5_blocks_stream_avx2)                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * One stream, `nblocks` consecutive blocks.  MD5's rounds are a serial
+ * add/rotate/add chain, so they stay scalar; what this kernel removes is the
+ * portable kernel's per-block state round trip (load 4 words, store 4 words)
+ * and its per-block 16-word stack wipe.  The chaining value lives in four
+ * scalars across the whole run and each message word is read directly from the
+ * input block.
+ */
+void aead_md5_blocks_stream_avx2(uint32_t state[4], const uint8_t *data,
+                                 size_t nblocks)
+{
+    uint32_t a = state[0];
+    uint32_t b = state[1];
+    uint32_t c = state[2];
+    uint32_t d = state[3];
+    size_t blk;
+
+    for (blk = 0u; blk < nblocks; blk++) {
+        const uint8_t *p = data + 64u * blk;
+        uint32_t f;
+        unsigned i;
+
+        /* Reload the chaining value for every block: the four working variables
+         * are rotated (a=d; d=c; c=b) inside the step loop, so the register
+         * rotation cannot be carried across block boundaries the way a plain
+         * counter would.  This matches aead_md5_compress() semantics exactly. */
+        a = state[0];
+        b = state[1];
+        c = state[2];
+        d = state[3];
+        for (i = 0u; i < 64u; i++) {
+            uint32_t m = aead_load_le32(p + 4u * aead_md5x4_g[i]);
+            unsigned s = aead_md5x4_s[i];
+
+            if (i < 16u) {
+                f = (b & c) | (~b & d);
+            } else if (i < 32u) {
+                f = (d & b) | (~d & c);
+            } else if (i < 48u) {
+                f = b ^ c ^ d;
+            } else {
+                f = c ^ (b | ~d);
+            }
+            f += a + aead_md5x4_t[i] + m;
+            a = d;
+            d = c;
+            c = b;
+            b += (f << s) | (f >> (32u - s));
+        }
+
+        state[0] += a;
+        state[1] += b;
+        state[2] += c;
+        state[3] += d;
     }
 }

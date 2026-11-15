@@ -3,10 +3,10 @@
  * batch compression kernel.
  *
  * NOT installed and NOT part of the ABI.  This is an internal entry point for
- * batch (multi-message) callers only: MD5 is a serial chain, so it does not
- * accelerate the single-stream default path and is deliberately NOT wired into
- * it.  The public aead_md5() / aead_digest_*() path keeps using the portable
- * kernel unconditionally.
+ * batch (multi-message) callers.  The single-stream digest path uses the
+ * companion tier declared in aead_md5_avx2_internal.h
+ * (aead_md5_blocks_stream_avx2); the public aead_md5() / aead_digest_*() path
+ * reaches that tier through the digest dispatcher's MD5_AVX2 implementation id.
  *
  * Copyright waived (CC0-1.0).
  */

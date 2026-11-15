@@ -126,6 +126,20 @@ AEAD_STATIC_ASSERT(AEAD_ASCON_HASH_END <= AEAD_DIGEST_CTX_BYTES,
  * HWCAP bit per algorithm. */
 #define AEAD_DIGEST_IMPL_ARMCE  4u
 
+/* Appended after the ids above so the existing values are unchanged: the id
+ * is latched into every live context header, so renumbering is an ABI break
+ * for a process that keeps contexts across a library swap. */
+/*
+ * MD5_AVX2 names the x86 AVX2 MD5 tier (md5_avx2.c,
+ * aead_md5_blocks_stream_avx2), and it IS auto-selected.  MD5's rounds are a
+ * serial add/rotate/add chain that SIMD cannot shorten, so the kernel keeps the
+ * chaining value in registers for the whole run and reads the message words
+ * straight from the input block, removing the portable kernel's per-block state
+ * round trip and per-block stack wipe.  Gated on AEAD_CPU_AVX2 alone (the tier
+ * uses no BMI/BMI2 instruction), so a host without AVX2 takes the portable
+ * kernel rather than trapping. */
+#define AEAD_DIGEST_IMPL_MD5_AVX2    7u
+
 /* Resolve the implementation the next init() would latch (no context needed).
  * Honours AEAD_DIGEST_BACKEND; never returns an implementation the CPU cannot
  * run. */
