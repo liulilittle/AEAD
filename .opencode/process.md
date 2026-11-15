@@ -742,3 +742,10 @@
     TIMEOUT`，但**单跑** qemu64 95.2s / Westmere 76.7s / Haswell 79.6s 均 < 120s 门限 →
     **负载噪声**（build-all 并行阶段争用），**非产品缺陷**。
   - **诚实边界**：矩阵未跑完（pq_slhdsa SLOW 每 CPU 120s）；TIMEOUT 项待矩阵空闲复跑确认。
+
+- **轮次 468（自动续推）矩阵复跑 + 全脚本 selftest 复核**：
+  - **矩阵** [BASH:/tmp/ba.log]：x86_64 全部 CPU（qemu64/Nehalem/Westmere/Haswell/Skylake-Client/
+    Skylake-Server/max）完成，含 pq_slhdsa SLOW(expected)、pq_slhdsa_be PASS；aarch64 阶段推进中。
+  - **selftest 复核** [BASH:w462_selftests.py]：2 个含 selftest 脚本（check-tree-coverage、
+    qemu-cross-suite）**均 PASS**（轮 461/462 修复未回归）。
+  - **诚实边界**：矩阵未跑完（aarch64 阶段）；aead_diff TIMEOUT 两项仍待空闲复跑确认。
