@@ -262,3 +262,16 @@
   - **教训**：① 「恢复」必须以**交付权威声明**核对当前树（`delivery.md` 说已接线≠当前树有）；
     ② 档层缺失类回归用「impl id 集合差」一句话定位；③ 内核重实现必须先写独立参考测试
     （便携内核作 oracle），再实现；④ 无源码且权威判定为负收益的档，正确处置是**不实现**并记录。
+
+- ㊿**补一〇八 / 覆盖门 check-tree-coverage 双假绿（轮 461）**：
+  - **假红**：门用 `grep -cE 'Test #[0-9]+'` 数 LastTest.log 记录，但本机 ctest 3.28.3 真实格式为
+    `1/67 Test: name`（[BASH:python3 fmt_probe.py] `Test #\d+`=0、`\d+/\d+ Test: `=67）→ 7 树全报 GAP。
+  - **自抹证据**：门用 `ctest -N` 计数注册测试，而 ctest **每次调用都重写 LastTest.log**（实测 `-R smoke` 后
+    1251B→`-N` 后 121B），门先抹后读 → 恒 0。改为从 CTestTestfile 树直接数 `add_test`。
+  - **selftest 恒假绿**：4 个夹具名无 `build-` 前缀 → 从不匹配 glob → 全部断言空转；且夹具日志被门内
+    `ctest -N` 覆写。修正：夹具改 `build-*`、`restore_logs` 环绕、断言区分 GAP/OK/NOTESTS。
+  - **判定**：修后 `--selftest` PASS、全门 **7/7 树 0 gap**（build-deliver 70、aarch64 66、wsl-debug 68、
+    san 67/68[pq_slhdsa 按 delivery.md:466 `-E` 排除]、release-aarch64 66、release 68、clang 68）；
+    变异（还原旧模式）GREEN→RED→GREEN PROVEN。提交 d8b7322，sha `e02fe2eb…`/184L。
+  - **教训**：① 计数器模式必须从**真实日志**采样（禁止凭记忆/旧格式）；② 门读证据前不得自己改写证据源
+    （`ctest -N` 是写操作）；③ selftest 夹具名必须匹配被测选择器，否则恒假绿；④ 「门报 GAP」先判门自身。

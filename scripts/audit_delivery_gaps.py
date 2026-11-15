@@ -87,6 +87,13 @@ def main():
     add("29", "md5-avx2 backend name accepted",
         'strcmp(env, "md5-avx2")' in api, "")
 
+    # round 461: the tree-coverage gate itself was reporting false gaps.
+    gate = read(os.path.join(ROOT, "scripts", "check-tree-coverage.sh"))
+    add("gate", "coverage gate counts real LastTest format",
+        "grep -cE '^[0-9]+/[0-9]+ Test: '" in gate, "")
+    add("gate", "coverage gate does not run ctest -N (it rewrites the log)",
+        "n=$(cd \"$d\" && ctest -N" not in gate, "")
+
     # SVE2 SHA-256: implemented but not dispatched (SP90).
     sve2 = read(os.path.join(SRC, "arm", "sve2_kernels.c"))
     add("SP90", "sve2 sha256 kernel present",

@@ -689,3 +689,12 @@
     记入缺口表；审计脚本 13→17 检查全绿（f7b0a50）。
   - **偏差自纠**：① 初版单流内核跨块携带轮转工作变量 → 每块重载修复；② 零块测试误用非 NULL 数据。
   - **诚实边界**：s390x/PPC/RISC-V 档本机不可执行验证；MD5 内核为按权威描述重建（非逐字）。
+
+- **轮次 461（自动续推）覆盖门 check-tree-coverage 双假绿修复**：
+  - **发现** [BASH:check-tree-coverage.sh]：7 树全 GAP；真实日志格式 `1/67 Test: ` 与门模式 `Test #N` 不符（假红）
+    + 门用 `ctest -N` 抹掉自己要读的 LastTest.log（自抹证据）+ selftest 夹具无 `build-` 前缀（恒假绿）。
+  - **修复** [WRITE:scripts/check-tree-coverage.sh]：计数改 CTestTestfile `add_test`；夹具改 `build-*` +
+    `restore_logs` 环绕 + 断言区分 GAP/OK/NOTESTS。[BASH:selftest] PASS；[BASH:gate] 7/7 树 0 gap rc=0。
+  - **变异** [BASH:w461_mut.py]：还原旧模式→build-deliver 转 GAP；RESTORE GREEN；GREEN→RED→GREEN PROVEN。
+  - **证据**：d8b7322；门 sha `e02fe2eb816855cdbf02abd2b9aacb0e9e4816021e04e299960b4584cae72852`/184L。
+  - **诚实边界**：ASan 树 67/68（pq_slhdsa 按 delivery.md:466 权威 `-E` 排除，未跑）；qemu/真硅片仍未验证。
