@@ -1348,3 +1348,10 @@
   - **提交**：fd1a66b。
   - **偏差自纠**：① 误改 md5_soft.c 注释（与实现矛盾）→ 已还原；② T[29] 笔误（已修）。
   - 诚实边界：内核不接入单流默认路径（收益限批量）；真硅片未验证。
+
+- **轮次 457（自动续推）Task 2/3 完成（原生执行）**：
+  - **Task 2** [WRITE:src/x86/rc4_multi_avx2.c + aead_rc4_multi_internal.h + tests/x86/test_rc4_multi.c]：4 流并行（lane 连续布局 `in[r*len]`）；3/3 PASS；变异 PRGA j 更新→RED→还原 byte-identical。提交 58df8bc。
+  - **Task 3** [WRITE:scripts/audit_delivery_gaps.py + DELIVERY-GAP-AUDIT.md]：审计 13/13；native ctest **70/70**；aarch64 **66/66**。提交 fe529b8。
+  - **验证** [BASH:ctest + audit_delivery_gaps.py]：全绿。
+  - 偏差自纠：① Task 2 测试语义错（got XOR 后 vs keystream）→ 已修；② 布局错（交错 vs lane 连续）→ 已统一。
+  - 诚实边界：内核仅内部批量路径（不接单流默认）；真硅片未验证。
