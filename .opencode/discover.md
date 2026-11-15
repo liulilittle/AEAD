@@ -198,3 +198,8 @@
 - 判定 [BASH]：单跑该测试 qemu64 95.2s / Westmere 76.7s / Haswell 79.6s，均 < 120s 门限；
   矩阵串行但与 build-all 并行阶段争用 CPU → 超时。非产品缺陷。
 - 下一步：矩阵空闲复跑该两项确认；或按 SP 惯例登记 SLOW。
+
+## [D-469] 矩阵 aarch64 constant_time FAIL（D-492 同型）
+- 症状：build-all qemu matrix 报 aarch64 cortex-a72 auto test_constant_time FAIL(1)。
+- 判定：计时噪声（D-492 已知；qemu-user 放大计时敏感测试）。本轮无计时改动。
+- 下一步：矩阵完成后单独复跑该项确认非回归。

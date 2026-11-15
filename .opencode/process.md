@@ -749,3 +749,11 @@
   - **selftest 复核** [BASH:w462_selftests.py]：2 个含 selftest 脚本（check-tree-coverage、
     qemu-cross-suite）**均 PASS**（轮 461/462 修复未回归）。
   - **诚实边界**：矩阵未跑完（aarch64 阶段）；aead_diff TIMEOUT 两项仍待空闲复跑确认。
+
+- **轮次 469（自动续推）矩阵 aarch64 阶段 + 新 FAIL 发现**：
+  - **矩阵进度** [BASH:/tmp/ba.log]：x86_64 全部完成；aarch64 推进至 cortex-a53/a72/a76/max 的
+    pq_slhdsa（SLOW expected）。
+  - **新发现** [BASH]：`aarch64 cortex-a72 auto test_constant_time FAIL(1)` —— 与 **D-492** 同型
+    （计时噪声，qemu-user 放大）；memory.md:10 已记「偶发 FAIL 多为噪声，须区分真回归与噪声」。
+    **判定**：非产品缺陷（本轮无计时相关改动）；待矩阵完成后单独复跑确认。
+  - **诚实边界**：矩阵未完成；constant_time FAIL 待复跑确认。
