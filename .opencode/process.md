@@ -765,3 +765,11 @@
   - **判定**：统计噪声（D-492 同型），**非产品缺陷**（本轮无计时改动）。ctest 有 RESOURCE_LOCK
     `timing_measurements`；矩阵串行，故非并发所致，而是 qemu-user 抢占。
   - **诚实边界**：矩阵未完成（aarch64 slhdsa 阶段）；未单独复跑确认。
+
+- **轮次 471（自动续推）build-all 工具链可达性核查**：
+  - **发现** [BASH:w471_tools.sh]：**MSVC 工具链存在**（cl.exe 2022 14.44 + powershell.exe）、
+    s390x-linux-gnu-gcc 13.3.0 + qemu-s390x、clang aarch64 目标可用。
+  - **意义**：目标「MSVC 路径」为 G1 环境限制项，但**本机可验证**（此前判定过悲观）；
+    build-all 全阶段（含 s390x/MSVC）在本机可跑。
+  - **矩阵** [BASH]：aarch64 推进至 slhdsa_be（cortex-a53 PASS）。
+  - **下一步**：矩阵完成后跑全量 build-all（不 --no-msvc）验证 MSVC 阶段。
