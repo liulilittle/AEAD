@@ -219,3 +219,21 @@
   - I1：RC4 头文件前置条件 + `len==0` 测试；M1/M2/M6 清理；Recomm.5 四 lane 断言。
   - [BASH:ctest] native 70/70；aarch64 66/66；audit 13/13；变异 A/B RED→GREEN byte-identical。f65cfe2。
   - **教训**：① 复核报告的修复建议须先验证前提（force soft 无法让未接线内核执行）；② 「门控/计数」类断言必须先确认被测路径真的可达，否则是恒真假绿；③ 新内核若无生产调用者，须在交付说明中显式标注，禁止让测试制造「已接线」假象。
+
+- ㊿**补一〇五 / sp241-recovery 文档漂移修复 + 现行哈希锚补登（轮 459）**：
+  - 症状：长期校验器 `mem_hash_anchor.py` RED(4)（README/apply/chain/test.c 哈希与四记忆声明全不符）；
+    根因：`sp241-recovery/README.md:10,98` 仍写「源树仍缺、SP241 未验证」，与实况矛盾
+    （`src/arm/sve2_kernels.c` 在位，链实跑 ALL SP241 CHECKS GREEN、native 70/70、SUMMARY: PASS）。
+  - 处置 [READ:README.md:10,98]：改为「已恢复/已验证（2026-11-15）」+ 历史段分离；W3 备份 4 件
+    （`backups/*.20261115-201448.pre-statusfix`）；现行哈希已补登。
+  - **链实跑复核** [BASH:run_sp241_checks.sh:rc=0 ALL SP241 CHECKS GREEN, 320 SVE, 70/70, SUMMARY: PASS]。
+  - **诚实边界**：live 链是**短链**（缺 preflight/flock/CANON4/LOGDIR 等 5 项加固，仅 backups 有长链），
+    本轮未替换（超出「文档漂移」最小改动范围），已记为待办。
+
+### 现行资产哈希声明（2026-11-15 轮 459 同步，full64）
+- `sp241-recovery/README.md` = `56f858268ec5c5d5dc3ef6b1304ffc3e91cb037c0b1931aa4432e059ad3399b0`
+- `sp241-recovery/apply_sp241.py` = `54cda5ee540c3fcfea027e70013469bcc93e48a16031a141615cb3af4618fdf2`
+- `sp241-recovery/run_sp241_checks.sh` = `31a903895fcb1e3049bc521683a3dc7d3354623d6d39fc466aacd7ee876da0e2`
+- `sp241-recovery/test_arm_sve2_sha256.c` = `4a8a5fc0d279bee5b5c4f005ce61b6133ccd26775fde58daf0be196019497f00`
+- `.opencode/tmp/sp287/sp287_check.py` = `70568cf8762803f39a49dca3757049915380ce128bde3c7a41045dec5ac52c54`
+- 说明：`mem_hash_anchor.py` 只认 full64；历史 8/16-hex 声明为历史，不作现行校验。

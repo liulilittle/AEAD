@@ -614,3 +614,68 @@
 > 恢复库挖掘阶段，结论与偏差已全部沉淀入 memory.md 与 discover.md；
 > 本段仅保留索引（完整原文见 git 历史 .opencode/process.md）。
 
+### W3 备份锚补登（2026-11-15 轮 459；供 sp292_manifest 校验，full64）
+- `.gitignore.20261114-211227.pre-deliver` = `bc9c7e7466ebf741a496335b548c3c1ce973b9f7e114a3b2e12c328ed8cea5ec`
+- `.gitignore.20261114-230203.pre-pyc` = `20b2cca68b9108d8b1806a8171d5b5c3f8ee6d91ecbcbea64f7136da9a17503b`
+- `CMakeLists.txt.20261114-134520.pre-sve2flag` = `23097a1531845e588372e2bd9a06d698aaf2bc7a17f3d5069e29ee88a870b553`
+- `CMakeLists.txt.20261114-150409.pre-aead-diff` = `d21a2ea589225d09b610c9b82da3356b2ddc1415854591b606f04aa93de485af`
+- `R12-PERF-STATUS.md.20261115-040756.pre-fix` = `adf70a273da8218b30decad51e3d399550e1f9f9c1072c88223f8b4ff08c23ca`
+- `R12-PERF-STATUS.md.20261115-041419.pre-r12-final` = `f58246d1851d96219ed8256d69a4485e3a89035352f2c222e0ff207295f9b726`
+- `README.md.20261112-101406.pre-contract` = `06cddefadba0640d15c2e8c73c9168f0b89d8f47e36c82d434e0aee86e84a348`
+- `README.md.sp241.20261114-225829.pre-driftfix` = `06cddefadba0640d15c2e8c73c9168f0b89d8f47e36c82d434e0aee86e84a348`
+- `README.md.sp241.20261115-201448.pre-statusfix` = `b65284f190c29b6f421024c6ecd872895f8a79fb856cb26744a202e0ad9b696c`
+- `aead.h.20261114-231045.pre-umbrella` = `1b5a50d269f32fb0550053ad92e196c500659eb0aa514135f18c609ab703da23`
+- `aead_rc4_multi_internal.h.20261115-190841` = `aa041dc5789183a6a39770f4cb5f733a188c48f15445a18c1c2565531cdd232a`
+- `build-all.sh.20261114-175633.pre-allowisa` = `f76baa2f15f662d19aaa0acccd0f8102114b73f414ffee3d3e4e4656619f9bcc`
+- `build-s390x-endian.sh.20261114-173706.pre-sm3batch` = `10b09be158d5a9c500a38f466fe5ab2bfa6730f5b8134d240b8522ec54a0211d`
+- `discover.md.20261112-095436.pre-recover` = `63d14af31e25955c5d3b5a648318dd7e7586b5173dd687c5dd1126b9a13b1af3`
+- `discover.md.20261113-200000.pre-sp329` = `927a13dc84e1922c4bece64f31dda2faefc45e4e81f69d3cf19f13cd6698650b`
+- `discover.md.20261113-210000.pre-sp330` = `ada273c80458f4a91a3a02a451fa7eda242e64d94b6479fe1a3fad37fa22369a`
+- `discover.md.20261114-112650.pre-sp351` = `fe29ec60c2c3ee36ddbf270eb70565ae95cc20b9cef1203225bc91e75ff332c9`
+- `discover.md.20261114-122145.pre-restore351` = `fe29ec60c2c3ee36ddbf270eb70565ae95cc20b9cef1203225bc91e75ff332c9`
+- `md5_avx2.c.20261115-190841` = `f390f53e98cf9a6f9425f50903cd0e8aa13175488a66dd1b161706bbb1ae20bc`
+- `md5_soft.c.probe` = `b4e9139b53fce090a366a3829ab2671e3344a3aff7986ad8cf1d3bbae5cf9773`
+- `memory.md.20261112-095436.pre-recover` = `b1070a4d0f65b9b20db0b0f26558ff579a477d60f3c9a354ff556f77658264e1`
+- `memory.md.20261113-200000.pre-sp329` = `763d073ad2201eb1a6b68abcf4a0dea33a13fafac286839642231428569abdd3`
+- `memory.md.20261113-210000.pre-sp330` = `f5cd0e78e03f5c62d6a4b817897428f6ab504b64fc5b4c485b1ce3c8da2adb23`
+- `memory.md.20261114-112650.pre-sp351` = `30bf817bf59f91598d417bc92a483f59ed37190f680c4cf82c5c1d3635f5f8c6`
+- `memory.md.20261114-122145.pre-restore351` = `30bf817bf59f91598d417bc92a483f59ed37190f680c4cf82c5c1d3635f5f8c6`
+- `memory.md.20261115-133047.pre-w8` = `ef440d28515e3f3c6eac129f549c49d307dba5b68e159e5fb29a0ff6c27ac3cf`
+- `plan.md.20261112-095436.pre-recover` = `be41c950324ea104d6c35c256bbb5032d3898bdee03fc3c8a7f6b0672780e522`
+- `plan.md.20261113-200000.pre-sp329` = `6e3173cbe9cad96b728538b53552d59ef4ebcb1a698b8b3076406a11a7ecb938`
+- `plan.md.20261113-210000.pre-sp330` = `21615b2d72ea5a35734fcf16251025f1a9fcc38e6d2f016bfca0daf57bae7215`
+- `plan.md.20261114-112650.pre-sp351` = `a6d0d0127961809d7a04fec07523acfa3121b431857a2ac28698b6dee3906da9`
+- `plan.md.20261114-122145.pre-restore351` = `cd16f5eff336726a5ae21872c8aee4ac7a2d2a2797221c1e02be278233093cff`
+- `plan.md.20261114-225545.pre-hashanchor` = `cd16f5eff336726a5ae21872c8aee4ac7a2d2a2797221c1e02be278233093cff`
+- `plan.md.20261115-034529.pre-status` = `15914caa5ecdddb26320bdfc9ac8259911d74442abb9bb04b1f12348e6588486`
+- `process.md.20261112-095436.pre-recover` = `28777ec73e1bef8d2de62a4e4805722b889304ced49bc3477354678fd75799b6`
+- `process.md.20261113-200000.pre-sp329` = `a9fdff86083bd9990415fe94d1c2ec5311828f2f7dc7297ca9ee8ad342a13ace`
+- `process.md.20261113-210000.pre-sp330` = `9b9585276166025bfc67135b80c2057c1307f1f70d139205f12663575a824488`
+- `process.md.20261114-112650.pre-sp351` = `c02d19f76bda6f6638f1e81b7f597e7dbb65bd6e5fc100ed527d88db5fdf5275`
+- `process.md.20261114-122145.pre-restore351` = `c02d19f76bda6f6638f1e81b7f597e7dbb65bd6e5fc100ed527d88db5fdf5275`
+- `process.md.20261115-194515.pre-trim` = `e3a00bdb6b85c71ec90e71b1a8083560bfb08d32cb56ec765ecebaff479c7095`
+- `rc4_multi_avx2.c.20261115-190841` = `f81020c4ac43bf14d5aa343cd0a24ecca3a21ab66606b7abd38c83cbc14641b2`
+- `run_sp241_checks.sh.20261114-134554.pre-sp351` = `9eb0591d8de6ecca6e0ac10e944b31f5e186b474c2e7a8b5dbfb643b4fe39873`
+- `run_sp241_checks.sh.20261114-202222.pre-step4fix` = `444a10947bf73371f367f0b8d5be15f16967db18741a90bdf3a72a4e2d3a076c`
+- `sm3_avx2.c.20261114-184659.pre-castalign` = `2b865c040d44ce3a87bc18fba104aedf6fc964b99d449b987910348f24b5068e`
+- `sm3_batch.c.20261114-140225.pre-castalign` = `e06d8c69dbf39be578a89ea6eb6d5907b4cb9b252c717f45dbd71cc81db814ae`
+- `sp5-tls-gate.sh.20261114-162224.pre-gen` = `69c8fe19a4bbf1e6dd7112cbc7f5cba0f774828201b09924f0c637f335da905d`
+- `sve2_kernels.c.20261115-013710.pre-chachacmt` = `9c08ce07814b02471ddc0348a78f4bafa4b5c8e582b101ce601f46e801e8159e`
+- `test_arm_sve2_sha256.c.20261112-101406.pre-contract` = `3c189d8d6d40cfd2433d240660195eadbabd953f23d4e770799074009b0281f5`
+- `test_md5_x4.c.20261115-190841` = `f969f2761d03c7ef6bdf4f7a49b164976781717d2e0964ff706d90f6e582e965`
+- `test_rc4_multi.c.20261115-190841` = `4e7a631fc21dbf6c704fb3a56b4e51680168a84b4bd496a3578bb5cb8b25c4c2`
+- `test_xts_backend_parity.c.20261115-005705.pre-neon` = `150019bb9a9c5455e442816b0a8ef0337712e30a5045cacdcf2d57a814e97f80`
+- `verify_kats.c.20261114-170926.pre-camellia` = `f3abf4579f548af88308e36d5f888478094fd1d575f7ef47cbc6f82c33c41023`
+- `xts_ce.c.mutation.bak` = `3d7c190af3fc817aa01f6bb663023f6cc70e5156f61cd4bca2ecc052f73c28fc`
+
+- **轮次 459（自动续推）W8 校验器审计与修复**：
+  - **发现** [BASH:python3 mem_hash_anchor.py:RED(4)]：`sp241-recovery/` 4 件资产哈希与四记忆声明全不符；
+    根因 [READ:README.md:10,98]：README 仍写「源树仍缺、SP241 未验证」，与实况矛盾。
+  - **修复**：README 状态段改为「已恢复/已验证（2026-11-15）」+ 历史分离；W3 备份 4 件（`*.20261115-201448.pre-statusfix`）；
+    新增 §9「校验器适用版本」声明（sp287/sp292 描述历史长链，对现树结构性 RED 非产品缺陷）。
+  - **哈希锚补登** [WRITE:memory.md 现行资产哈希声明段]：5/5 GREEN。
+  - **manifest 修复** [BASH:sp292_manifest.py]：orphans 52→0（process.md 补登 52 条 full64 锚）、duplicates 6→0（裁剪 6 个字节相同备份，保留基线/早锚）；MANIFEST=CLEAN。
+  - **变异** [BASH:mut_manifest.py + mut_anchor.py]：删 baseline→BASELINE_BAD RED； eclipse 声明→DRIFT RED；均还原 byte-identical GREEN。
+  - **回归** [BASH:run_sp241_checks.sh]：rc=0 ALL SP241 CHECKS GREEN（4/4 + 320 SVE + 变异 RED→GREEN + native 70/70 + SUMMARY: PASS）。
+  - **偏差自纠**：① 首跑链 STEP2 因 9p 时钟偏移误报 warning→重建后消失（非产品缺陷，未改链）；② 曾拟回灌长链，实跑 preflight 5 项 STOP 证伪，改为版本声明。
+  - **诚实边界**：live 链为短链（缺 32 项加固），长链仅存 backups；sp287/sp292 对现树 RED 已定性声明；真硅片类仍未验证。

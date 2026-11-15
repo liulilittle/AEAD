@@ -7,7 +7,8 @@
 
 - **第一次事故**：2026-11-11 12:57，`F:\AEAD` 源树被外部清空。13:36–16:16 曾把 SP241 成果保全到 `F:\AEAD\.opencode\sp241-recovery\`。
 - **第二次事故**：2026-11-11 21:47–22:09，`.opencode\` 被重置为 opencode 插件 node 项目（`package.json` 依赖 `@opencode-ai/plugin 1.19.5`），四个记忆文件（memory.md / plan.md / process.md / discover.md）与整个 `sp241-recovery\` 全部丢失。
-- **当前状态**：`F:\AEAD` 顶层仅 `.opencode\`、`build\`（空）、`scripts\`（空）；`src\`、`tests\`、`include\`、`CMakeLists.txt` 全缺。**源树恢复前无法编译、无法跑 ctest，SP241 尚未验证。**
+- **当前状态（2026-11-15 更新）**：源树**已恢复**，`src/`、`tests/`、`include/`、`CMakeLists.txt` 均在位。`run_sp241_checks.sh` 已实跑至 `ALL SP241 CHECKS GREEN`（4 入口 ctest 全绿、objdump 320 SVE 助记符、变异 RED→GREEN、native 70/70、perf-floor-gate `SUMMARY: PASS`），见 `docs/reports/SP241-SVE2-SHA256-KAT.md`。下文第 1/6–8 节的「恢复后执行顺序」为历史操作说明，**不代表未验证**。
+- 历史（2026-11-11）：顶层曾仅 `.opencode\`、`build\`（空）、`scripts\`（空）；`src\`、`tests\`、`include\`、`CMakeLists.txt` 全缺，当时无法编译、无法跑 ctest。
 
 ## 2. 四文件清单
 
@@ -95,4 +96,19 @@ void aead_arm_sve2_sha256_blocks(uint8_t state[32], const uint8_t *data, size_t 
 
 - 本目录只放重建资产；**不修改** `.opencode\` 下四个记忆文件（那是主代理职责）。
 - 桩树自测只覆盖 `apply_sp241.py` 的幂等/插入位置逻辑，放在 `F:\AEAD\.opencode\tmp\` 下，不污染 `F:\AEAD` 根。
-- **源树仍缺，SP241 未验证**：编译、4 ctest、objdump、变异 KAT、原生 C0、指纹门、W8、报告均属源树恢复后的待办，当前一律未执行、未验证。
+- **SP241 已验证（2026-11-15 实跑）**：4 入口 ctest 全绿、objdump 320 SVE 助记符、变异 RED→GREEN、native ctest 70/70、perf-floor-gate `SUMMARY: PASS`；报告 `docs/reports/SP241-SVE2-SHA256-KAT.md`。
+- 诚实边界：qemu 模拟非真硅片；真硅片 R12/TVLA-perf 类项目仍为环境限制，本目录的验证不含这些。
+
+## 9. 校验器适用版本（2026-11-15 轮 459 声明）
+
+- `.opencode/tmp/sp287/sp287_check.py`（37 条不变量）与 `.opencode/tmp/sp292/sp292_manifest.py`
+  描述的是 **2026-11-13 的长链**（含 `sp241_preflight` / `SP241_CANON4` / `flock` / per-run
+  `LOGDIR` / STEP5 三守卫等 32 项加固）。该长链在 2026-11-14 轮 351 树恢复时被**适配现树的短链**
+  替换（toolchain 路径 `scripts/toolchains/`→`cmake/`、`apply_sp241.py` 换两阶段版、`test.c`
+  换 harness、CMake 锚点变更），长链仅存于 `.opencode/backups/run_sp241_checks.sh.2026111*.post-sp31*`。
+- 因此这两个校验器对**现树**结构性 RED（sp287 `DRIFT_COUNT=32`、sp292 的 orphan/duplicate），
+  **属校验器版本与资产版本不匹配，不是产品缺陷**。禁止为让它们变绿而回灌长链（长链与现树不兼容，
+  已实跑确认 preflight 5 项 STOP）。
+- `.opencode/tmp/sp302/mem_hash_anchor.py`、`.opencode/tmp/sp323/evidence_ref_check.py`、
+  `.opencode/tmp/sp328/verifier_liveness.py` 与版本无关，对现树 GREEN。
+- 待办（需用户决策）：是否为短链重建一套等价校验器，或长期保留双版本并显式标注适用范围。
