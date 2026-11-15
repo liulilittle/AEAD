@@ -727,3 +727,10 @@
   - **修复** [WRITE:门 canon 顺序 + 4 文档（ecc en/zh、pubkey en/zh）]：0 不匹配。
   - **验证** [BASH]：check-doc-gates.sh **17/17 PASS rc=0**；M1/M2 变异 PROVEN；C0 0/0。3053e11。
   - **诚实边界**：本轮仅注释/文档；未跑交叉树（下轮全量回归）。
+
+- **轮次 466（自动续推）全量回归复核**：
+  - **验证** [BASH]：doc 门 **17/17 PASS rc=0**；native ctest **70/70**；覆盖门 **7/7 树 0 gap**；
+    aarch64 ctest **65/65**（-E pq_slhdsa）+ pq_slhdsa **1/1 PASS**（577s qemu）；
+    审计 **26/26**（新增 5 项 doc 门回归检查，4608ada）。
+  - **证据**：4608ada。
+  - **诚实边界**：ASan 树 pq_slhdsa 未跑（权威 -E）；qemu 非真硅片。
