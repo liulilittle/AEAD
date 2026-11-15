@@ -104,7 +104,7 @@ aead_status aead_chacha20_update(aead_chacha20_ctx *ctx,
 
 ```c
 uint64_t aead_chacha20_remaining(const aead_chacha20_ctx *ctx);
-uint64_t aead_chacha20_consumed(const aeada_chacha20_ctx *ctx);
+uint64_t aead_chacha20_consumed(const aead_chacha20_ctx *ctx);
 ```
 
 | 项目 | 说明 |

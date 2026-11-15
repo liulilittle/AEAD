@@ -83,6 +83,13 @@ for dirpath, dirnames, filenames in os.walk(DOCS):
             en = os.path.join(dirpath, fn)
             pairs.append((en, os.path.join(dirpath, fn[:-6] + '.zh.md')))
 
+# Enums that one side of a pair deliberately omits, keyed by the en/zh stem.
+# `docs/api/aead_tls_handshake` zh defers `aead_tls_hs_state` to the header
+# ("状态取值见头文件"), exactly as check-doc-pair-consistency.py records.
+DEFERRED = {
+    'docs/api/aead_tls_handshake': ('aead_tls_hs_state',),
+}
+
 missing = []
 name_diffs = []
 value_diffs = []
@@ -116,7 +123,21 @@ for en, zh in pairs:
                     if got[k] != want[k]:
                         value_diffs.append((rel, name, (k, got[k]), (k, want[k])))
 
-    if se != sz:
+    # A DEFERRED entry must correspond to a real asymmetry: the two sides
+    # must differ, and after dropping the deferred enums they must be
+    # identical.  An entry for a pair that is already identical is stale or
+    # silently expanded and would suppress a future real drift.
+    stem = os.path.relpath(en, ROOT)[:-len('.en.md')]
+    deferred_here = set(DEFERRED.get(stem, ()))
+    def drop(decls):
+        return [x for x in decls if x[0] not in deferred_here]
+    if se == sz:
+        if deferred_here:
+            print('FAIL %s: DEFERRED entries %s do not correspond to an '
+                  'en/zh asymmetry (the pair is already identical)'
+                  % (rel, sorted(deferred_here)))
+            asym.append((os.path.relpath(en, ROOT), se, sz))
+    elif drop(se) != drop(sz):
         asym.append((os.path.relpath(en, ROOT), se, sz))
 
 print('=== enum declarations checked: %d ===' % checked)

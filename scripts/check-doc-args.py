@@ -16,7 +16,11 @@ ROOT = '/mnt/f/AEAD'
 
 
 def documented_files():
-    out = [os.path.join(ROOT, 'README.md')]
+    # The top-level README was split into docs/README.en.md and
+    # docs/README.zh.md (round 463: the four gates crashed with
+    # FileNotFoundError on the removed root file).  docs/ is walked
+    # recursively below, so both files are covered by the same scan.
+    out = []
     d = os.path.join(ROOT, 'docs')
     for f in sorted(os.listdir(d)):
         if f.endswith('.md'):

@@ -12,7 +12,11 @@ ROOT = '/mnt/f/AEAD'
 
 
 def documented_files():
-    out = [os.path.join(ROOT, 'README.md')]
+    # The top-level README was split into docs/README.en.md and
+    # docs/README.zh.md (round 463: the four gates crashed with
+    # FileNotFoundError on the removed root file).  docs/ is walked
+    # recursively below, so both files are covered by the same scan.
+    out = []
     d = os.path.join(ROOT, 'docs')
     for f in sorted(os.listdir(d)):
         if f.endswith('.md'):
@@ -65,6 +69,11 @@ def main():
 
         for m in re.finditer(r'--target\s+([A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*)', txt):
             for tg in m.group(1).split():
+                # SP250: the multi-word capture runs past the end of the
+                # command line and swallows a following line that is just
+                # "." (e.g. a `cd` continuation).  "." is not a target.
+                if tg == '.':
+                    continue
                 key = ('target', tg)
                 if key in seen:
                     continue
