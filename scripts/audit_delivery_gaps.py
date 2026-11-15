@@ -75,6 +75,18 @@ def main():
     add("33", "rc4_multi dispatched from tests",
         "rc4_multi" in read(os.path.join(ROOT, "tests", "x86", "CMakeLists.txt")), "")
 
+    # digest tier layer (round 460): the pre-accident tree selected an MD5 AVX2
+    # tier from the dispatcher; the current tree had lost it.
+    hdr = read(os.path.join(ROOT, "src", "core", "aead_digest_internal.h"))
+    api = read(os.path.join(ROOT, "src", "soft", "digest_api.c"))
+    add("29", "AEAD_DIGEST_IMPL_MD5_AVX2 defined", "AEAD_DIGEST_IMPL_MD5_AVX2" in hdr, "")
+    add("29", "MD5 AVX2 tier auto-selected",
+        "aead_digest_impl_supported(alg, AEAD_DIGEST_IMPL_MD5_AVX2)" in api, "")
+    add("29", "MD5 bulk dispatch reaches the tier",
+        "aead_md5_blocks_stream_avx2(s, data, nblocks)" in api, "")
+    add("29", "md5-avx2 backend name accepted",
+        'strcmp(env, "md5-avx2")' in api, "")
+
     # SVE2 SHA-256: implemented but not dispatched (SP90).
     sve2 = read(os.path.join(SRC, "arm", "sve2_kernels.c"))
     add("SP90", "sve2 sha256 kernel present",

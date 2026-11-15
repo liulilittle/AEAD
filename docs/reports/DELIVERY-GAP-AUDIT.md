@@ -18,7 +18,9 @@
 
 | # | 缺口 | 性质 | 依据 |
 | --- | --- | --- | --- |
-| 29 | MD5 单流无真 ISA 加速 | **已新增内部批量内核**（2026-11-15）：`src/x86/md5_avx2.c` 4 路并行（RFC 1321），测试 `tests/x86/test_md5_x4.c` 4/4；**单流默认路径仍不接**（收益限批量） | `delivery.md` #29；fd1a66b |
+| 29 | MD5 单流无真 ISA 加速 | **已恢复**（2026-11-15 轮 460）：事故前树有 `AEAD_DIGEST_IMPL_MD5_AVX2`(7) 档且 **auto 选定**（`delivery.md:240` 声明 1.05–1.13x）；本轮按权威描述重建内核 `aead_md5_blocks_stream_avx2` + 档接线 + auto/别名，`tests/x86/test_md5_x4.c` 5/5、native 70/70、aarch64 66/66。详见 `DIGEST-TIER-REGRESSION.md` | `delivery.md` #29；6d209b7 |
+| 8 | BLAKE2 AVX2 慢于标量 | **不可恢复（无源码）**：`blake2_avx2.c` 在 opencode.db 0 次文件读、全盘无副本；且交付权威判定其慢于标量 11.3–18.0%（BLAKE2b）/2.5–9.8%（BLAKE2s），**刻意不启用**。恢复等于引入已知回退，本轮不实现 | `delivery.md` #8；`DIGEST-TIER-REGRESSION.md` §2 |
+| — | digest 档层：`S390X_KIMD` / `PPC_SHA` / `RISCV_ZKN` | **不可恢复（部分源码，无对外封装/gate）**：`src/sp4/s390x_cpacf.c` 仅含 `s390x_kimd`/`s390x_kma` 内联汇编，缺 `aead_s390x_sha{,512}_blocks` 封装与 `aead_s390x_kimd_available` gate（db 0 命中）；`ppc64le_sha.c`/`riscv64_zkn.c` 全盘无副本。当前树 `aead_sp4_internal.h:43-44` 明确「no KVX/KDSA kernel published」为**刻意设计** | `DIGEST-TIER-REGRESSION.md` §2 |
 | 33 | `aead_rc4_multi_xor_avx2/_neon` 无调用者 | **已新增内部批量内核**（2026-11-15）：`src/x86/rc4_multi_avx2.c` 4 流并行，测试 `tests/x86/test_rc4_multi.c` 3/3；**单流默认路径仍不接** | `delivery.md` #33；58df8bc |
 | 35 | RISC-V SHA-256（Zknh）性能未测 | 环境限制（无真机；指令数 2.04x 已测） | `delivery.md` #35 |
 | 4 | s390x AES/GHASH CPACF 动态未验证 | 环境限制（需 z13+ 真机） | `delivery.md` #4 |

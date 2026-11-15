@@ -42,15 +42,19 @@ missing in live: ['BLAKE2_AVX2','MD5_AVX2','PPC_SHA','RISCV_ZKN','S390X_KIMD']
 
 ## 三、处置计划
 
-1. **MD5_AVX2**：按事故前权威描述（寄存器保持 + 折叠内存操作数，轮次仍标量）重实现
-   `aead_md5_blocks_stream_avx2`，补 `AEAD_DIGEST_IMPL_MD5_AVX2` 档 + auto 选定 +
-   `md5-avx2`/`avx2` 别名 + 测试（TDD：先 KAT/等价测试红，再实现绿；变异证真）。
-2. **BLAKE2_AVX2**：无源码且交付权威判定其**慢于标量**——恢复它等于引入已知性能回退。
-   本轮**不实现**，仅在缺口表记为「不可恢复（无源码）+ 交付判定为刻意不启用」。
-3. **S390X_KIMD**：事故前快照有内核本体，需补对外封装与档接线；仅 s390x 架构可达，
-   本机不可执行验证（诚实边界）。
-4. **PPC_SHA / RISCV_ZKN**：无源码，记为不可恢复缺口（不造悬挂档）。
-5. 全量回归 + 缺口表更新 + W8。
+1. **MD5_AVX2**：✅ 已完成（6d209b7）。按事故前权威描述（寄存器保持 + 折叠内存操作数，
+   轮次仍标量）重建 `aead_md5_blocks_stream_avx2`，补 `AEAD_DIGEST_IMPL_MD5_AVX2` 档
+   + auto 选定 + `md5-avx2`/`avx2` 别名 + 测试。native 70/70、aarch64 66/66；
+   变异（轮常数 / 块间重载）RED→GREEN byte-identical。
+2. **BLAKE2_AVX2**：❌ 不实现。无源码且交付权威判定其慢于标量——恢复它等于引入已知
+   性能回退。记为「不可恢复（无源码）+ 交付判定为刻意不启用」。
+3. **S390X_KIMD**：❌ 不接线。事故前快照有 `src/sp4/s390x_cpacf.c` 的 `s390x_kimd`
+   内联汇编，但缺对外 `aead_s390x_sha{,512}_blocks` 封装与 `aead_s390x_kimd_available`
+   gate（db 0 命中）；当前树 `src/sp4/aead_sp4_internal.h:43-44` 明确「no KVX/KDSA
+   kernel published」为刻意设计。造一个只有内联汇编、无封装的档会得到不可验证的
+   悬挂档，故不实施。
+4. **PPC_SHA / RISCV_ZKN**：❌ 不可恢复（`ppc64le_sha.c`/`riscv64_zkn.c` 全盘无副本）。
+5. 全量回归 + 缺口表更新 + W8。✅（native 70/70、aarch64 66/66）
 
 ## 四、诚实边界
 
