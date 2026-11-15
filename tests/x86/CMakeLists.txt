@@ -50,6 +50,16 @@ if(AEAD_ARCH_X86_64)
         "${CMAKE_SOURCE_DIR}/src/x86"
         "${CMAKE_SOURCE_DIR}/tests")
 
+    # MD5 x4 (AVX2): RFC 1321 KAT through four lanes at once, multi-block and
+    # zero-block parity against the portable kernel, plus gate/execution-count
+    # assertions on the kernel's own counter.
+    aead_add_test(md5_x4 test_md5_x4.c)
+
+    target_include_directories(test_md5_x4 PRIVATE
+        "${CMAKE_SOURCE_DIR}/src/core"
+        "${CMAKE_SOURCE_DIR}/src/x86"
+        "${CMAKE_SOURCE_DIR}/tests")
+
     # TSC cycles/byte for every backend.  Not registered with CTest: it takes
     # seconds and its numbers are only meaningful on an idle machine.
     add_executable(bench_x86 bench_x86.c)
