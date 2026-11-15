@@ -101,6 +101,20 @@ def main():
     add("qcs", "selftest zero-tests case uses the real ctest format",
         "No tests were found!!!" in qcs, "")
 
+    # rounds 463-465: the doc/code gate set had regressed (missing scripts,
+    # lost DEFERRED tables, hardcoded removed README, drifted prototypes).
+    gates = read(os.path.join(ROOT, "scripts", "check-doc-gates.sh"))
+    add("doc", "check-doc-pair-consistency.py present",
+        os.path.isfile(os.path.join(ROOT, "scripts", "check-doc-pair-consistency.py")), "")
+    add("doc", "enums DEFERRED table restored",
+        "DEFERRED = {" in read(os.path.join(ROOT, "scripts", "check-doc-enums.py")), "")
+    add("doc", "documented_files walks docs/ (root README removed)",
+        "os.walk" in read(os.path.join(ROOT, "scripts", "docgate_common.py")), "")
+    add("doc", "commands gate skips the '.' continuation token",
+        "if tg == '.':" in read(os.path.join(ROOT, "scripts", "check-doc-commands.py")), "")
+    add("doc", "signature gate decays arrays before stripping names",
+        "ARRAY_PARAM.match(p)" in read(os.path.join(ROOT, "scripts", "check-doc-signatures.py")), "")
+
     # SVE2 SHA-256: implemented but not dispatched (SP90).
     sve2 = read(os.path.join(SRC, "arm", "sve2_kernels.c"))
     add("SP90", "sve2 sha256 kernel present",
