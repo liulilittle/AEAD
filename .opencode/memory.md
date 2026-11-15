@@ -330,3 +330,14 @@
 - ㊿**补一一三 / 全量回归复核（轮 466）**：doc 门 17/17、native 70/70、覆盖门 7/7、
   aarch64 65/65+slhdsa 1/1、审计 26/26（4608ada）。教训：修复后必须重跑**全量**（含此前
   未跑的交叉/慢测），「部分绿」不等于「全绿」；审计脚本须覆盖每轮修复以防回归。
+
+- ㊿**补一一四 / MSVC 阶段实跑发现 3 处编译失败并修复（轮 472）**：
+  - **发现** [BASH:build-msvc.ps1 -RunTests]：MSVC 工具链本机可用（cl.exe 2022），阶段实跑揭示：
+    ① `aesni_aria.c` `__builtin_memcpy`（GCC 内建，MSVC 无）；② `aesni_camellia.c` `(short)0xff00/0xfefe`
+    触发 C4310（/WX 致命）；③ `aesni_seed.c` `(char)0xfc/0xf3/0xcf/0xff` 超 signed-char 范围触发 C4310。
+  - **修复** [WRITE:3 文件]：memcpy+string.h；cam_set1_epi16(int) 内联隔离窄化；等位模式负数常量。
+  - **自纠**：初版把 camellia 掩码改 `_mm_set1_epi32(0x00ff00ff)` **语义错误**（每 32 位重复），
+    `aesni_camellia` 测试 RED 自曝 → 回滚改内联函数；native ctest 恢复 **70/70**。
+  - **遗留**：`ctr_vaes512.c`（GCC 属性 + VAES512 内建）MSVC 不兼容，**需设计决策**（排除 or 移植），未修。
+  - **教训**：① 「环境限制」须先**实跑**（MSVC 本机可跑）；② 跨编译器窄化常量用**内联隔离**；
+    ③ 掩码改宽度（16→32）会破坏 broadcast 语义——测试是最好探针。

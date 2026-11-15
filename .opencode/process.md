@@ -773,3 +773,9 @@
     build-all 全阶段（含 s390x/MSVC）在本机可跑。
   - **矩阵** [BASH]：aarch64 推进至 slhdsa_be（cortex-a53 PASS）。
   - **下一步**：矩阵完成后跑全量 build-all（不 --no-msvc）验证 MSVC 阶段。
+
+- **轮次 472（自动续推）MSVC 阶段实跑 + 3 处修复**：
+  - **发现** [BASH:build-msvc.ps1]：aria/camellia/seed 三处 MSVC 编译失败。
+  - **修复** [WRITE:3 文件]：d98b53f。native 70/70、审计 26/26、doc 门 17/17。
+  - **自纠**：camellia 掩码改宽语义错误 → 测试 RED 自曝 → 回滚内联隔离。
+  - **遗留**：ctr_vaes512.c MSVC 不兼容（设计决策待定）。

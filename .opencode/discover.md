@@ -208,3 +208,9 @@
 - 症状：矩阵 22 组合中 1 个 FAIL(1)（aarch64/cortex-a72/auto）。
 - 证据：21/22 PASS；测试源码 :60-65 自载抢占污染可致假超限且均值差符号翻转＝非泄漏。
 - 判定：统计噪声（D-492 同型），非产品缺陷。
+
+## [D-472] MSVC 三处编译失败（轮 472 修复）
+- 症状：cl.exe /W4 /WX 下 aria(__builtin_memcpy)、camellia((short)常量 C4310)、seed((char)超范围 C4310) 失败。
+- 修复：memcpy+string.h；cam_set1_epi16(int) 隔离窄化；等位模式负数常量。native 70/70。
+- 自纠：camellia 掩码改 _mm_set1_epi32 语义错误，测试 RED 自曝后回滚。
+- 遗留：ctr_vaes512.c（VAES512+GCC 属性）MSVC 不兼容，待设计决策。
