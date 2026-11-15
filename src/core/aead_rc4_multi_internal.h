@@ -23,6 +23,13 @@ extern "C" {
  * `in` and `out` hold four contiguous lanes: lane r occupies bytes
  * [r*len, (r+1)*len).  Lane r's output equals aead_rc4_init_drop(key[r],
  * klen[r], 0) followed by aead_rc4_crypt on that lane's buffer.
+ *
+ * PRECONDITIONS (unchecked, internal caller contract):
+ *   - key[r] != NULL and klen[r] > 0 for every lane; klen[r] == 0 is a
+ *     division by zero in the KSA and is therefore forbidden.
+ *   - len == 0 is legal and writes nothing, but key/klen are still read.
+ *   - in != NULL and out != NULL when len > 0; in may equal out (in-place).
+ *   - Lanes must not overlap.
  */
 void aead_rc4_multi4_xor(const uint8_t *key[4], const size_t klen[4],
                          const uint8_t *in, size_t len, uint8_t *out);

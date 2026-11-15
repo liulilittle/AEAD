@@ -51,12 +51,16 @@ AEAD_TEST(rc4_multi4_matches_soft)
     }
     aead_rc4_multi4_xor(keys, klen, in4, sizeof(in), got);
 
-    /* Lane 0 must equal the portable stream for keys_text[0]. */
-    AEAD_CHECK(aead_rc4_init(&ctx, (const uint8_t *)keys_text[0],
-                             klen[0]) == AEAD_OK);
-    AEAD_CHECK(aead_rc4_crypt(&ctx, in, sizeof(in), ref) == AEAD_OK);
-    for (i = 0u; i < sizeof(in); i++) {
-        AEAD_CHECK_EQ_U64((uint64_t)got[i], (uint64_t)ref[i]);
+    /* Every lane must equal the portable stream for its own key, not just
+     * lane 0: this pins all four S-boxes. */
+    for (r = 0u; r < RC4_MULTI_LANES; r++) {
+        AEAD_CHECK(aead_rc4_init(&ctx, (const uint8_t *)keys_text[r],
+                                 klen[r]) == AEAD_OK);
+        AEAD_CHECK(aead_rc4_crypt(&ctx, in, sizeof(in), ref) == AEAD_OK);
+        for (i = 0u; i < sizeof(in); i++) {
+            AEAD_CHECK_EQ_U64((uint64_t)got[64u * r + i],
+                              (uint64_t)ref[i]);
+        }
     }
 }
 
@@ -96,6 +100,37 @@ AEAD_TEST(rc4_multi4_same_key_is_independent)
         }
     }
 }
+AEAD_TEST(rc4_multi_len_zero_is_noop)
+{
+    static const uint8_t key[4] = { 5u, 6u, 7u, 8u };
+    const size_t klen = 4u;
+    const uint8_t *keys[RC4_MULTI_LANES];
+    size_t kl[RC4_MULTI_LANES];
+    uint8_t out[RC4_MULTI_LANES];
+    uint8_t sentinel[RC4_MULTI_LANES];
+    uint64_t before;
+    uint64_t after;
+    unsigned r;
+
+    for (r = 0u; r < RC4_MULTI_LANES; r++) {
+        keys[r] = key;
+        kl[r] = klen;
+        sentinel[r] = (uint8_t)(0xA0u + r);
+        out[r] = sentinel[r];
+    }
+
+    before = aead_rc4_multi_calls();
+    /* len == 0 writes nothing and reads no input (in may be NULL). */
+    aead_rc4_multi4_xor(keys, kl, NULL, 0u, out);
+    after = aead_rc4_multi_calls();
+
+    /* The kernel body still ran (KSA for four lanes), so it counts. */
+    AEAD_CHECK_EQ_U64(after - before, 1u);
+    for (r = 0u; r < RC4_MULTI_LANES; r++) {
+        AEAD_CHECK_EQ_U64((uint64_t)out[r], (uint64_t)sentinel[r]);
+    }
+}
+
 AEAD_TEST(rc4_multi_calls_count_real_invocations)
 {
     static const uint8_t key[4] = { 9u, 8u, 7u, 6u };

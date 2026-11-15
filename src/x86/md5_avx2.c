@@ -40,8 +40,6 @@
  */
 #include <immintrin.h>
 
-#include <stdio.h>
-
 #include "../core/aead_md5_x4_internal.h"
 
 #include "../core/aead_internal.h"
@@ -200,7 +198,8 @@ void aead_md5_compress4_bulk(uint32_t st4[16], const uint8_t *data,
     size_t b;
 
     /* Counted once per invocation: the test pins +1 for a 1-block and a
-     * 4-block call alike, and a no-op call still ran the kernel body. */
+     * 4-block call alike, and a nblocks == 0 call counts as an invocation even
+     * though it compresses nothing. */
     g_md5_x4_calls++;
     for (b = 0u; b < nblocks; b++) {
         aead_md5x4_block4(st4, data + 256u * b);

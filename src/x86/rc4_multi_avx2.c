@@ -10,8 +10,10 @@
  * is instruction-level parallelism rather than width.
  *
  * The kernel therefore keeps four separate 256-byte S-boxes and four (i, j)
- * pairs, and interleaves them.  It is an internal batch entry point; the
- * single-stream path (aead_rc4_crypt) is unchanged.
+ * pairs.  The PRGA itself is byte-serial in every lane, so the speedup comes
+ * from four independent lanes sharing the instruction stream (ILP); only the
+ * KSA setup and the S-box fill are vectorised.  It is an internal batch entry
+ * point; the single-stream path (aead_rc4_crypt) is unchanged.
  *
  * Copyright waived (CC0-1.0).
  */
@@ -89,10 +91,10 @@ void aead_rc4_multi4_xor(const uint8_t *key[4], const size_t klen[4],
     }
 
     /*
-     * Four contiguous lanes: lane r owns in[r*len .. (r+1)*len).  The PRGA is
-     * serial within a lane, so each lane is generated in its own run; the
-     * lanes are independent and could be interleaved, but the contiguous
-     * layout keeps the stores coalesced.
+     * Four contiguous lanes: lane r owns in[r*len .. (r+1)*len).  Each lane's
+     * PRGA is serial and runs in its own pass; the passes are independent, so
+     * the compiler may software-pipeline them.  The contiguous layout keeps the
+     * stores coalesced.
      */
     for (k = 0u; k < 4u; k++) {
         uint8_t *o = out + len * k;

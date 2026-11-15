@@ -12,10 +12,12 @@
  *     the portable kernel state word for word;
  *   - multi-block batches (nblocks > 1) and nblocks == 0 (no crash, no state
  *     change);
- *   - gating: with AEAD_FORCE_BACKEND=soft (or any non-AVX2 tier) the counter
- *     stays 0, i.e. the vector kernel never executes;
- *   - when the AVX2 lane is not gated off, the kernel really runs and the
- *     counter goes up by exactly the number of invocations.
+ *   - when the kernel is invoked, the counter goes up by exactly 1 per
+ *     invocation (including a nblocks == 0 no-op).
+ *
+ *   There is deliberately NO "digest layer with backend X leaves the counter
+ *   at 0" test: the digest layer does not call this kernel (see the gating
+ *   note at the bottom), so such an assertion would be vacuously true.
  *
  * Copyright waived (CC0-1.0).
  */
@@ -294,29 +296,12 @@ AEAD_TEST(md5_x4_calls_count_real_invocations)
 }
 
 /*
- * Gated-off run: when AEAD_FORCE_BACKEND selects a tier whose table is not the
- * AVX2 one, the digest layer uses the portable kernel, so the vector kernel's
- * counter must stay 0 even though a real MD5 digest is computed.  When nothing
- * (or the AVX2 tier) is forced, the counter is irrelevant here -- this test
- * only asserts the OFF direction, which is the one that can be wrong.
+ * Gating note (round 458, review I2): aead_md5_compress4_bulk is NOT wired
+ * into aead_md5()'s dispatch (digest_api.c:468 aead_md5_compress_impl ignores
+ * `impl`), so no backend selection can make the digest layer call this kernel.
+ * A test asserting "digest with backend X leaves the counter at 0" would be
+ * vacuously true under every backend -- it cannot fail, so it proves nothing.
+ * Such an assertion is forbidden (C1-C3: no test that cannot fail).  The
+ * kernel's execution count is therefore pinned only where the kernel is
+ * actually invoked: md5_x4_calls_count_real_invocations above.
  */
-AEAD_TEST(md5_x4_gated_off_keeps_calls_zero)
-{
-    static const uint8_t msg[32] = "gated-off-md5-digest-layer-path";
-    uint8_t out[16];
-    size_t out_len = 0u;
-    const char *forced = aead_test_forced_backend();
-
-    aead_md5_x4_reset_calls();
-
-    AEAD_CHECK(aead_md5(msg, sizeof(msg), out) == AEAD_OK);
-    (void)out_len;
-
-    if (forced != NULL && forced[0] != '\0'
-        && strcmp(forced, "avx2") != 0 && strcmp(forced, "auto") != 0) {
-        AEAD_CHECK_EQ_U64(aead_md5_x4_calls(), 0u);
-    } else {
-        /* No gate or the AVX2 tier itself: nothing to assert about gating. */
-        AEAD_CHECK(1);
-    }
-}
