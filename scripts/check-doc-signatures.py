@@ -27,23 +27,25 @@ for fn in sorted(os.listdir(HDR)):
         macros[m.group(1)] = int(m.group(2))
 
 # name followed by optional [..] before a top-level separator
-NAME_TAIL = re.compile(r'\b([a-z_][a-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?$')
-NAME_TAIL_MID = re.compile(r'\b([a-z_][a-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?(?=,)')
+NAME_TAIL = re.compile(r'\b([a-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?$')
+NAME_TAIL_MID = re.compile(r'\b([a-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\]\s*)?(?=,)')
 ARRAY_PARAM = re.compile(r'^(.*?)(\s*[A-Za-z_][A-Za-z0-9_]*\s*\[[^\]]*\])$')
-
 
 def canon_param(p):
     p = re.sub(r'/\*.*?\*/', ' ', p, flags=re.S)
     p = re.sub(r'\s+', ' ', p).strip()
+    # array-decay first: "const uint8_t x[32]" -> "const uint8_t *".  The
+    # declarator's name is part of the array syntax, so it must be rewritten
+    # before the name-stripping regexes (which would otherwise eat "uint8_t"
+    # as a trailing identifier and leave "const").
+    m = ARRAY_PARAM.match(p)
+    if m:
+        p = m.group(1).strip() + ' *'
+        return re.sub(r'\s+', ' ', p).strip()
     p = NAME_TAIL.sub('', p)
     p = NAME_TAIL_MID.sub('', p)
     p = re.sub(r'\b([A-Z][A-Z0-9_]{3,})\b',
                lambda m: str(macros.get(m.group(1), m.group(1))), p)
-    # array-decay: "const uint8_t x[32]" -> "const uint8_t *"
-    m = ARRAY_PARAM.match(p)
-    if m:
-        base = m.group(1).strip()
-        p = base + ' *'
     p = p.replace(' ,', ',').replace('( ', '(').replace(' )', ')')
     return re.sub(r'\s+', ' ', p).strip()
 

@@ -131,8 +131,8 @@ TLS 以 `ECDSA-Sig-Value ::= SEQUENCE { INTEGER r, INTEGER s }` 携带 ECDSA 签
 ## 点编码
 
 ```c
-aead_status aead_ecc_point_compress  (aead_ecc_curve c, const uint8_t *pub, uint8_t *out, size_t *out_len);
-aead_status aead_ecc_point_decompress(aead_ecc_curve c, const uint8_t *in, size_t in_len, uint8_t *pub);
+aead_status aead_ecc_point_compress  (aead_ecc_curve c, const uint8_t *pub, uint8_t *compressed, size_t compressed_cap, size_t *compressed_len);
+aead_status aead_ecc_point_decompress(aead_ecc_curve c, const uint8_t *compressed, size_t compressed_len, uint8_t *pub, size_t pub_cap);
 aead_status aead_ecc_pub_check       (aead_ecc_curve c, const uint8_t *pub);
 ```
 

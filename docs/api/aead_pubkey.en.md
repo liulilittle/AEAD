@@ -80,7 +80,8 @@ aead_status aead_rsa_v15_encrypt      (const aead_rsa_pub  *pub, const uint8_t *
 aead_status aead_rsa_v15_decrypt      (const aead_rsa_priv *priv, const uint8_t *ct, size_t ct_len,
                                        uint8_t *out, size_t out_cap, size_t *out_len);
 aead_status aead_rsa_v15_encrypt_seed (const aead_rsa_pub  *pub, const uint8_t *msg, size_t msg_len,
-                                       const uint8_t *seed, uint8_t *out, size_t out_cap, size_t *out_len);
+                                       const uint8_t *seed, size_t seed_len,
+                                       uint8_t *out, size_t out_cap, size_t *out_len);
 ```
 
 | Item | Description |
@@ -185,14 +186,14 @@ typedef enum aead_rsa_format {
 Eight functions pair `{priv,pub}` × `{to,from}` × `{der,pem}`:
 
 ```c
-aead_status aead_rsa_priv_to_der  (const aead_rsa_priv *priv, aead_rsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
-aead_status aead_rsa_priv_from_der(aead_rsa_priv *priv, aead_rsa_format, const uint8_t *der, size_t der_len);
-aead_status aead_rsa_pub_to_der   (const aead_rsa_pub  *pub,  aead_rsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
-aead_status aead_rsa_pub_from_der (aead_rsa_pub  *pub,  aead_rsa_format, const uint8_t *der, size_t der_len);
-aead_status aead_rsa_priv_to_pem  (const aead_rsa_priv *priv, aead_rsa_format, char *out, size_t out_cap, size_t *out_len);
-aead_status aead_rsa_priv_from_pem(aead_rsa_priv *priv, aead_rsa_format, const char *pem);
-aead_status aead_rsa_pub_to_pem   (const aead_rsa_pub  *pub,  aead_rsa_format, char *out, size_t out_cap, size_t *out_len);
-aead_status aead_rsa_pub_from_pem (aead_rsa_pub  *pub,  aead_rsa_format, const char *pem);
+aead_status aead_rsa_priv_to_der  (const aead_rsa_priv *priv, aead_rsa_format format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_rsa_priv_from_der(aead_rsa_priv *priv, aead_rsa_format format, const uint8_t *der, size_t der_len);
+aead_status aead_rsa_pub_to_der   (const aead_rsa_pub  *pub,  aead_rsa_format format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_rsa_pub_from_der (aead_rsa_pub  *pub,  aead_rsa_format format, const uint8_t *der, size_t der_len);
+aead_status aead_rsa_priv_to_pem  (const aead_rsa_priv *priv, aead_rsa_format format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_rsa_priv_from_pem(aead_rsa_priv *priv, aead_rsa_format format, const char *pem);
+aead_status aead_rsa_pub_to_pem   (const aead_rsa_pub  *pub,  aead_rsa_format format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_rsa_pub_from_pem (aead_rsa_pub  *pub,  aead_rsa_format format, const char *pem);
 ```
 
 | Item | Description |
@@ -237,7 +238,7 @@ aead_status aead_dsa_verify_digest(const aead_dsa_pub  *pub,  aead_hash_alg hash
                                    const uint8_t *sig, size_t sig_len);
 aead_status aead_dsa_k_rfc6979    (const aead_dsa_priv *priv, aead_hash_alg hash,
                                    const uint8_t *digest, size_t digest_len,
-                                   uint8_t *k, size_t *k_len);
+                                   uint8_t *k, size_t k_cap, size_t *k_len);
 ```
 
 | Item | Description |
@@ -261,14 +262,14 @@ typedef enum aead_dsa_format {
 Eight functions pair `{priv,pub}` × `{to,from}` × `{der,pem}`:
 
 ```c
-aead_status aead_dsa_priv_to_der  (const aead_dsa_priv *priv, aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
-aead_status aead_dsa_priv_from_der(aead_dsa_priv *priv, aead_dsa_format, const uint8_t *der, size_t der_len);
-aead_status aead_dsa_pub_to_der   (const aead_dsa_pub  *pub,  aead_dsa_format, uint8_t *out, size_t out_cap, size_t *out_len);
-aead_status aead_dsa_pub_from_der (aead_dsa_pub  *pub,  aead_dsa_format, const uint8_t *der, size_t der_len);
-aead_status aead_dsa_priv_to_pem  (const aead_dsa_priv *priv, aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
-aead_status aead_dsa_priv_from_pem(aead_dsa_priv *priv, aead_dsa_format, const char *pem);
-aead_status aead_dsa_pub_to_pem   (const aead_dsa_pub  *pub,  aead_dsa_format, char *out, size_t out_cap, size_t *out_len);
-aead_status aead_dsa_pub_from_pem (aead_dsa_pub  *pub,  aead_dsa_format, const char *pem);
+aead_status aead_dsa_priv_to_der  (const aead_dsa_priv *priv, aead_dsa_format format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_der(aead_dsa_priv *priv, aead_dsa_format format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_pub_to_der   (const aead_dsa_pub  *pub,  aead_dsa_format format, uint8_t *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_der (aead_dsa_pub  *pub,  aead_dsa_format format, const uint8_t *der, size_t der_len);
+aead_status aead_dsa_priv_to_pem  (const aead_dsa_priv *priv, aead_dsa_format format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_priv_from_pem(aead_dsa_priv *priv, aead_dsa_format format, const char *pem);
+aead_status aead_dsa_pub_to_pem   (const aead_dsa_pub  *pub,  aead_dsa_format format, char *out, size_t out_cap, size_t *out_len);
+aead_status aead_dsa_pub_from_pem (aead_dsa_pub  *pub,  aead_dsa_format format, const char *pem);
 ```
 
 | Item | Description |
