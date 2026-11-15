@@ -60,6 +60,15 @@ if(AEAD_ARCH_X86_64)
         "${CMAKE_SOURCE_DIR}/src/x86"
         "${CMAKE_SOURCE_DIR}/tests")
 
+    # RC4 4-stream (AVX2): byte-identity with the portable RC4, same-key
+    # independence, and gate/execution-count assertions on the kernel counter.
+    aead_add_test(rc4_multi test_rc4_multi.c)
+
+    target_include_directories(test_rc4_multi PRIVATE
+        "${CMAKE_SOURCE_DIR}/src/core"
+        "${CMAKE_SOURCE_DIR}/src/x86"
+        "${CMAKE_SOURCE_DIR}/tests")
+
     # TSC cycles/byte for every backend.  Not registered with CTest: it takes
     # seconds and its numbers are only meaningful on an idle machine.
     add_executable(bench_x86 bench_x86.c)
