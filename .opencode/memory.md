@@ -303,3 +303,15 @@
   - **教训**：① db 恢复脚本可能是**乱序分片**（py_compile 过≠可运行，须实跑）；
     ② 门禁「PASS」历史（SP261/263/269/270 报告）与当前树状态可脱节，须实跑复核；
     ③ 单一事实源（docgate_common）被多处硬编码覆盖后，路径变更会同时击倒多门。
+
+- ㊿**补一一一 / 恢复 SP286 内部注释覆盖门 + 补 7 处缺失注释（轮 464）**：
+  - **发现** [BASH:check-internal-comments.py]：门为 SP286 前旧版（逐行、`{` 须同行）→ 仅计 13/56，
+    整类未覆盖函数不可见；真实树缺 SP286 已定案的 7 处注释。
+  - **恢复语义**：签名可跨行；walk 跳过体/指令；家族成员间空行合法（SP286）。
+  - **补注释** [WRITE:aead_internal.h hdr_init/hdr_valid/store_be32 家族、aead_atomic.h load/store_u32、
+    aead_ghash_vp_internal.h powers_init/powers32_init] → 56 total / 0 uncovered PASS。
+  - **门缺陷自纠**：初版体块把家族中间注释也覆盖（去注释不红）→ 改为覆盖止于注释 + 紧邻体规则。
+  - **证据**：变异 M1（去 load_be32 家族注释）RED→RESTORE GREEN **PROVEN**；
+    C0 0/0；ctest 70/70；70a3a0a。
+  - **教训**：① 「门 PASS」可能因门**盲区**（只扫 13/56）而非树达标；必须核对门的**扫描总数**；
+    ② 家族覆盖规则若把成员自己的注释吞掉，删注释将永不报警（M1 自曝）。

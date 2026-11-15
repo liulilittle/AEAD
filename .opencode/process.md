@@ -714,3 +714,10 @@
   - **验证** [BASH]：14/17 门 PASS；变异 M1/M2/M3 全 GREEN→RED→GREEN PROVEN；C0 py_compile+bash -n 0。
   - **证据**：23cfbb2。
   - **诚实边界**：internal-comments(9)/signatures(40) 为真实门报告，未在本轮修复（范围大，下轮）。
+
+- **轮次 464（自动续推）SP286 内部注释门恢复 + 补注释**：
+  - **发现** [BASH]：门旧版仅计 13/56；真实缺 7 处注释。
+  - **修复** [WRITE:门 + 3 头文件 7 处注释]：56/0 PASS。
+  - **门缺陷自纠**：体块吞注释 → 修正（M1 自曝）。
+  - **验证** [BASH]：M1 GREEN→RED→GREEN PROVEN；C0 0/0；ctest 70/70。70a3a0a。
+  - **诚实边界**：signatures 40 处漂移未修（下轮）；qemu/真硅片未验证。
