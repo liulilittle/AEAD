@@ -1288,6 +1288,15 @@
   - 偏差自纠：2 项——① ratio 方向（轮 443 已纠）；② cpb 比与吞吐比混用（本轮纠正）。
   - 诚实边界：R12 摘要族字面未达成（SHA-512/SHA3 等更慢，为架构性/接线决策）；接线/实现/需求修订须用户决策（G1）；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 445（自动续推）SHA3 AVX-512/BMI 接线验证（用户决策）**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000 + git 干净（d65882c）。用户决策「接线 SHA3 AVX-512/BMI 内核」。
+  - **核实** [BASH:impl_map.py + impl_sel.py + supported.py:输出]：接线**已存在**——`digest_api.c:1258` 分派 + `:216-249` auto 选择 + `:201` auto 排除 AVX512 + `:166-173` BMI 支持。
+  - **运行时实测** [BASH:pick_probe2.sh:输出]：本机（AVX512F/VL/BW+BMI1/BMI2）`pick_impl` → **impl=5 (bmi)**（SHA3-256/512、SHAKE128）。
+  - **性能实测** [BASH:run_bench.sh + run_bench2.sh:输出]：SHA3-256 auto(BMI) 4.07 vs avx512 5.41 vs soft 4.71 cpb；SHAKE128 3.18 vs 4.78 vs 3.78 → **BMI 全面优于 AVX-512**（与 `digest_api.c:190-199` 论证一致）。soft override 下 SHA-1/SHA-256 慢 6-10x（无 SHANI）→ auto 选择对 R12 关键。
+  - **产出** [WRITE:docs/reports/SHA3-BACKEND-WIRING.md]：接线现状 + 运行时选择 + 三口径性能表 + 结论（BMI 已生效；AVX-512 排除经实测确认；真慢路径为 SHA-512 串行链）。
+  - **变异测试**：本轮无被测实现改动（接线验证），不适用；既有 KAT 覆盖 BMI 路径。
+  - 偏差自纠：1 项——**提问失真**（轮 444 报告照搬「不接线」结论，未区分「编译未接线/未分派/auto 排除可覆盖」；实际 AVX-512 可经 `AEAD_DIGEST_BACKEND=avx512` 覆盖）。
+  - 诚实边界：实测为本机 Zen 4 TSC（非真硅片）；AVX-512 批量场景未验证（单流 API 无法表达）；SHA-512 族 0.72x 为架构性；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
