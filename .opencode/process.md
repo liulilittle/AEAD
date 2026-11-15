@@ -1333,3 +1333,9 @@
   - **进度观察** [BASH:git status]：`tests/x86/test_md5_x4.c` 已出现、`tests/x86/CMakeLists.txt` 已改（子代理产出中）。
   - **偏差自纠**：无。
   - 诚实边界：Task 1 未完成前不评其实现；等待其报告后复核。
+
+- **轮次 450（自动续推）Task 1 二次异常恢复**：get_goal 确认子代理 idle/pending=false，**无报告**（第二次 provider 中断）。
+  - **进度核实** [BASH:git status + read test_md5_x4.c:1-60]：测试 293 行完整（RFC 1321 KAT + 多块 + nblocks=0 + 门控/计数）、头文件完整、CMakeLists 已改；**缺 `src/x86/md5_avx2.c`**（RED 已确认 undefined references）。
+  - **处置**：经 prompt 二次恢复（title「继续 MD5 x4 内核」；只补内核+构建+变异+提交+报告，不重写已完成部分）。
+  - **偏差自纠**：无（按调度条款恢复）。
+  - 诚实边界：两次 provider 中断已记录未换模型；Task 1 未完成前不评其实现。
