@@ -705,3 +705,12 @@
   - **修复** [WRITE:scripts/qemu-cross-suite.sh]：增分支 + selftest 用例改真实格式。
   - **验证** [BASH:selftest] 6/6 PASS；[BASH:w462_mut.py] GREEN→RED→GREEN PROVEN。c407bcb。
   - **诚实边界**：真实 qemu 交叉运行未在本轮重跑（仅 verdict 逻辑层验证）。
+
+- **轮次 463（自动续推）doc 门禁四坏门恢复**：
+  - **发现** [BASH:check-doc-gates.sh + w463_pergate.sh]：pair-consistency 缺失、enums 无 DEFERRED、
+    api-comments 旧版、4 门硬编码根 README.md、commands 丢 `.` 跳过。
+  - **修复** [WRITE:7 脚本 + 1 文档]：db 分片恢复 3 门 + docgate_common 改 docs/ 递归 + commands `.` 跳过
+    + zh 笔误 `aeada_`→`aead_`。
+  - **验证** [BASH]：14/17 门 PASS；变异 M1/M2/M3 全 GREEN→RED→GREEN PROVEN；C0 py_compile+bash -n 0。
+  - **证据**：23cfbb2。
+  - **诚实边界**：internal-comments(9)/signatures(40) 为真实门报告，未在本轮修复（范围大，下轮）。

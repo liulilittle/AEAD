@@ -169,3 +169,11 @@
   selftest 期望 `zero tests` 子串（verdict 从不产生）。
 - 修复：verdict 增 0 测试分支；夹具改真实格式。证据：selftest 6/6 PASS + 变异 PROVEN；c407bcb。
 - 教训：selftest FAIL 即缺陷信号；判定须覆盖真实工具全部输出形态（含 rc=0 的 0 测试）。
+
+## [D-463] doc 门禁四坏门（轮 463 修复）
+- 症状：check-doc-gates.sh 5 项不可用/FAIL（FileNotFoundError、缺失文件、无 DEFERRED、旧版正则、`.` 假阳）。
+- 根因：① db 恢复副本乱序；② 恢复树为 SP263/269/270/284 前版本；③ 根 README 拆分后硬编码未跟随；
+  ④ SP250 的 `.` 跳过在恢复中丢失。
+- 修复：db 完整分片恢复 3 门 + docgate_common 递归 docs/ + commands `.` 跳过 + zh 笔误。
+- 证据：变异 M1/M2/M3 PROVEN；23cfbb2。
+- 教训：db 恢复脚本须**实跑**验证（py_compile≠可运行）；硬编码路径是多点故障源。

@@ -286,3 +286,20 @@
     sha `76fba941e9396affc26a48e5cf6a76784cf938688bdb8643178ccaf7745f358c`/229L。
   - **教训**：① 「selftest FAIL」本身即缺陷信号，须逐个跑全部脚本 selftest（轮 461 前从未跑）；
     ② 判定分支须覆盖真实工具的全部输出形态（0 测试 rc=0 是反直觉形态）；③ 夹具须用真实格式。
+
+- ㊿**补一一〇 / doc 门禁四坏门恢复（轮 463）**：
+  - **发现** [BASH:check-doc-gates.sh]：17 门中 5 项不可用/FAIL。
+  - **① pair-consistency 缺失**：列在 GATES 但 `scripts/` 无此文件（db 恢复副本乱序不可编译）；
+    从 db READ 分片 `prt_1c420f93…`（1-93 完整）恢复 → PASS 36 对，并抓到真实笔误
+    `aead_chacha20.zh.md` 的 `aeada_chacha20_ctx`（已修）。
+  - **② enums DEFERRED 丢失**（SP263/SP281 定案：zh 刻意省略 `aead_tls_hs_state`）；
+    db 分片 `prt_1c3ba683…`（1-168）恢复 → PASS 5 枚举 0 不对称。
+  - **③ api-comments 旧版**（缺 SP284 多行支持）；db 分片 `prt_1c3a4999…`（1-178）恢复 → PASS。
+  - **④ 根 README.md 不存在**（已拆 `docs/README.en.md`/`.zh.md`）：`docgate_common` + args/values/commands
+    硬编码根路径 → FileNotFoundError；改为从 docs/ 递归扫描（覆盖两 README）。
+  - **⑤ commands 丢 SP250 的 `.` 跳过**（`--target` 跨行抓取 `cd` 续行的 `.`）；已恢复。
+  - **证据**：变异 M1（重插笔误）/M2（去 `.` 跳过）/M3（清空 DEFERRED）全 RED→GREEN PROVEN；
+    23cfbb2。**剩余真实门报告**：internal-comments 9 未覆盖、signatures 40 不匹配（下一轮）。
+  - **教训**：① db 恢复脚本可能是**乱序分片**（py_compile 过≠可运行，须实跑）；
+    ② 门禁「PASS」历史（SP261/263/269/270 报告）与当前树状态可脱节，须实跑复核；
+    ③ 单一事实源（docgate_common）被多处硬编码覆盖后，路径变更会同时击倒多门。
