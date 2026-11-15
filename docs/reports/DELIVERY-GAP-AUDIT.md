@@ -18,8 +18,8 @@
 
 | # | 缺口 | 性质 | 依据 |
 | --- | --- | --- | --- |
-| 29 | MD5 单流无真 ISA 加速 | **算法性 + 实现缺口**（串行依赖链；x4/x8 多消息内核从未存在） | `delivery.md` #29；`md5_soft.c` 无 SIMD |
-| 33 | `aead_rc4_multi_xor_avx2/_neon` 无调用者 | **实现缺口**（多流 RC4 内核不存在于本树） | `delivery.md` #33；`src/soft/rc4_soft.c` 仅单流 |
+| 29 | MD5 单流无真 ISA 加速 | **已新增内部批量内核**（2026-11-15）：`src/x86/md5_avx2.c` 4 路并行（RFC 1321），测试 `tests/x86/test_md5_x4.c` 4/4；**单流默认路径仍不接**（收益限批量） | `delivery.md` #29；fd1a66b |
+| 33 | `aead_rc4_multi_xor_avx2/_neon` 无调用者 | **已新增内部批量内核**（2026-11-15）：`src/x86/rc4_multi_avx2.c` 4 流并行，测试 `tests/x86/test_rc4_multi.c` 3/3；**单流默认路径仍不接** | `delivery.md` #33；58df8bc |
 | 35 | RISC-V SHA-256（Zknh）性能未测 | 环境限制（无真机；指令数 2.04x 已测） | `delivery.md` #35 |
 | 4 | s390x AES/GHASH CPACF 动态未验证 | 环境限制（需 z13+ 真机） | `delivery.md` #4 |
 | 16 | SVE2 真机负控缺失 | 环境限制（需无 SVE2 AArch64 真机） | `delivery.md` #16 |
