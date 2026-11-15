@@ -207,3 +207,9 @@
 - ㊿**补一〇一 / 交付缺口清点（轮 446）**：依据 delivery.md §7（db 恢复）+ 当前树核实：① **未接线**（内核在、未分派：SVE2 SHA-256、BLAKE2 AVX2）；② **未实现**（内核不存在：MD5 x4/x8 多消息、RC4 multi_xor；db 无源码）；③ **环境限制**（#4 s390x CPACF、#13 ARM 性能、#16 SVE2 负控、#35 RISC-V 性能）。偏差（已纠正）：WSL 中 db 路径引号误创建空文件（已删）；轮 444 混用「未接线/未实现」。经验：① 缺口必须三分（未接线/未实现/环境限制），混用导致错误修复路径；② WSL 中 Windows 反斜杠路径须用单引号包裹（否则被 shell 当文件名创建）；③ 「恢复」与「新增功能」界限须明确（MD5/RC4 多流属新增，需扩冻结 API）。
 
 - ㊿**补一〇二 / MD5 x4 + RC4 multi 启动（轮 447）**：用户批准「同时新增」（G1 边界：属新增功能非恢复）；brainstorming 设计获批；writing-plans 计划获批（子代理驱动）。SDD 工作区 `.superpowers/sdd/2026-11-15-md5-x4-rc4-multi/`；preflight 无冲突。Task 1 后台派发（BASE=e343da8）。另产出 `scripts/audit_delivery_gaps.py`（11 检查 + 变异 RED→GREEN）。经验：① 性能类新功能先核实收益来源（RC4 PRGA 串行→单流不可向量化，仅多上下文并行）；② 计划阶段明确「不接入单流默认路径」避免死内核（delivery.md #33 根因）；③ 子代理派发须附精确 brief（签名/测试/变异），控制者不做实现。
+
+- ㊿**补一〇三 / MD5 x4 + RC4 multi 内核完成（轮 451-457）**：
+  - Task1（fd1a66b）：`src/x86/md5_avx2.c` 4 lane（lane 交错 `data+b*256+r*64`）；T[29] 笔误修复（fcefa3f8）；4/4。
+  - Task2（58df8bc）：`src/x86/rc4_multi_avx2.c` 4 流（lane 连续 `in[r*len]`）；3/3。
+  - Task3（fe529b8）：native 70/70 + aarch64 66/66；审计 13/13。
+  - **教训**：① 密码内核**必须先建独立权威参考**（hashlib/RFC 伪代码）再实现，否则在错误前提上反复试错；② 宏 `(x)|~(z)` 的实参约定须逐条 AST 提取（库 F4 于 (c,d,a) 为 `c|~a`）；③ 头文件布局语义须与测试一致；④ 编译失败时旧 .o 会残留，须删 .o 强制重编。
