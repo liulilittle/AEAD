@@ -679,3 +679,13 @@
   - **回归** [BASH:run_sp241_checks.sh]：rc=0 ALL SP241 CHECKS GREEN（4/4 + 320 SVE + 变异 RED→GREEN + native 70/70 + SUMMARY: PASS）。
   - **偏差自纠**：① 首跑链 STEP2 因 9p 时钟偏移误报 warning→重建后消失（非产品缺陷，未改链）；② 曾拟回灌长链，实跑 preflight 5 项 STOP 证伪，改为版本声明。
   - **诚实边界**：live 链为短链（缺 32 项加固），长链仅存 backups；sp287/sp292 对现树 RED 已定性声明；真硅片类仍未验证。
+
+- **轮次 460（自动续推）digest 档层回归发现 + MD5 AVX2 档恢复**：
+  - **发现** [BASH:grep/diff impl ids]：当前树 6 档 vs 事故前 11 档；MD5_AVX2 缺失
+    （`delivery.md:240` 声明已接线）。产出 `docs/reports/DIGEST-TIER-REGRESSION.md`（65309cc）。
+  - **T1** [WRITE:src/core/aead_md5_avx2_internal.h + md5_avx2.c 单流内核 + 档接线 + 测试]：
+    auto 选定 md5-avx2；native 70/70、aarch64 66/66；变异 RED→GREEN byte-identical。6d209b7。
+  - **T2-T4**：BLAKE2/S390X/PPC/RISCV 四档判定为不可恢复（无源码/无封装/权威判负收益），
+    记入缺口表；审计脚本 13→17 检查全绿（f7b0a50）。
+  - **偏差自纠**：① 初版单流内核跨块携带轮转工作变量 → 每块重载修复；② 零块测试误用非 NULL 数据。
+  - **诚实边界**：s390x/PPC/RISC-V 档本机不可执行验证；MD5 内核为按权威描述重建（非逐字）。
