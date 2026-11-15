@@ -237,3 +237,12 @@
 - `sp241-recovery/test_arm_sve2_sha256.c` = `4a8a5fc0d279bee5b5c4f005ce61b6133ccd26775fde58daf0be196019497f00`
 - `.opencode/tmp/sp287/sp287_check.py` = `70568cf8762803f39a49dca3757049915380ce128bde3c7a41045dec5ac52c54`
 - 说明：`mem_hash_anchor.py` 只认 full64；历史 8/16-hex 声明为历史，不作现行校验。
+
+- ㊿**补一〇六 / W8 校验器版本错配定性（轮 459）**：
+  - `sp287_check.py`(37 条)与 `sp292_manifest.py` 描述 **2026-11-13 长链**；轮 351 树恢复时链被
+    适配现树的**短链**替换（toolchain `scripts/toolchains/`→`cmake/`、apply 换两阶段版、test.c 换
+    harness、CMake 锚点变更），长链仅存 backups。两校验器对现树结构性 RED（sp287 DRIFT=32、
+    sp292 orphan/dup），**非产品缺陷**；已在 README §9 显式声明适用版本。
+  - **禁止**为让旧校验器变绿而回灌长链（实跑 preflight 5 项 STOP 已证伪）。
+  - **教训**：校验器与资产**同版本**才有效；资产换代时必须同步校验器或显式冻结适用范围，
+    否则「长期校验器」变假红噪音，掩盖真漂移（本轮 anchor RED(4) 反而是真漂移，幸而未一并误判）。
