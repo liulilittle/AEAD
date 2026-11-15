@@ -89,6 +89,14 @@ verdict() {
     pct=$(printf '%s\n' "$out" \
         | sed -n 's/^ *\([0-9][0-9]*\)% tests passed.*$/\1/p' | tail -1)
     if [ -z "$total" ] || [ -z "$pct" ]; then
+        # ctest reports an empty suite as "No tests were found!!!" with rc=0
+        # (verified: ctest 3.28.3, a configured tree with zero add_test calls).
+        # That is a zero-test run, not a malformed log -- say so instead of
+        # misreporting it as a missing summary (round 462).
+        if printf '%s\n' "$out" | grep -q 'No tests were found'; then
+            echo "RESULT: FAIL -- $arch: zero tests were executed (ctest reported 'No tests were found')" >&2
+            return 1
+        fi
         echo "RESULT: FAIL -- $arch: the run produced no CTest summary" >&2
         return 1
     fi
@@ -131,7 +139,8 @@ if [ "$SELFTEST" -eq 1 ]; then
     st_case rc-nonzero-100pct 1 'RESULT: FAIL' 8 \
         '100% tests passed, 0 tests failed out of 98'
     st_case zero-tests 1 'zero tests' 0 \
-        '0 tests failed out of 0'
+        'Test project /tmp/nowhere
+No tests were found!!!'
     st_case no-summary 1 'no CTest summary' 0 \
         'Test project /tmp/nowhere'
     st_case partial-pct 1 'RESULT: FAIL' 0 \
