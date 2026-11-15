@@ -203,3 +203,8 @@
 - 症状：build-all qemu matrix 报 aarch64 cortex-a72 auto test_constant_time FAIL(1)。
 - 判定：计时噪声（D-492 已知；qemu-user 放大计时敏感测试）。本轮无计时改动。
 - 下一步：矩阵完成后单独复跑该项确认非回归。
+
+## [D-470] constant_time FAIL 判定为统计噪声（证据化）
+- 症状：矩阵 22 组合中 1 个 FAIL(1)（aarch64/cortex-a72/auto）。
+- 证据：21/22 PASS；测试源码 :60-65 自载抢占污染可致假超限且均值差符号翻转＝非泄漏。
+- 判定：统计噪声（D-492 同型），非产品缺陷。

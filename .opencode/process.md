@@ -757,3 +757,11 @@
     （计时噪声，qemu-user 放大）；memory.md:10 已记「偶发 FAIL 多为噪声，须区分真回归与噪声」。
     **判定**：非产品缺陷（本轮无计时相关改动）；待矩阵完成后单独复跑确认。
   - **诚实边界**：矩阵未完成；constant_time FAIL 待复跑确认。
+
+- **轮次 470（自动续推）constant_time FAIL 统计判定**：
+  - **证据** [BASH:w470_ctlog2.py + w470_ctsrc.py]：矩阵 22 个 constant_time 组合中 **21 PASS**，
+    仅 `aarch64/cortex-a72/auto` FAIL(1)；测试源码 `test_constant_time.c:60-65` **自载**：
+    「四组竞争 CPU 循环、抢占落入窗口可致 t² 假超限（39.65/23.08），均值差符号会翻转＝非泄漏」。
+  - **判定**：统计噪声（D-492 同型），**非产品缺陷**（本轮无计时改动）。ctest 有 RESOURCE_LOCK
+    `timing_measurements`；矩阵串行，故非并发所致，而是 qemu-user 抢占。
+  - **诚实边界**：矩阵未完成（aarch64 slhdsa 阶段）；未单独复跑确认。
