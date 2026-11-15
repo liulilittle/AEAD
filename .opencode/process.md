@@ -1305,6 +1305,16 @@
   - **变异测试**：本轮无被测实现改动（清点），不适用。
   - 诚实边界：delivery.md 为 db 恢复的事故前快照；MD5/RC4 多流实现属**新功能**（非恢复）且需扩冻结 API；真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
 
+- **轮次 447（自动续推）MD5 x4 / RC4 multi 新功能启动（brainstorming→writing-plans→SDD）**：W1 四文件 + git e343da8。
+  - **用户决策 1**（question）：「同时新增 MD5 x4 + RC4 multi 内核」（G1 边界确认）。
+  - **brainstorming**：设计文档 [WRITE:docs/superpowers/specs/2026-11-15-md5-x4-rc4-multi-design.md]（内部内核，不扩公开 API；含 RC4 PRGA 串行依赖风险）。用户批准（question）。
+  - **writing-plans**：计划 [WRITE:docs/superpowers/plans/2026-11-15-md5-x4-rc4-multi.md]（3 任务 TDD）；用户选「子代理驱动」。
+  - **SDD 启动**：工作区 `.superpowers/sdd/2026-11-15-md5-x4-rc4-multi/`；ledger `progress.md`；preflight 冲突扫描 **无冲突**（BASH:ls 六个目标文件均 No such file）。
+  - **派发**：Task 1 后台子代理 `ses_e22652d87ffezRx5fpE4LtQdd5`（MD5 x4 内核 + 常驻测试；BASE=e343da8）。
+  - **另一产出** [WRITE:scripts/audit_delivery_gaps.py]（11 检查全绿；变异 RED→GREEN byte-identical）——可复跑缺口核对。
+  - **偏差自纠**：无（本轮为流程推进）。
+  - 诚实边界：RC4 multi 收益限多上下文（单流不可向量化）；MD5 x4 收益限批量；内核不接单流默认路径；真硅片 R12/TVLA-perf 等仍 G1 结构性未验证。
+
 - **轮次 384（自动续推）qemu-smoke.sh 验证**：W1 四文件 + get_goal active/driving/无子代理孤儿/tool_timeout=600000。G4b 换维度到「QEMU 工具链冒烟」。
   - **验证** [BASH:run_qemu_smoke.sh:输出]：**RESULT: PASS**——11 cases 全 PASS（x86_64 7 CPU：qemu64/Nehalem/Westmere/Haswell/Skylake-Client/Skylake-Server/max；aarch64 4 CPU：cortex-a53/a72/a76/max）。
   - 关键点：`qemu_smoke.c` 不触碰 aead 库（仅测工具链/模拟器：CPUID/HWCAP、64x64→128 乘法、1KiB 拷贝）——是 qemu-matrix 的前置检查。
