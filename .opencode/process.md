@@ -785,3 +785,8 @@
   - 修复 [WRITE:aead_common.h + ctr_vaes512.c]：bf29021。MSVC 首次全绿（0 警告）。
   - 跨编译器差分：GCC oracle == MSVC aead.lib（5a4d1ae8726e3061），变异 RED 证明非假绿。
   - native 70/70、审计 26/26、doc 门 17/17、覆盖门 7/7。
+
+- **轮次 474（自动续推）矩阵/门 FAIL 根因定位**：
+  - 旧 ba.log（07:01，早于 MSVC 修复）报 matrix FAIL + backend FAIL。
+  - 定位：FORCE=soft 下加速后端被拒（-7）；SIGILL=CPU ISA 确定性；backend 静态扫描含加速内核（设计）。
+  - 判定：既有门/清单设计缺口，非本轮回归。native 70/70 佐证。

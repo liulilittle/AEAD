@@ -354,3 +354,10 @@
     同 `RESULT=5a4d1ae8726e3061 ctr15=2d`；变异 CTR_OFF 尾块 → RED `fb23ad87e771a874`，非假绿。
   - **教训**：① 先查仓库既有 portable 宏再自造（`AEAD_ALWAYS_INLINE` 已存在）；② MSVC `static` 与宏内
     `static` 冲突需分路径处理；③ 「编译通过」≠「行为正确」，须跨编译器差分实证。
+
+- ㊿**补一一六 / 矩阵/backend 门 FAIL 根因（轮 474）**：
+  - **FORCE 语义**：AEAD_FORCE_BACKEND=X 时，测试内强制其他后端（含 soft 参考）返回 -7
+    （BACKEND_REFUSED）→ 矩阵 backends=soft 列大面积 FAIL；native 不设 FORCE 全可用故 PASS。
+  - **SIGILL**：CPU 模型 ISA 能力确定性（qemu64/Nehalem avx512 内核 SIGILL，Westmere 无 AVX2）。
+  - **backend 静态扫描**：qemu-verify-backend.sh 扫 libaead.a（8660 命中，含加速内核）——门设计。
+  - **教训**：门 FAIL 须先分「产品缺陷 vs 门/清单设计」；FORCE 语义是矩阵 soft 列的固有缺口。

@@ -220,3 +220,12 @@
 - 根因：仓库已有 portable 宏 AEAD_ALWAYS_INLINE（aead_common.h），该文件遗漏未用。
 - 修复：改用 AEAD_ALWAYS_INLINE + 新增 AEAD_NOINLINE；MSVC 分支去 static。bf29021。
 - 证据：MSVC RESULT: PASS 0 警告；GCC/MSVC 跨编译器差分一致；变异 RED。
+
+## [D-474] 矩阵/backend 门 FAIL 根因定位（轮 474，既有非回归）
+- 症状：旧 build-all（07:01，早于 MSVC 修复）报 qemu matrix FAIL + backend verification FAIL。
+- 定位 [BASH:qemu Westmere 探针]：
+  ① FORCE=soft 时测试内强制加速后端返回 -7（BACKEND_REFUSED）→ 矩阵 soft 列失败；native 不设 FORCE 全可用故 PASS。
+  ② SIGILL 是 CPU 模型 ISA 能力（单跑复现：qemu64/Nehalem aria=132，Westmere=0）。
+  ③ backend verification 静态扫描 libaead.a（8660 命中，含加速内核）——设计如此，非产品缺陷。
+- 判定：既有门/清单设计缺口（FORCE 语义 + expect 清单空 + 静态扫描设计），非本轮 MSVC 修复引入。
+- 证据：w474_be.sh/w474_xtsprobe.sh 探针；native ctest 70/70。
