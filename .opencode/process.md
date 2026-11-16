@@ -917,3 +917,12 @@
 
 - **轮次 486 W3 备份哈希锚补登**：
   - `build.md.20261116-222858.pre-w486` = `8f2ed12dbbe42ecd1ad068991d56b93cf7df9bccdb434246bd1a97e0f7ce6a67`
+
+- **轮次 487（自动续推）新建 NOISY selftest（补轮 484 机制的门证明）**：
+  - **缺口**：SIGILL/REFUSED 各有 selftest，轮 484 引入的 NOISY 类无红/绿证明。
+  - **新建** `scripts/qemu-noisy-selftest.sh`：4 probe（flaky/always/pass/crash）× 7 CPU × 2 后端；
+    A 组（有 manifest）：flaky→NOISY(retry-pass) 1 + PASS 13、pass→PASS 14、always/crash→NOISY(still-fail) 14；
+    B 组（无 manifest）：flaky 首行 plain FAIL(1)。**RESULT: PASS**。
+  - **变异 PROVEN** [BASH:mut487.sh]：M1 禁重试→RED 3 断言；M2 无条件吸收→RED 2 断言；RESTORE→GREEN。
+  - **接入** build-all.sh 阶段 "NOISY expectation selftest"；docs/build.md 脚本表补该行。
+  - **C0/门**：bash -n 全 0；doc 门 17/17 PASS。

@@ -437,3 +437,9 @@
   - **唯一性**：全库统计计时断言仅 `tests/modes/test_constant_time.c`（ct_t2/ct_leaks/CT_THRESHOLD_SQ）。
   - **判据**：grep `ct_t2|ct_leaks|CT_THRESHOLD_SQ`（非泛 t2，后者多为密文变量名）。
   - **文档**：docs/build.md 第 4 条 + 脚本表须同步期望类（SIGILL/REFUSED/SLOW/NOISY）。
+
+- ㊿**补一二八 / NOISY selftest（轮 487）**：
+  - **新建** `scripts/qemu-noisy-selftest.sh`（4 probe：flaky/always/pass/crash），补 NOISY 门证明。
+  - **判据**：每类期望须有独立 selftest（SIGILL/REFUSED/NOISY），且变异须 RED→GREEN。
+  - **教训**：flaky probe 计数文件须**每次运行前重置**（跨运行残留致首行已 PASS 假绿）。
+  - **接入**：build-all.sh 阶段 + docs/build.md 脚本表。

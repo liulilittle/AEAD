@@ -288,3 +288,8 @@
 - 排查：全库仅 test_constant_time.c 含统计计时断言；无其他同类噪声敏感测试。
 - 文档：docs/build.md 第 4 条 + 脚本表补齐 SIGILL/REFUSED/SLOW/NOISY；doc 门 17/17。
 - 判定：轮 483 门缺口已由 484/485 修复，本轮闭环文档一致性。
+
+## [D-487] NOISY selftest 新建（轮 487）
+- 缺口：NOISY 期望类（轮 484）无 selftest，SIGILL/REFUSED 均有。
+- 新建 qemu-noisy-selftest.sh：4 probe 三态（flaky 吸收 / always+crash still-fail / pass 正常）+ 无 manifest 对照。
+- 变异：M1 禁重试 RED、M2 无条件吸收 RED、RESTORE GREEN；接入 build-all + docs。

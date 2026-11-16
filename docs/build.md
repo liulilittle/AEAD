@@ -256,6 +256,7 @@ executables and a `build.log`.
 | `scripts/backend-gate-selftest.sh` | red/green proof for the backend-report hard gate |
 | `scripts/qemu-sigill-selftest.sh` | red/green proof that SIGILL classification works |
 | `scripts/qemu-refused-selftest.sh` | red/green proof for the `REFUSED` outcome |
+| `scripts/qemu-noisy-selftest.sh` | red/green proof for the `NOISY` outcome (retry absorbs noise, real defects still fail) |
 | `scripts/check-cxx-matrix.sh` | the 28-combination C++ compile matrix |
 | `scripts/check-cxx-overhead.sh` | the 2% C++ facade overhead gate |
 | `scripts/check-doc-snippets.sh` | compiles (and optionally runs) every documentation snippet |
