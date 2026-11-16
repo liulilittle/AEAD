@@ -816,3 +816,32 @@
   - **清理垃圾**（用户指令）：删 git 未跟踪 `Testing/`、`__LOCK__`；`.opencode/tmp` 1.3GB→**374MB**
     （删 8 可再生构建树 + 9 纯产物目录 + 183 个再生二进制；**保留全部 .py/.sh/.md/.log 证据**）。
   - 清理后校验：mem_hash_anchor GREEN、verifier_liveness GREEN、evidence_ref GREEN（DANGLING=0）。
+
+- **轮次 481（自动续推）sp292 MANIFEST 补登（轮 461-476 W3 备份哈希锚）**：
+  - 轮 480 清理后发现 `sp292_manifest` 报 24 个 ORPHAN（W3 备份未在四记忆声明，W8 维护缺口）。
+  - 全部 24 个备份**可解析非空**（4 py/2 sh/18 doc，parse 0 失败）；补登精确 sha256 如下：
+  - `aead_atomic.h.20261116-035019.pre-w464` = `8c558a0c018e9a09f00e0a472782c34f612695e4d76f7ae2cd2a52b6e1d3c1c6`
+  - `aead_chacha20.zh.md.20261116-031417.pre-w463` = `705b9e5be5d1058e72bc467cb2d3d7e4c64f80463059c4ab4e3854b9f7943420`
+  - `aead_digest_internal.h.20261115-224949.pre-md5avx2tier` = `1ed744b8e3e5e828520932f1ae6359bf3da5623274eb8611a1e7b974b6c4e73a`
+  - `aead_ecc.en.md.20261116-042134.pre-w465` = `d7cb7ed573a87e121dcf2485a4cf754204c23f0c86e6a338af889521fef51e77`
+  - `aead_ecc.zh.md.20261116-042134.pre-w465` = `2c27a46784bb3bd05fce39ed21551ac2c8fb99f9de8d51def0e934ebe5360468`
+  - `aead_ghash_vp_internal.h.20261116-035019.pre-w464` = `d9ad224fc8674864ef33763cd6a84c0b32dc2b61d02df69d040d59dcb95b9c08`
+  - `aead_internal.h.20261116-035019.pre-w464` = `5876f63762f5082dc0bb7184a12b4c9f76d27c1938b648b87227f830e110e1ff`
+  - `aead_pubkey.en.md.20261116-042134.pre-w465` = `7c6a12cab79738566c3e9664c15cc83fd8b5d24bb72f8cbb1084b77b94d0a2b1`
+  - `aead_pubkey.zh.md.20261116-042134.pre-w465` = `b52b74168878f6c546b4e303ea3169ec17b00ad586fda4b33cd38d22e3da6287`
+  - `aesni_aria.c.20261116-070029.pre-w472` = `02ca8e3d96046f37fb355da7f8103ebee14c567ccc9b04c22c9339176d6522da`
+  - `aesni_camellia.c.20261116-070322.pre-w472` = `c455bd4a14008f1417c59a7961b334a0e179e5a6f4cc6aae43a3ef41d6aab019`
+  - `aesni_seed.c.20261116-070600.pre-w472` = `a2afe0c56a9b414c3293ca3624416f44be97259dc68e7851f034e612151a13ae`
+  - `check-doc-args.py.20261116-032009.pre-w463` = `58975570568984e3100aa91e71b7edb0311b5e28ca44e7ba3992f23b3f91c123`
+  - `check-doc-commands.py.20261116-032009.pre-w463` = `ee6760ba64528c726450847e2e80efc2988f45a3174ffd0f3d2e6d058f11475d`
+  - `check-doc-values.py.20261116-032009.pre-w463` = `d60cd83c953353521880c7697a103a55313b3e4f608e80257a557f43be4cf678`
+  - `check-internal-comments.py.20261116-035019.pre-w464` = `e0a2e9fde5d98e6ea19ec3fbeea906ade2a4144766594ad35ca51f5cb9b314f8`
+  - `check-tree-coverage.sh.20261116-005303.pre-w461` = `43733b7f2877b4ffc4ee1d8cff29cc413de0e5fb1fb8851c758f9ae58829757e`
+  - `ctr_vaes512.c.20261116-073630.pre-w473` = `9b26e12c8c51511fe591025e8b93bb35bfaf68e08c29e3bd32502deb4deacc0d`
+  - `digest_api.c.20261115-224949.pre-md5avx2tier` = `bae83432fbd3506204b12e378067d76aa4d5af30a9e28774684aff6f3567e845`
+  - `docgate_common.py.20261116-032009.pre-w463` = `34783b97d5246e11614993017932a9cd7b9e7bbb89efcf4f91a5bd8fa699a682`
+  - `md5_avx2.c.20261115-224949.pre-md5avx2tier` = `1c9a1ab9e48968d1a543f7429438e01b26bf4292ae6321476691f1667354779f`
+  - `qemu-cross-suite.sh.20261116-024304.pre-w462` = `fbce2f5f68d6f9f28bfa9c6df619767a9b20190c663fd3a39e45253f5ae4d223`
+  - `qemu-matrix.expect.20261116-085355.pre-w476` = `0109bdf7363b82569adcc8d77d8706f4382bc8021ffc8ceb23174c28f88b9802`
+  - `test_xts_backend_parity.c.20261116-101100.pre-w476` = `981b12d04d29cff66adaca45ea97e047282ef239ec4430e1f8fe8e0df797e7e0`
+  - 目的：闭合 `sp292_manifest.py` 的 declared 锚（备份哈希→记忆方向）。

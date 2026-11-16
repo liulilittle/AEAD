@@ -259,3 +259,9 @@
 - 清理：git 未跟踪 Testing/ 与 __LOCK__ 删除；.opencode/tmp 1.3GB→374MB（保留证据脚本）。
 - 清理判据：只删可再生构建树/二进制，含 .py/.sh 的目录一律 SKIP（402 证据文件保全）。
 - 清理后校验器：mem_hash GREEN / liveness GREEN / evidence-ref DANGLING=0。
+
+## [D-481] sp292 MANIFEST 24 个 ORPHAN 补登（轮 481 修复）
+- 症状：轮 480 清理后 sp292_manifest DIRTY，24 个 W3 备份未在四记忆声明（轮 461-476 W8 漏记）。
+- 取证：24 备份全部可解析非空（4 py/2 sh/18 doc，parse 0 失败）；补登精确 sha256 于 process.md。
+- 结果：parse_fail=0 orphans=0 duplicates=0 **MANIFEST=CLEAN**。
+- 第16条：注入未声明备份→ORPHAN RED；删除→CLEAN GREEN（非空转）。
