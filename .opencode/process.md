@@ -862,10 +862,3 @@
     → 该测试为**时序统计型**（t2 阈值），矩阵与 native ctest 并行负载下偶发越限；**非产品缺陷**。
   - 进度：x86 段已过大半（653+ 行），aarch64 段进入 pq_slhdsa（~703s/例）慢测试。
 
-- **轮次 483（自动续推）x86 QEMU 矩阵全量（后台，994 例）**：
-  - 启动 [BASH:setsid nohup scripts/qemu-matrix.sh --timeout 300]：x86=71×7×2=994 例 + aarch64=64×4×2=512 例。
-  - **新证据**：`test_constant_time` 在 `Nehalem/auto`、`Skylake-Client/auto` 各 1 例 `FAIL(1)`
-    （harness 4 run/3 passed/1 failed）。
-  - **定性**：6 次定向复跑（Nehalem/Skylake-Client × 3）**全 PASS**（rc=0,4/4）；native auto 亦 4/4 PASS。
-    → 该测试为**时序统计型**（t2 阈值），矩阵与 native ctest 并行负载下偶发越限；**非产品缺陷**。
-  - 进度：x86 段已过大半（653+ 行），aarch64 段进入 pq_slhdsa（~703s/例）慢测试。
