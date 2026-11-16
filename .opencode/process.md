@@ -906,3 +906,11 @@
 
 - **轮次 485 W3 备份哈希锚补登**：
   - `qemu-matrix.sh.20261116-221000.pre-w485` = `e828d3fa280638d46066a5003909ab96e4ba5cf4f673812c40305a938849e7c7`
+
+- **轮次 486（自动续推）文档同步 NOISY 期望类 + 同类噪声测试排查**：
+  - **排查** [BASH:scan486.sh + uniq486.sh]：全库仅 `tests/modes/test_constant_time.c` 含统计计时断言
+    （ct_t2/ct_leaks/CT_THRESHOLD_SQ）；其余 t2 命中均为密文变量名（ct2），非噪声敏感。
+  - **文档同步** [READ:docs/build.md:287]：第 4 条原仅提 ISA 扩展 → 补齐 SIGILL/REFUSED/SLOW/NOISY；
+    脚本表 qemu-matrix 行补期望类说明。
+  - **doc 门** [BASH:check-doc-gates.sh]：**17/17 PASS**（编辑前后均 PASS）。
+  - **判定**：轮 483 遗留「门缺口」已由轮 484/485 修复；无其他同类噪声测试需声明。

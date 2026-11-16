@@ -283,3 +283,8 @@
 - 缺口：轮 484 NOISY 无间隔立即重试，抢占污染可致连续失败。
 - 修复：--noisy-delay（默认 2s）重试前 sleep；变异 8 场景全态保持；真实 constant_time PASS。
 - 偏差：edit 误删 fi 致语法错误，已补回。
+
+## [D-486] 文档同步 NOISY + 同类噪声测试排查（轮 486）
+- 排查：全库仅 test_constant_time.c 含统计计时断言；无其他同类噪声敏感测试。
+- 文档：docs/build.md 第 4 条 + 脚本表补齐 SIGILL/REFUSED/SLOW/NOISY；doc 门 17/17。
+- 判定：轮 483 门缺口已由 484/485 修复，本轮闭环文档一致性。

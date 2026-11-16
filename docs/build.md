@@ -248,7 +248,7 @@ executables and a `build.log`.
 | Script | Purpose |
 | --- | --- |
 | `scripts/build-all.sh` | one-shot: gcc/clang native, ASan+UBSan, gcc/clang aarch64, QEMU smoke/matrix, scanner positive control, SIGILL/REFUSED/backend-gate selftests, backend verify, MSVC. Non-zero on any failure |
-| `scripts/qemu-matrix.sh` | forced-backend x CPU-model product (x86-64 on 7 CPU models, aarch64 on 4) |
+| `scripts/qemu-matrix.sh` | forced-backend x CPU-model product (x86-64 on 7 CPU models, aarch64 on 4); per-test expectations in `tests/qemu-matrix.expect` (`SIGILL`/`REFUSED`/`SLOW`/`NOISY`) |
 | `scripts/qemu-smoke.sh` | library-independent link check on all 11 CPU models |
 | `scripts/qemu-verify-backend.sh` | proves no hardware instruction leaks into baseline code (static `objdump` scan + dynamic `-d in_asm` extraction) |
 | `scripts/verify-isa-flags.sh` | asserts every per-file ISA flag on an isolated copy of the tree |
@@ -284,7 +284,11 @@ executables and a `build.log`.
    `static inline` are fine; anything newer than C99 is not.
 
 4. **Every new test goes through `aead_add_test()`**; declare expectations in
-   `tests/qemu-matrix.expect` for tests that legitimately need an ISA extension.
+   `tests/qemu-matrix.expect` for tests that legitimately need an ISA extension
+   (`SIGILL`), must not run a forced backend on a CPU (`REFUSED`), are too slow
+   under emulation (`SLOW`), or are statistical timing measurements whose verdict
+   can flip under scheduler/emulation noise (`NOISY`, retried once so a genuine
+   regression still fails).
 
 ---
 

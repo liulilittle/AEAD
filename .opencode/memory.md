@@ -432,3 +432,8 @@
 - ㊿**补一二六 / NOISY 重试延迟（轮 485）**：
   - `--noisy-delay`（默认 2s）：NOISY 重试前 sleep，使重试为独立采样（D-492-c：串行/单独跑可过）。
   - **教训**：编辑 bash if/fi 块后必须 `bash -n`；删除行易连带删掉配对 `fi`。
+
+- ㊿**补一二七 / 噪声测试唯一性 + 文档同步（轮 486）**：
+  - **唯一性**：全库统计计时断言仅 `tests/modes/test_constant_time.c`（ct_t2/ct_leaks/CT_THRESHOLD_SQ）。
+  - **判据**：grep `ct_t2|ct_leaks|CT_THRESHOLD_SQ`（非泛 t2，后者多为密文变量名）。
+  - **文档**：docs/build.md 第 4 条 + 脚本表须同步期望类（SIGILL/REFUSED/SLOW/NOISY）。
