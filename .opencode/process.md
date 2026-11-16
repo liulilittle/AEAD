@@ -903,3 +903,6 @@
   - **真实** [BASH:ct485.sh]：`--only test_constant_time --noisy-delay 2` → **RESULT: PASS rc=0**（22 例，2 NOISY(retry-pass)，failed=0）。
   - **回归** [BASH:ctest]：native 67/67 PASS。
   - **修复**：edit 误删 `fi` 致语法错误 → 已补回（bash -n OK）。
+
+- **轮次 485 W3 备份哈希锚补登**：
+  - `qemu-matrix.sh.20261116-221000.pre-w485` = `e828d3fa280638d46066a5003909ab96e4ba5cf4f673812c40305a938849e7c7`
