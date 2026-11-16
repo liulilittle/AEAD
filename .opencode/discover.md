@@ -278,3 +278,8 @@
 - 修复：qemu-matrix.sh 加 NOISY 期望类（重试 1 次吸收噪声；真缺陷仍 FAIL）+ expect 规则行。
 - 变异：ELF 替身 8 场景 PROVEN（NONE 不误吞 / NOISY fail_once 吸收 / fail_always+segv 仍抓）。
 - 真实：--only test_constant_time RESULT: PASS rc=0；native ctest 67/67。
+
+## [D-485] NOISY 重试加延迟（轮 485）
+- 缺口：轮 484 NOISY 无间隔立即重试，抢占污染可致连续失败。
+- 修复：--noisy-delay（默认 2s）重试前 sleep；变异 8 场景全态保持；真实 constant_time PASS。
+- 偏差：edit 误删 fi 致语法错误，已补回。

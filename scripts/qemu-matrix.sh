@@ -69,6 +69,7 @@ ARM_BUILD="${ROOT_DIR}/build/wsl-release-aarch64"
 ONLY_PATTERN=""
 LOG_FILE=""
 TIMEOUT_S=120
+NOISY_DELAY_S=2
 VERBOSE=0
 LIST_ONLY=0
 BACKENDS_CSV="soft,auto"
@@ -110,6 +111,7 @@ while [ $# -gt 0 ]; do
         --backends)      shift; BACKENDS_CSV="${1:-}" ;;
         --backends=*)    BACKENDS_CSV="${1#*=}" ;;
         --timeout)       shift; TIMEOUT_S="${1:-}" ;;
+        --noisy-delay)   shift; NOISY_DELAY_S="${1:-}" ;;
         --verbose|-v)    VERBOSE=1 ;;
         -h|--help)       usage 0 ;;
         *) echo "error: unknown argument '$1'" >&2; usage 2 ;;
@@ -423,6 +425,12 @@ run_case() {
             PASS) PASSED=$((PASSED - 1)) ;;
             SIGILL\(unexpected\)|TIMEOUT|SIGSEGV|SIGTRAP|FAIL*) FAILED=$((FAILED - 1)) ;;
         esac
+        # A preemption lands in one timing window; give the scheduler a beat
+        # before re-measuring so the retry is an independent sample (D-492-c:
+        # the same test passes when run serially / on its own).
+        if [ "${NOISY_DELAY_S}" -gt 0 ] 2>/dev/null; then
+            sleep "${NOISY_DELAY_S}"
+        fi
         execute_case "${arch}" "${cpu}" "${backend}" "${bin}" "${tmp_out}" "${tmp_err}" "${verbose_env}"
         rc=$?
         VERDICT=""

@@ -895,3 +895,11 @@
 - **轮次 484 W3 备份哈希锚补登**：
   - `qemu-matrix.expect.20261116-212244.pre-w484` = `ecbefff45070e01d968e02f1c13d49f6d44acbf07627f478eefa5b9f1051eee6`
   - `qemu-matrix.sh.20261116-212339.pre-w484` = `5a38f300d27a381d2c1710a6cc9901e0c174a2c0bf8e2aa271cc10b94c8fc5e9`
+
+- **轮次 485（自动续推）NOISY 重试加延迟（强化轮 484）**：
+  - **动机**：轮 484 NOISY 立即重试，若失败为瞬时抢占污染则可能连续失败；D-492-c 载「串行/单独跑可过」。
+  - **改动**：`scripts/qemu-matrix.sh` 新增 `--noisy-delay`（默认 2s），重试前 sleep，使重试为独立采样。
+  - **变异** [BASH:mut485.sh]：8 场景全态保持（NONE 不误吞 / NOISY fail_once 吸收 / fail_always+segv 仍抓）。
+  - **真实** [BASH:ct485.sh]：`--only test_constant_time --noisy-delay 2` → **RESULT: PASS rc=0**（22 例，2 NOISY(retry-pass)，failed=0）。
+  - **回归** [BASH:ctest]：native 67/67 PASS。
+  - **修复**：edit 误删 `fi` 致语法错误 → 已补回（bash -n OK）。

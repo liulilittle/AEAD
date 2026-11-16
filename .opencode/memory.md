@@ -428,3 +428,7 @@
     重试仍 FAIL→`NOISY(still-fail)` 照常 FAIL。适用 dudect 统计计时测试（test_constant_time，D-492-c）。
   - **教训**：重试覆盖 verdict 时必须回退首次计数（FAILED/PASSED），否则 summary 双计。
   - **判据**：噪声型测试须「重试吸收 + 真缺陷仍抓」双态验证（替身 fail_once/fail_always/segv 三态）。
+
+- ㊿**补一二六 / NOISY 重试延迟（轮 485）**：
+  - `--noisy-delay`（默认 2s）：NOISY 重试前 sleep，使重试为独立采样（D-492-c：串行/单独跑可过）。
+  - **教训**：编辑 bash if/fi 块后必须 `bash -n`；删除行易连带删掉配对 `fi`。
