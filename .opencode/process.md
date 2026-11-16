@@ -879,3 +879,15 @@
     （"two runs crossed 20.25 (39.65/23.08)... mean difference flipped sign... preemption"）。
   - 复跑 10 次：9 PASS / 1 FAIL（Nehalem try4）→ 偶发；无负载仍偶发，与 SP237 决策一致。
   - 结论：矩阵全量 = 除已知计时噪声外全绿；**非产品缺陷**。
+
+- **轮次 484（自动续推）矩阵 NOISY 类修复（轮 483 遗留门缺口）**：
+  - **缺口**：矩阵门对 `test_constant_time`（D-492-c/SP237 已定性的 dudect 统计计时噪声）无声明，
+    偶发 FAIL 致 RC=1（全量 1506 例中 2 例）。
+  - **修复**（最小改动）：`scripts/qemu-matrix.sh` 新增 `NOISY` 期望类——FAIL 时重试 1 次，
+    重试 PASS → `NOISY(retry-pass)`（计数不计 fail）；重试仍 FAIL → `NOISY(still-fail)`（照常 FAIL）。
+    抽 `execute_case`/`judge_case` 两函数；summary 增 `noisy retry-pass` 计数。
+  - **变异 PROVEN** [BASH:w484_mut2.sh]（ELF 替身 8 场景）：
+    NONE 类 fail_once/fail_always/segv 全 FAIL（不误吞）；NOISY/fail_once→retry-pass(rc=0,failed=0)；
+    NOISY/fail_always/segv→still-fail(rc=1)。修复计数回退 bug（首次 FAIL 已计 FAILED，重试覆盖时回退）。
+  - **真实验证** [BASH:ct484.sh]：`--only test_constant_time` **RESULT: PASS rc=0**（21 PASS + 1 NOISY(retry-pass)，failed=0）。
+  - **回归** [BASH:ctest]：native 67/67 PASS。

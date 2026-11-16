@@ -422,3 +422,9 @@
   - **2 failed = test_constant_time**（D-492-c 同型）：失败断言 pkcs7_unpad，t2 偶发 18-106 但 mean 差 0.1 cycles。
   - **判据**：dudect 统计测试（阈值 t2≥20.25）在 qemu-user 下抢占污染可致假阳；源码 :62-73 自载。
   - **遗留**：矩阵门未对计时噪声型测试设 SLOW/重试 → 偶发 RC=1（门设计缺口，待用户决策是否声明）。
+
+- ㊿**补一二五 / 矩阵 NOISY 类（轮 484）**：
+  - **机制**：expect 新增 `NOISY` 类；FAIL 重试 1 次，重试 PASS→`NOISY(retry-pass)` 不计 fail；
+    重试仍 FAIL→`NOISY(still-fail)` 照常 FAIL。适用 dudect 统计计时测试（test_constant_time，D-492-c）。
+  - **教训**：重试覆盖 verdict 时必须回退首次计数（FAILED/PASSED），否则 summary 双计。
+  - **判据**：噪声型测试须「重试吸收 + 真缺陷仍抓」双态验证（替身 fail_once/fail_always/segv 三态）。

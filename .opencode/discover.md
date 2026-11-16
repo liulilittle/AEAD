@@ -272,3 +272,9 @@
   但 mean 差 0.1 cycles（抢占污染），测试源码 :62-73 自载同型假阳。复跑 10 次 9 PASS/1 FAIL。
 - 判定：非产品缺陷（SP237 决策：勿据此改产品代码）。
 - 遗留：矩阵门对计时噪声型测试无 SLOW/重试声明，偶发 FAIL 使 RC=1（既有门设计缺口，非回归）。
+
+## [D-484] 矩阵 NOISY 类修复（轮 484）
+- 缺口：矩阵门无统计噪声型声明 → test_constant_time 偶发 FAIL 致 RC=1（轮 483 遗留）。
+- 修复：qemu-matrix.sh 加 NOISY 期望类（重试 1 次吸收噪声；真缺陷仍 FAIL）+ expect 规则行。
+- 变异：ELF 替身 8 场景 PROVEN（NONE 不误吞 / NOISY fail_once 吸收 / fail_always+segv 仍抓）。
+- 真实：--only test_constant_time RESULT: PASS rc=0；native ctest 67/67。

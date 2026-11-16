@@ -226,7 +226,7 @@ load_expectations() {
         backend=""
         for tok in ${line}; do
             case "${tok}" in
-                SIGILL|REFUSED|SLOW) kind="${tok}" ;;
+                SIGILL|REFUSED|SLOW|NOISY) kind="${tok}" ;;
                 backend=*)      backend="${tok#backend=}" ;;
                 *)
                     echo "warning: ${EXPECT_FILE}: ignoring token '${tok}'" >&2
@@ -298,6 +298,93 @@ FAILED=0
 EXPECTED_TRAPS=0
 EXPECTED_REFUSALS=0
 EXPECTED_SLOW=0
+EXPECTED_NOISY=0
+
+# execute_case <arch> <cpu> <backend> <bin> <out> <err> -> rc
+# The subshell plus the trailing redirect also silences bash's own
+# "Illegal instruction" job-control message, so that a trapping child does
+# not pollute the result table.
+execute_case() {
+    local arch="$1" cpu="$2" backend="$3" bin="$4" out="$5" err="$6"
+    local verbose_env="$7"
+    if [ "${arch}" = "x86_64" ]; then
+        { AEAD_FORCE_BACKEND="${backend}" AEAD_TEST_VERBOSE="${verbose_env}" \
+          timeout "${TIMEOUT_S}" qemu-x86_64 -cpu "${cpu}" "${bin}" \
+            >"${out}" 2>"${err}"; } 2>/dev/null
+        return $?
+    fi
+    { AEAD_FORCE_BACKEND="${backend}" AEAD_TEST_VERBOSE="${verbose_env}" \
+      timeout "${TIMEOUT_S}" qemu-aarch64 -L /usr/aarch64-linux-gnu \
+        -cpu "${cpu}" "${bin}" >"${out}" 2>"${err}"; } 2>/dev/null
+    return $?
+}
+
+# judge_case <expected> <arch> <cpu> <backend> <name> <rc> <out> <err>
+# Sets global VERDICT and mutates the summary counters.
+judge_case() {
+    local expected="$1" arch="$2" cpu="$3" backend="$4" name="$5" rc="$6"
+    local out="$7" err="$8"
+
+    if [ "${expected}" = "REFUSED" ]; then
+        # Satisfied either by an explicit refusal or by a reported fallback.
+        if [ "${rc}" -ne 0 ] && grep -qiE 'AEAD_BACKEND_REFUSED|refus|unavailable|unsupported' \
+                "${out}" "${err}" 2>/dev/null; then
+            VERDICT="REFUSED(refused)"
+            EXPECTED_REFUSALS=$((EXPECTED_REFUSALS + 1))
+        elif [ "${rc}" -eq 0 ] && grep -qE 'backend calls=[0-9]+ distinct=[0-9]+.*\[soft' \
+                "${out}" 2>/dev/null; then
+            VERDICT="REFUSED(fallback)"
+            EXPECTED_REFUSALS=$((EXPECTED_REFUSALS + 1))
+        else
+            VERDICT="FAIL(REFUSED unmet)"
+            FAILED=$((FAILED + 1))
+        fi
+        return 0
+    fi
+
+    case "${rc}" in
+        0)
+            VERDICT="PASS"
+            PASSED=$((PASSED + 1))
+            ;;
+        132)
+            if [ "${expected}" = "SIGILL" ]; then
+                VERDICT="SIGILL(expected)"
+                EXPECTED_TRAPS=$((EXPECTED_TRAPS + 1))
+            else
+                VERDICT="SIGILL(unexpected)"
+                FAILED=$((FAILED + 1))
+            fi
+            ;;
+        124)
+            if [ "${expected}" = "SLOW" ]; then
+                # Declared-expensive test under emulation: FIPS-205 signing
+                # walks a hypertree of WOTS+ chains, which takes ~9 minutes
+                # natively and hours under qemu-user.  A timeout here is the
+                # expected outcome, not a defect, so it is counted
+                # separately and does not fail the gate.
+                VERDICT="SLOW(expected)"
+                EXPECTED_SLOW=$((EXPECTED_SLOW + 1))
+            else
+                VERDICT="TIMEOUT"
+                FAILED=$((FAILED + 1))
+            fi
+            ;;
+        139)
+            VERDICT="SIGSEGV"
+            FAILED=$((FAILED + 1))
+            ;;
+        133)
+            VERDICT="SIGTRAP"
+            FAILED=$((FAILED + 1))
+            ;;
+        *)
+            VERDICT="FAIL(${rc})"
+            FAILED=$((FAILED + 1))
+            ;;
+    esac
+    return 0
+}
 
 # run_case <arch> <cpu> <backend> <binary>
 run_case() {
@@ -305,10 +392,6 @@ run_case() {
     local name
     name="$(basename "${bin}")"
     local label="${arch}/${cpu}/${backend}/${name}"
-
-    local tmp_err tmp_out
-    tmp_err="$(mktemp)"
-    tmp_out="$(mktemp)"
 
     local expected=""
     expected="$(expectation_lookup "${name}" "${cpu}" "${backend}" || true)"
@@ -319,92 +402,50 @@ run_case() {
     local verbose_env=0
     [ "${expected}" = "REFUSED" ] && verbose_env=1
 
-    local rc=0
-    # The subshell plus the trailing redirect also silences bash's own
-    # "Illegal instruction" job-control message, so that a trapping child does
-    # not pollute the result table.
-    if [ "${arch}" = "x86_64" ]; then
-        { AEAD_FORCE_BACKEND="${backend}" AEAD_TEST_VERBOSE="${verbose_env}" \
-          timeout "${TIMEOUT_S}" qemu-x86_64 -cpu "${cpu}" "${bin}" \
-            >"${tmp_out}" 2>"${tmp_err}"; } 2>/dev/null
-        rc=$?
-    else
-        { AEAD_FORCE_BACKEND="${backend}" AEAD_TEST_VERBOSE="${verbose_env}" \
-          timeout "${TIMEOUT_S}" qemu-aarch64 -L /usr/aarch64-linux-gnu \
-            -cpu "${cpu}" "${bin}" >"${tmp_out}" 2>"${tmp_err}"; } 2>/dev/null
-        rc=$?
-    fi
+    local tmp_err tmp_out rc detail=""
+    tmp_err="$(mktemp)"
+    tmp_out="$(mktemp)"
 
-    local verdict
-    local detail=""
+    execute_case "${arch}" "${cpu}" "${backend}" "${bin}" "${tmp_out}" "${tmp_err}" "${verbose_env}"
+    rc=$?
 
-    if [ "${expected}" = "REFUSED" ]; then
-        # Satisfied either by an explicit refusal or by a reported fallback.
-        if [ "${rc}" -ne 0 ] && grep -qiE 'AEAD_BACKEND_REFUSED|refus|unavailable|unsupported' \
-                "${tmp_out}" "${tmp_err}" 2>/dev/null; then
-            verdict="REFUSED(refused)"
-            EXPECTED_REFUSALS=$((EXPECTED_REFUSALS + 1))
-        elif [ "${rc}" -eq 0 ] && grep -qE 'backend calls=[0-9]+ distinct=[0-9]+.*\[soft' \
-                "${tmp_out}" 2>/dev/null; then
-            verdict="REFUSED(fallback)"
-            EXPECTED_REFUSALS=$((EXPECTED_REFUSALS + 1))
-        else
-            verdict="FAIL(REFUSED unmet)"
-            FAILED=$((FAILED + 1))
-        fi
-    else
-        case "${rc}" in
-            0)
-                verdict="PASS"
-                PASSED=$((PASSED + 1))
-                ;;
-            132)
-                if [ "${expected}" = "SIGILL" ]; then
-                    verdict="SIGILL(expected)"
-                    EXPECTED_TRAPS=$((EXPECTED_TRAPS + 1))
-                else
-                    verdict="SIGILL(unexpected)"
-                    FAILED=$((FAILED + 1))
-                fi
-                ;;
-            124)
-                if [ "${expected}" = "SLOW" ]; then
-                    # Declared-expensive test under emulation: FIPS-205 signing
-                    # walks a hypertree of WOTS+ chains, which takes ~9 minutes
-                    # natively and hours under qemu-user.  A timeout here is the
-                    # expected outcome, not a defect, so it is counted
-                    # separately and does not fail the gate.
-                    verdict="SLOW(expected)"
-                    EXPECTED_SLOW=$((EXPECTED_SLOW + 1))
-                else
-                    verdict="TIMEOUT"
-                    FAILED=$((FAILED + 1))
-                fi
-                ;;
-            139)
-                verdict="SIGSEGV"
-                FAILED=$((FAILED + 1))
-                ;;
-            133)
-                verdict="SIGTRAP"
-                FAILED=$((FAILED + 1))
-                ;;
-            *)
-                verdict="FAIL(${rc})"
-                FAILED=$((FAILED + 1))
-                ;;
+    VERDICT=""
+    judge_case "${expected}" "${arch}" "${cpu}" "${backend}" "${name}" "${rc}" "${tmp_out}" "${tmp_err}"
+
+    # NOISY: a statistical timing test whose verdict can flip under scheduler /
+    # emulation noise.  Retry once; a pass on the retry is absorbed as
+    # NOISY(retry-pass) and does not fail the gate, while a genuine defect
+    # reproduces and stays FAIL.
+    if [ "${expected}" = "NOISY" ] && [ "${VERDICT}" != "PASS" ]; then
+        # Roll back whatever the first (failing) judgement counted, so the
+        # retry's outcome is the only one reflected in the summary.
+        case "${VERDICT}" in
+            PASS) PASSED=$((PASSED - 1)) ;;
+            SIGILL\(unexpected\)|TIMEOUT|SIGSEGV|SIGTRAP|FAIL*) FAILED=$((FAILED - 1)) ;;
         esac
+        execute_case "${arch}" "${cpu}" "${backend}" "${bin}" "${tmp_out}" "${tmp_err}" "${verbose_env}"
+        rc=$?
+        VERDICT=""
+        judge_case "${expected}" "${arch}" "${cpu}" "${backend}" "${name}" "${rc}" "${tmp_out}" "${tmp_err}"
+        if [ "${VERDICT}" = "PASS" ]; then
+            VERDICT="NOISY(retry-pass)"
+            EXPECTED_NOISY=$((EXPECTED_NOISY + 1))
+        else
+            VERDICT="NOISY(still-fail)"
+        fi
     fi
+
     TOTAL=$((TOTAL + 1))
 
-    if [ "${verdict}" != "PASS" ] && [ "${verdict}" != "SLOW(expected)" ]; then
+    if [ "${VERDICT}" != "PASS" ] && [ "${VERDICT}" != "SLOW(expected)" ] \
+       && [ "${VERDICT}" != "NOISY(retry-pass)" ]; then
         detail="$(head -c 400 "${tmp_err}" | tr '\n' ' ')"
         detail="${detail} | stdout: $(tail -n 1 "${tmp_out}" 2>/dev/null)"
     fi
 
     printf '%-6s %-16s %-8s %-28s %s\n' \
-        "${arch}" "${cpu}" "${backend}" "${name}" "${verdict}"
-    log "[${verdict}] ${label} rc=${rc} ${detail}"
+        "${arch}" "${cpu}" "${backend}" "${name}" "${VERDICT}"
+    log "[${VERDICT}] ${label} rc=${rc} ${detail}"
 
     if [ "${VERBOSE}" -eq 1 ]; then
         sed 's/^/       | /' "${tmp_out}"
@@ -469,6 +510,7 @@ say "passed           : ${PASSED}"
 say "expected traps   : ${EXPECTED_TRAPS}"
 say "expected refusals: ${EXPECTED_REFUSALS}"
 say "expected slow    : ${EXPECTED_SLOW}"
+say "noisy retry-pass : ${EXPECTED_NOISY}"
 say "failed           : ${FAILED}"
 
 if [ "${TOTAL}" -eq 0 ]; then

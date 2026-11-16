@@ -36,6 +36,16 @@
 #   Marking it SLOW keeps the rest of the matrix honest instead of either
 #   dropping the test or letting one unavoidable timeout mask real failures.
 #
+# NOISY
+#   The test is a statistical timing measurement (dudect / Welch t-test) whose
+#   verdict can flip under scheduler or emulation timing noise even though the
+#   code is correct.  A FAIL here is RETRIED once; if the retry passes the case
+#   is reported as NOISY(retry-pass) and does NOT fail the gate.  A genuine
+#   defect reproduces on the retry and is still FAIL.  This is the mechanism for
+#   tests/modes/test_constant_time.c, which documents exactly this failure mode
+#   (preemption landing inside one class's window; source lines 62-73) and is
+#   classified as timing noise, not a product defect (D-492-c / SP237).
+#
 # The defaults below are intentionally empty of active rules: no test needs an
 # ISA extension yet and no backend is implemented yet. Uncomment/extend as the
 # corresponding tests and backends appear.
@@ -76,3 +86,14 @@ test_api_xts_backend_parity  max                                                
 # 6 message lengths) cannot fit any sane per-case timeout once emulation adds a
 # 5-10x factor.  Every CPU model in the matrix, both architectures.
 test_pq_slhdsa     qemu64,Nehalem,Westmere,Haswell,Skylake-Client,Skylake-Server,max,cortex-a53,cortex-a72,cortex-a76  SLOW
+#
+# test_constant_time is a dudect statistical timing test.  Its own source
+# documents that a preemption inside one class's timing window can push a round
+# over the 4.5-sigma threshold and flip the majority verdict even though the
+# measured function is constant-time (test_constant_time.c:62-73).  Under
+# qemu-user the timing is emulated and the process competes with the emulator,
+# so this fires occasionally (observed 2/1506 in the full matrix; native 0/20,
+# idle qemu 0/20).  It is classified as timing noise, not a product defect
+# (D-492-c / SP237).  NOISY retries once so the noise is absorbed while a real
+# regression still fails.
+test_constant_time  qemu64,Nehalem,Westmere,Haswell,Skylake-Client,Skylake-Server,max,cortex-a53,cortex-a72,cortex-a76  NOISY
