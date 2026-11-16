@@ -240,3 +240,10 @@
 - 修复：阶段加 --no-static（动态扫描判安全属性）。646f3d2。
 - 变异：无 flag RED / 修复 PASS / 动态非空转（AES 执行 13 命中）。
 - 修正 D-474：定性（设计预期）正确，但阶段模式选择错误须修。
+
+## [D-478] 矩阵 aarch64 树旧构建致 xts parity FAIL（轮 478，非缺陷）
+- 症状：aarch64 矩阵 soft 列 test_api_xts_backend_parity 全 4 CPU FAIL(1)。
+- 取证 [BASH]：二进制 mtime 05:01 早于修复提交 cfff759 10:31 → 旧构建（不含 force 守卫）。
+- 修复：重建 aarch64（build-wsl.sh release aarch64，二进制 mtime 12:15）；复跑 rc=0 PASS。
+- 附带实证：native test_aead_diff qemu64 单跑 71-99s < 120s 门限 → 矩阵 TIMEOUT 为负载噪声（D-467 复核）。
+- 判定：矩阵 aarch64 树须与源码同步重建；本轮为构建陈旧非产品缺陷。

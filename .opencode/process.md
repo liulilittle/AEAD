@@ -800,3 +800,8 @@
   - 阶段默认静态扫描误用（8660 死代码命中）→ 加 `--no-static`（动态=真安全属性）。646f3d2。
   - 变异：无 flag RED(8660) / 修复 PASS / 动态扫描非空转（AES 执行 13 命中）。
   - native 70/70、审计 26/26、doc 门 17/17、覆盖门 7/7。
+
+- **轮次 478（/goal resume 后，自动续推）矩阵 aarch64 陈旧构建复核**：
+  - aarch64 xts parity soft 全 FAIL → 二进制 mtime 早于 cfff759（旧构建）。
+  - 重建 aarch64（12:15）→ 复跑 rc=0 PASS；aarch64 分片 RESULT: PASS。
+  - native aead_diff 单跑 71-99s < 120s → 矩阵 TIMEOUT 负载噪声复核确认。
