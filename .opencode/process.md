@@ -943,3 +943,13 @@
     验证 [BASH:qemu-matrix --only test_aesni_aria]：traps=4、failed=0、**RESULT: PASS**。
   - **回归**：4 selftest 全 rc=0（sigill/refused/noisy/slow）；native ctest 66/67
     （`constant_time` 1 例负载偶发，单跑 4/4 PASS，D-492-c 同型）。
+
+- **轮次 489（自动续推）build-all --quick 端到端 + clang 计时测试根因**：
+  - **build-all --quick --no-msvc** [BASH:后台]：gcc native PASS；clang native FAIL（constant_time）。
+  - **新证据**：clang 构建 `constant_time` **9/15 FAIL**（gcc 0/20）；5/5 串行复跑仍失败。
+  - **根因确证** [BASH:objdump 对比]：`aead_ct_memcmp`（aead_core.c:114-116 逐字节循环）
+    gcc 生成逐字节循环（64 迭代 ≈400 cycles）；**clang 生成 SSE2 向量路径**（8B/迭代 → 64B 仅 8 迭代 ≈17 cycles）。
+    clang 下 dudect 计时分辨率不足 → t2 噪声爆炸（ct_memcmp t2 0.16-195，self-vs-self 误标 5/5）→ 高假阳率。
+  - **影响**：build-all 的 clang 阶段 ctest 含 native constant_time → 高假阳率（非负载）。
+  - **历史**：轮 358/386/406 均记「负载噪声」，**未区分编译器**（本轮首次区分）。
+  - **判定**：非产品缺陷（产品逐字节循环正确）；属**测试口径 vs 编译器优化**设计决策 → G1 询问用户。

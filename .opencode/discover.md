@@ -299,3 +299,10 @@
 - 修复：qemu-matrix.sh SLOW 分支改为「只吸收 timeout」，SIGILL 分支恢复；
   新建 qemu-slow-selftest.sh（A/B/C 三组，C 组证 crash 不被 SLOW 吸收）。
 - 变异：M1 禁吸收 RED、M2 无条件吸收 RED（C 组 3 断言）、RESTORE GREEN。
+
+## [D-489] clang 构建 constant_time 高假阳率（向量化根因，轮 489）
+- 症状：build-all --quick 的 clang 阶段 FAIL；clang constant_time 9/15 FAIL（gcc 0/20）。
+- 根因 [BASH:objdump]：aead_ct_memcmp 逐字节循环被 clang 向量化（SSE2 8B/迭代 ≈17 cycles）
+  vs gcc 逐字节（64 迭代 ≈400 cycles）→ dudect 分辨率不足 → t2 噪声爆炸。
+- 判定：非产品缺陷；测试口径 vs 编译器优化设计决策。
+- 待办：用户决策（测试加分辨率守卫 / 接受 clang 偶发 / 其他）。
