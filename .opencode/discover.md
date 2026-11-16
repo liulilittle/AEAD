@@ -234,3 +234,9 @@
 - 症状：build-all qemu matrix FAIL（SIGILL unexpected + soft 列 FAIL）。
 - 根因①：expect 清单空（无 SIGILL 规则）；根因②：xts parity 请求后端与 force 契约冲突。
 - 修复：6 条 SIGILL 规则 + force 守卫。cfff759。变异 RED→GREEN。
+
+## [D-477] build-all backend 门静态扫描误用（轮 477 修复）
+- 症状：阶段 FAIL（静态 8660 命中）。根因：默认静态扫描含未执行内核（dispatch 表引用全后端）。
+- 修复：阶段加 --no-static（动态扫描判安全属性）。646f3d2。
+- 变异：无 flag RED / 修复 PASS / 动态非空转（AES 执行 13 命中）。
+- 修正 D-474：定性（设计预期）正确，但阶段模式选择错误须修。

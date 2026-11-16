@@ -795,3 +795,8 @@
   - 实测 142 组合 SIGILL 基线（qemu-x86_64，signal→132 换算）。
   - 修 expect 清单（6 条 SIGILL 规则）+ xts_backend_parity force 守卫。cfff759。
   - 变异：空清单 RED / 恢复 GREEN；矩阵 soft/auto 分片 PASS；native 70/70。
+
+- **轮次 477（自动续推）build-all backend 门修复**：
+  - 阶段默认静态扫描误用（8660 死代码命中）→ 加 `--no-static`（动态=真安全属性）。646f3d2。
+  - 变异：无 flag RED(8660) / 修复 PASS / 动态扫描非空转（AES 执行 13 命中）。
+  - native 70/70、审计 26/26、doc 门 17/17、覆盖门 7/7。
