@@ -869,3 +869,13 @@
     与首跑（Nehalem-auto、Skylake-Client-auto）**不同 CPU/backend**，复跑 6 次全 PASS → 偶发负载噪声坐实。
   - **aarch64 段进行中**：pq_slhdsa qemu64 soft/auto **PASS**（~700s/例），余 8 CPU×2 后端 + 其余测试。
   - 后台 PID 存活；日志 `.opencode/tmp/x86_matrix483b.{out,log}`。
+
+- **轮次 483 收口（x86+aarch64 矩阵全量单次跑完）**：
+  - **全量完成** [BASH:x86_matrix483b.out]：**1506 例**（x86 994 + aarch64 512），passed 1482、
+    expected traps 22、slow 0、refused 0、**failed 2**，MATRIX_RC=1。
+  - 2 failed = `test_constant_time`（x86 Nehalem/soft、Skylake-Server/soft），与 **D-492-c/D-469/D-470 同型**。
+  - **决定性证据** [BASH:ct_capture.sh]：失败断言 `pkcs7_unpad_is_constant_time`，t2=18.24/79.72/106.69/72.58
+    （正常 <2），mean 差 0.1 cycles（60.8 vs 60.7）→ 抢占污染；测试源码 :62-73 **自载**同型假阳
+    （"two runs crossed 20.25 (39.65/23.08)... mean difference flipped sign... preemption"）。
+  - 复跑 10 次：9 PASS / 1 FAIL（Nehalem try4）→ 偶发；无负载仍偶发，与 SP237 决策一致。
+  - 结论：矩阵全量 = 除已知计时噪声外全绿；**非产品缺陷**。

@@ -265,3 +265,10 @@
 - 取证：24 备份全部可解析非空（4 py/2 sh/18 doc，parse 0 失败）；补登精确 sha256 于 process.md。
 - 结果：parse_fail=0 orphans=0 duplicates=0 **MANIFEST=CLEAN**。
 - 第16条：注入未声明备份→ORPHAN RED；删除→CLEAN GREEN（非空转）。
+
+## [D-483] x86+aarch64 矩阵全量单次跑完（轮 483）
+- 结果：1506 例 / passed 1482 / traps 22 / **failed 2**（test_constant_time Nehalem-soft、Skylake-Server-soft）。
+- 定性：与 D-492-c/D-469/D-470 同型（计时统计噪声）；决定性证据 = 失败断言 pkcs7_unpad t2=18/79/106/72
+  但 mean 差 0.1 cycles（抢占污染），测试源码 :62-73 自载同型假阳。复跑 10 次 9 PASS/1 FAIL。
+- 判定：非产品缺陷（SP237 决策：勿据此改产品代码）。
+- 遗留：矩阵门对计时噪声型测试无 SLOW/重试声明，偶发 FAIL 使 RC=1（既有门设计缺口，非回归）。
