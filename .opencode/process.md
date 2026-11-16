@@ -853,3 +853,19 @@
     与 README §9 声明**逐项一致**（长链已换短链，非产品缺陷）；sp292 MANIFEST=CLEAN（轮 481 修复后）。
   - git status clean；最近提交 ea037c6/797d160/e0a1fc7/059167c/cb552fc/646f3d2/a20ac54/cfff759。
   - 结论：无未声明回归；sp287 RED 为已定性版本不匹配项，非新缺陷。
+
+- **轮次 483（自动续推）x86 QEMU 矩阵全量（后台，994 例）**：
+  - 启动 [BASH:setsid nohup scripts/qemu-matrix.sh --timeout 300]：x86=71×7×2=994 例 + aarch64=64×4×2=512 例。
+  - **新证据**：`test_constant_time` 在 `Nehalem/auto`、`Skylake-Client/auto` 各 1 例 `FAIL(1)`
+    （harness 4 run/3 passed/1 failed）。
+  - **定性**：6 次定向复跑（Nehalem/Skylake-Client × 3）**全 PASS**（rc=0,4/4）；native auto 亦 4/4 PASS。
+    → 该测试为**时序统计型**（t2 阈值），矩阵与 native ctest 并行负载下偶发越限；**非产品缺陷**。
+  - 进度：x86 段已过大半（653+ 行），aarch64 段进入 pq_slhdsa（~703s/例）慢测试。
+
+- **轮次 483（自动续推）x86 QEMU 矩阵全量（后台，994 例）**：
+  - 启动 [BASH:setsid nohup scripts/qemu-matrix.sh --timeout 300]：x86=71×7×2=994 例 + aarch64=64×4×2=512 例。
+  - **新证据**：`test_constant_time` 在 `Nehalem/auto`、`Skylake-Client/auto` 各 1 例 `FAIL(1)`
+    （harness 4 run/3 passed/1 failed）。
+  - **定性**：6 次定向复跑（Nehalem/Skylake-Client × 3）**全 PASS**（rc=0,4/4）；native auto 亦 4/4 PASS。
+    → 该测试为**时序统计型**（t2 阈值），矩阵与 native ctest 并行负载下偶发越限；**非产品缺陷**。
+  - 进度：x86 段已过大半（653+ 行），aarch64 段进入 pq_slhdsa（~703s/例）慢测试。
