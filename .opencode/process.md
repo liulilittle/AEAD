@@ -862,3 +862,10 @@
     → 该测试为**时序统计型**（t2 阈值），矩阵与 native ctest 并行负载下偶发越限；**非产品缺陷**。
   - 进度：x86 段已过大半（653+ 行），aarch64 段进入 pq_slhdsa（~703s/例）慢测试。
 
+
+- **轮次 483 续（矩阵重跑 --timeout 900）**：
+  - 首跑 --timeout 300 致 pq_slhdsa 全 SLOW 空跑（每例 300s 不足真跑 ~700s）；改 **--timeout 900** 重跑。
+  - **x86 段完成**：644 行；仅 2 例 `test_constant_time` FAIL（Nehalem-soft、Skylake-Server-soft）——
+    与首跑（Nehalem-auto、Skylake-Client-auto）**不同 CPU/backend**，复跑 6 次全 PASS → 偶发负载噪声坐实。
+  - **aarch64 段进行中**：pq_slhdsa qemu64 soft/auto **PASS**（~700s/例），余 8 CPU×2 后端 + 其余测试。
+  - 后台 PID 存活；日志 `.opencode/tmp/x86_matrix483b.{out,log}`。
