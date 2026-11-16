@@ -891,3 +891,7 @@
     NOISY/fail_always/segv→still-fail(rc=1)。修复计数回退 bug（首次 FAIL 已计 FAILED，重试覆盖时回退）。
   - **真实验证** [BASH:ct484.sh]：`--only test_constant_time` **RESULT: PASS rc=0**（21 PASS + 1 NOISY(retry-pass)，failed=0）。
   - **回归** [BASH:ctest]：native 67/67 PASS。
+
+- **轮次 484 W3 备份哈希锚补登**：
+  - `qemu-matrix.expect.20261116-212244.pre-w484` = `ecbefff45070e01d968e02f1c13d49f6d44acbf07627f478eefa5b9f1051eee6`
+  - `qemu-matrix.sh.20261116-212339.pre-w484` = `5a38f300d27a381d2c1710a6cc9901e0c174a2c0bf8e2aa271cc10b94c8fc5e9`
