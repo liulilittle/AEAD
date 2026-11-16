@@ -341,3 +341,16 @@
   - **遗留**：`ctr_vaes512.c`（GCC 属性 + VAES512 内建）MSVC 不兼容，**需设计决策**（排除 or 移植），未修。
   - **教训**：① 「环境限制」须先**实跑**（MSVC 本机可跑）；② 跨编译器窄化常量用**内联隔离**；
     ③ 掩码改宽度（16→32）会破坏 broadcast 语义——测试是最好探针。
+
+- ㊿**补一一五 / MSVC 阶段第二次失败：ctr_vaes512.c 裸 __attribute__（轮 473）**：
+  - **发现** [BASH:build-msvc.ps1]：上一轮修完 aria/camellia/seed 后推进到 `ctr_vaes512.c`，cl.exe 不解析
+    `__attribute__((always_inline))`/`__attribute__((noinline))`（C2143/C2159）。
+  - **根因**：仓库**已有** portable 宏 `AEAD_ALWAYS_INLINE`（aead_common.h，注释明确记载 bare attribute 曾
+    broke MSVC build），xts_vaes512/sha256_shani 已用；`ctr_vaes512.c` 是**唯一遗漏**。
+  - **修复** [WRITE:2 文件]：改用 `AEAD_ALWAYS_INLINE`；新增配对 `AEAD_NOINLINE`；MSVC 分支去 `static`
+    （调用点已写 `static AEAD_NOINLINE`，MSVC 拒二次存储类 C2159；GCC 分支保留 `static` 防 `static static`）。
+  - **实证**：① MSVC build **首次全绿**（RESULT: PASS，120 obj，0 警告 0 错误）；
+    ② **跨编译器差分**（MSVC 编译内核但从不执行）：GCC oracle 与 MSVC-built aead.lib 对 7777 块输出
+    同 `RESULT=5a4d1ae8726e3061 ctr15=2d`；变异 CTR_OFF 尾块 → RED `fb23ad87e771a874`，非假绿。
+  - **教训**：① 先查仓库既有 portable 宏再自造（`AEAD_ALWAYS_INLINE` 已存在）；② MSVC `static` 与宏内
+    `static` 冲突需分路径处理；③ 「编译通过」≠「行为正确」，须跨编译器差分实证。

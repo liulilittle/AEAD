@@ -779,3 +779,9 @@
   - **修复** [WRITE:3 文件]：d98b53f。native 70/70、审计 26/26、doc 门 17/17。
   - **自纠**：camellia 掩码改宽语义错误 → 测试 RED 自曝 → 回滚内联隔离。
   - **遗留**：ctr_vaes512.c MSVC 不兼容（设计决策待定）。
+
+- **轮次 473（自动续推）MSVC 阶段收口 + 跨编译器差分实证**：
+  - 发现 ctr_vaes512.c 裸 `__attribute__`（MSVC 不解析）；仓库已有 `AEAD_ALWAYS_INLINE` 宏被遗漏。
+  - 修复 [WRITE:aead_common.h + ctr_vaes512.c]：bf29021。MSVC 首次全绿（0 警告）。
+  - 跨编译器差分：GCC oracle == MSVC aead.lib（5a4d1ae8726e3061），变异 RED 证明非假绿。
+  - native 70/70、审计 26/26、doc 门 17/17、覆盖门 7/7。

@@ -214,3 +214,9 @@
 - 修复：memcpy+string.h；cam_set1_epi16(int) 隔离窄化；等位模式负数常量。native 70/70。
 - 自纠：camellia 掩码改 _mm_set1_epi32 语义错误，测试 RED 自曝后回滚。
 - 遗留：ctr_vaes512.c（VAES512+GCC 属性）MSVC 不兼容，待设计决策。
+
+## [D-473] MSVC ctr_vaes512.c 裸 __attribute__（轮 473 修复）
+- 症状：cl.exe 不解析 `__attribute__((always_inline))/(noinline)`（C2143/C2159），MSVC 阶段失败。
+- 根因：仓库已有 portable 宏 AEAD_ALWAYS_INLINE（aead_common.h），该文件遗漏未用。
+- 修复：改用 AEAD_ALWAYS_INLINE + 新增 AEAD_NOINLINE；MSVC 分支去 static。bf29021。
+- 证据：MSVC RESULT: PASS 0 警告；GCC/MSVC 跨编译器差分一致；变异 RED。
