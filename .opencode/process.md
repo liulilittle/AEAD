@@ -926,3 +926,14 @@
   - **变异 PROVEN** [BASH:mut487.sh]：M1 禁重试→RED 3 断言；M2 无条件吸收→RED 2 断言；RESTORE→GREEN。
   - **接入** build-all.sh 阶段 "NOISY expectation selftest"；docs/build.md 脚本表补该行。
   - **C0/门**：bash -n 全 0；doc 门 17/17 PASS。
+
+- **轮次 488（自动续推）新建 SLOW selftest + 修复 SLOW 过度吸收缺陷**：
+  - **缺口**：SIGILL/REFUSED/NOISY 各有 selftest，SLOW 无。
+  - **新建** `scripts/qemu-slow-selftest.sh`：slow probe（sleep 5）+ crash probe；
+    A 组 SLOW 声明（timeout 1）→ slow→SLOW(expected) x7、crash 未被吞；B 组无 manifest → TIMEOUT；
+    **C 组（关键）**：crash probe 也声明 SLOW → 必须仍判 SIGSEGV（SLOW 只吸收 timeout）。
+  - **修复真实缺陷** [READ:qemu-matrix.sh:347-373]：SIGILL 分支被一并删除 → 已恢复；
+    SLOW 注释明确「ONLY a timeout is absorbed」。
+  - **变异 PROVEN** [BASH:mut488.sh]：M1 禁吸收→RED 1；M2 无条件吸收→RED 3（C 组有效）；RESTORE→GREEN。
+  - **接入** build-all "SLOW expectation selftest"；docs/build.md 脚本表补该行。
+  - **门**：bash -n 全 0；doc 门 17/17；NOISY/SLOW selftest 均 PASS。

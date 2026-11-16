@@ -182,6 +182,7 @@ if [ "${RUN_QEMU}" -eq 1 ]; then
         run_stage "SIGILL classification selftest" ./scripts/qemu-sigill-selftest.sh
         run_stage "REFUSED expectation selftest" ./scripts/qemu-refused-selftest.sh
         run_stage "NOISY expectation selftest" ./scripts/qemu-noisy-selftest.sh
+        run_stage "SLOW expectation selftest" ./scripts/qemu-slow-selftest.sh
         run_stage "backend gate selftest" ./scripts/backend-gate-selftest.sh
         # Step 3 of the backend verifier is a HARD GATE by default. The library
         # does not call aead_backend_report() yet, so this stage passes an

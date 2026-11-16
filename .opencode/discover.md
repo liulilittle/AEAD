@@ -293,3 +293,9 @@
 - 缺口：NOISY 期望类（轮 484）无 selftest，SIGILL/REFUSED 均有。
 - 新建 qemu-noisy-selftest.sh：4 probe 三态（flaky 吸收 / always+crash still-fail / pass 正常）+ 无 manifest 对照。
 - 变异：M1 禁重试 RED、M2 无条件吸收 RED、RESTORE GREEN；接入 build-all + docs。
+
+## [D-488] SLOW selftest + SLOW 过度吸收修复（轮 488）
+- 缺口：SLOW 类无 selftest；且 SLOW 声明若覆盖 crash 会被误吸收。
+- 修复：qemu-matrix.sh SLOW 分支改为「只吸收 timeout」，SIGILL 分支恢复；
+  新建 qemu-slow-selftest.sh（A/B/C 三组，C 组证 crash 不被 SLOW 吸收）。
+- 变异：M1 禁吸收 RED、M2 无条件吸收 RED（C 组 3 断言）、RESTORE GREEN。

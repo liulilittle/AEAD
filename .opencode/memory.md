@@ -443,3 +443,9 @@
   - **判据**：每类期望须有独立 selftest（SIGILL/REFUSED/NOISY），且变异须 RED→GREEN。
   - **教训**：flaky probe 计数文件须**每次运行前重置**（跨运行残留致首行已 PASS 假绿）。
   - **接入**：build-all.sh 阶段 + docs/build.md 脚本表。
+
+- ㊿**补一二九 / SLOW selftest + 过度吸收修复（轮 488）**：
+  - **新建** `scripts/qemu-slow-selftest.sh`（slow+crash probe；A/B/C 三组）。
+  - **铁律**：SLOW 声明**只吸收 timeout**（rc=124），不得吸收 SIGSEGV/FAIL。
+  - **教训**：编辑 case 块时删行会连带删掉相邻分支（本轮误删 SIGILL 分支）→ bash -n/回归自曝。
+  - **判据**：每类期望须有 selftest 且含「声明不得掩盖真缺陷」负面对照。
