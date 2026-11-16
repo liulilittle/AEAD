@@ -914,3 +914,6 @@
     脚本表 qemu-matrix 行补期望类说明。
   - **doc 门** [BASH:check-doc-gates.sh]：**17/17 PASS**（编辑前后均 PASS）。
   - **判定**：轮 483 遗留「门缺口」已由轮 484/485 修复；无其他同类噪声测试需声明。
+
+- **轮次 486 W3 备份哈希锚补登**：
+  - `build.md.20261116-222858.pre-w486` = `8f2ed12dbbe42ecd1ad068991d56b93cf7df9bccdb434246bd1a97e0f7ce6a67`
