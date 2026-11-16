@@ -229,3 +229,8 @@
   ③ backend verification 静态扫描 libaead.a（8660 命中，含加速内核）——设计如此，非产品缺陷。
 - 判定：既有门/清单设计缺口（FORCE 语义 + expect 清单空 + 静态扫描设计），非本轮 MSVC 修复引入。
 - 证据：w474_be.sh/w474_xtsprobe.sh 探针；native ctest 70/70。
+
+## [D-476] 矩阵门两缺陷（轮 476 修复）
+- 症状：build-all qemu matrix FAIL（SIGILL unexpected + soft 列 FAIL）。
+- 根因①：expect 清单空（无 SIGILL 规则）；根因②：xts parity 请求后端与 force 契约冲突。
+- 修复：6 条 SIGILL 规则 + force 守卫。cfff759。变异 RED→GREEN。

@@ -361,3 +361,15 @@
   - **SIGILL**：CPU 模型 ISA 能力确定性（qemu64/Nehalem avx512 内核 SIGILL，Westmere 无 AVX2）。
   - **backend 静态扫描**：qemu-verify-backend.sh 扫 libaead.a（8660 命中，含加速内核）——门设计。
   - **教训**：门 FAIL 须先分「产品缺陷 vs 门/清单设计」；FORCE 语义是矩阵 soft 列的固有缺口。
+
+- ㊿**补一一七 / 矩阵门两缺陷修复（轮 476）**：
+  - **缺陷①** [BASH:142 组合探针]：`tests/qemu-matrix.expect` 无 SIGILL 规则 → CPU 模型确定性
+    SIGILL 被计意外。补 6 条规则（aesni_aria/camellia=qemu64,Nehalem；md5_x4/rc4_multi
+    =qemu64,Nehalem,Westmere；api_xts/api_xts_backend_parity=max backend=auto）。
+  - **缺陷②** [BASH:qemu Westmere]：`xts_backend_parity` 无条件请求加速后端 → 与
+    `aead_backend_resolve` force 冲突（:588 设计契约）→ FORCE=soft 下全 CPU FAIL。加
+    `aead_backend_forced()` 守卫（同 `test_aead_backend_parity.c` 先例）+ AUTO 用例守卫。
+  - **实证**：空清单→SIGILL(unexpected)+FAIL（红）；恢复→SIGILL(expected)+PASS（绿）；
+    矩阵 soft/auto 分片 PASS；native 70/70、审计 26/26、doc 门 17/17、覆盖门 7/7。
+  - **教训**：① 门 FAIL 先分「产品 vs 门/清单」；② expect 清单须由**实测能力**派生；
+    ③ 测试请求后端须守 force 契约（:588）；④ 矩阵须分片跑（全量 71 测试×7CPU 超时）。

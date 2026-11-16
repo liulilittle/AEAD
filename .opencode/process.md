@@ -790,3 +790,8 @@
   - 旧 ba.log（07:01，早于 MSVC 修复）报 matrix FAIL + backend FAIL。
   - 定位：FORCE=soft 下加速后端被拒（-7）；SIGILL=CPU ISA 确定性；backend 静态扫描含加速内核（设计）。
   - 判定：既有门/清单设计缺口，非本轮回归。native 70/70 佐证。
+
+- **轮次 476（自动续推）矩阵门两缺陷修复**：
+  - 实测 142 组合 SIGILL 基线（qemu-x86_64，signal→132 换算）。
+  - 修 expect 清单（6 条 SIGILL 规则）+ xts_backend_parity force 守卫。cfff759。
+  - 变异：空清单 RED / 恢复 GREEN；矩阵 soft/auto 分片 PASS；native 70/70。
