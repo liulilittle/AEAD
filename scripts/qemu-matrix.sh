@@ -349,6 +349,15 @@ judge_case() {
             VERDICT="PASS"
             PASSED=$((PASSED + 1))
             ;;
+        132)
+            if [ "${expected}" = "SIGILL" ]; then
+                VERDICT="SIGILL(expected)"
+                EXPECTED_TRAPS=$((EXPECTED_TRAPS + 1))
+            else
+                VERDICT="SIGILL(unexpected)"
+                FAILED=$((FAILED + 1))
+            fi
+            ;;
         124)
             if [ "${expected}" = "SLOW" ]; then
                 # Declared-expensive test under emulation: FIPS-205 signing

@@ -937,3 +937,9 @@
   - **变异 PROVEN** [BASH:mut488.sh]：M1 禁吸收→RED 1；M2 无条件吸收→RED 3（C 组有效）；RESTORE→GREEN。
   - **接入** build-all "SLOW expectation selftest"；docs/build.md 脚本表补该行。
   - **门**：bash -n 全 0；doc 门 17/17；NOISY/SLOW selftest 均 PASS。
+
+- **轮次 488 续（SIGILL 分支补回）**：
+  - **修复** [READ:qemu-matrix.sh:352]：上轮 edit 误删 SIGILL(132) 分支 → 已补回；
+    验证 [BASH:qemu-matrix --only test_aesni_aria]：traps=4、failed=0、**RESULT: PASS**。
+  - **回归**：4 selftest 全 rc=0（sigill/refused/noisy/slow）；native ctest 66/67
+    （`constant_time` 1 例负载偶发，单跑 4/4 PASS，D-492-c 同型）。
