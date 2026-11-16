@@ -845,3 +845,11 @@
   - `qemu-matrix.expect.20261116-085355.pre-w476` = `0109bdf7363b82569adcc8d77d8706f4382bc8021ffc8ceb23174c28f88b9802`
   - `test_xts_backend_parity.c.20261116-101100.pre-w476` = `981b12d04d29cff66adaca45ea97e047282ef239ec4430e1f8fe8e0df797e7e0`
   - 目的：闭合 `sp292_manifest.py` 的 declared 锚（备份哈希→记忆方向）。
+
+- **轮次 482（压缩后续推）基线核验（W4 实质动作）**：
+  - native ctest [BASH:cd build && ctest]：**67/67 PASS**（134.57s），0 failed。
+  - sp287 checker [BASH:python3 sp287_check.py]：DRIFT_COUNT=30（**全部**为 sp290-sp319 历史长链特性：
+    C27 flock/C30-C35 守卫/C18-C26 STEP 门/C14-C17 两阶段 apply/C2-C9 文档），
+    与 README §9 声明**逐项一致**（长链已换短链，非产品缺陷）；sp292 MANIFEST=CLEAN（轮 481 修复后）。
+  - git status clean；最近提交 ea037c6/797d160/e0a1fc7/059167c/cb552fc/646f3d2/a20ac54/cfff759。
+  - 结论：无未声明回归；sp287 RED 为已定性版本不匹配项，非新缺陷。
