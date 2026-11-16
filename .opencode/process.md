@@ -810,3 +810,9 @@
   - D-478 未决项（pq_slhdsa 超时）实证：qemu-aarch64 下 703.83s < 900s 预算（CMakeLists:28）。
   - aarch64 二进制重建（mtime 12:15，含 cfff759 守卫）；后台 ctest（避工具 600s 时限）**66/66 PASS**。
   - 附带：aarch64 矩阵分片（xts parity soft）rc=0 PASS。
+
+- **轮次 480（/goal resume + 清理垃圾）aarch64 矩阵全量 PASS + 工作区清理**：
+  - **aarch64 矩阵全量** [BASH:后台]：512 例，passed=504、SLOW=8、failed=0，**RESULT: PASS**（MATRIX_RC=0）。
+  - **清理垃圾**（用户指令）：删 git 未跟踪 `Testing/`、`__LOCK__`；`.opencode/tmp` 1.3GB→**374MB**
+    （删 8 可再生构建树 + 9 纯产物目录 + 183 个再生二进制；**保留全部 .py/.sh/.md/.log 证据**）。
+  - 清理后校验：mem_hash_anchor GREEN、verifier_liveness GREEN、evidence_ref GREEN（DANGLING=0）。

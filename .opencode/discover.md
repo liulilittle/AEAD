@@ -253,3 +253,9 @@
 - 实证 [BASH:后台 ctest]：pq_slhdsa 703.83s < 900s 预算（tests/pq/CMakeLists.txt:28）→ 固有开销。
 - 结果：aarch64 全量 ctest **66/66 PASS**（CTEST_RC=0，755.25s）。
 - 判定：非缺陷；长测试须后台跑（sleep 工具豁免硬时限，进程不受工具钳制）。
+
+## [D-480] aarch64 矩阵全量 PASS + 工作区清理（轮 480）
+- aarch64 矩阵全量：512 例 / 0 failed / 8 SLOW(expected) / RESULT: PASS。
+- 清理：git 未跟踪 Testing/ 与 __LOCK__ 删除；.opencode/tmp 1.3GB→374MB（保留证据脚本）。
+- 清理判据：只删可再生构建树/二进制，含 .py/.sh 的目录一律 SKIP（402 证据文件保全）。
+- 清理后校验器：mem_hash GREEN / liveness GREEN / evidence-ref DANGLING=0。
