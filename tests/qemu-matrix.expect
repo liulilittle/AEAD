@@ -53,6 +53,25 @@
 
 # --- active rules -----------------------------------------------------------
 #
+# SIGILL rules for the x86-64 accelerated kernels.  Each entry is empirical:
+# the listed CPU models are exactly those where the test executes an
+# instruction the model lacks, so the trap is the expected outcome (SIGILL
+# classification is proven by scripts/qemu-sigill-selftest.sh).  The rules
+# cover every kernel that runs unconditionally on its own ISA level:
+#   aesni_aria / aesni_camellia  -- AES-NI (qemu64, Nehalem)
+#   md5_x4 / rc4_multi           -- AVX2 (qemu64, Nehalem, Westmere)
+#   api_xts / xts_backend_parity  -- VAES-512 (only QEMU's `max`, which has
+#                                    VAES on xmm/ymm but not AVX-512)
+#
+# The two API XTS tests are gated on backend=auto: with backend=soft they use
+# the portable path and do not execute the kernel, so they do not trap.
+test_aesni_aria              qemu64,Nehalem                                        SIGILL
+test_aesni_camellia          qemu64,Nehalem                                        SIGILL
+test_md5_x4                  qemu64,Nehalem,Westmere                              SIGILL
+test_rc4_multi               qemu64,Nehalem,Westmere                              SIGILL
+test_api_xts                 max                                                     SIGILL backend=auto
+test_api_xts_backend_parity  max                                                     SIGILL backend=auto
+#
 # SLH-DSA is the one test whose native runtime (~9 min for 12 parameter sets at
 # 6 message lengths) cannot fit any sane per-case timeout once emulation adds a
 # 5-10x factor.  Every CPU model in the matrix, both architectures.

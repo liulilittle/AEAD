@@ -110,6 +110,15 @@ AEAD_TEST(xts_backend_parity)
             if (aead_backend_available(be) == 0) {
                 continue;
             }
+            /* A global AEAD_FORCE_BACKEND override applies to every context
+             * (aead_dispatch.c: a requested backend that differs from the
+             * force is refused, never silently replaced).  Honour it the same
+             * way the parity loops in test_aead_backend_parity.c do, so the
+             * test stays valid when the matrix runs with a forced backend. */
+            if (aead_backend_forced() != AEAD_BACKEND_AUTO &&
+                aead_backend_forced() != be) {
+                continue;
+            }
             /* Encrypt: must match the portable ciphertext byte for byte. */
             AEAD_CHECK_MSG(xts_run(be, 0, unit, g_plain, len, g_got, g_key)
                            == AEAD_OK, "accelerated XTS encrypt failed");
@@ -134,12 +143,18 @@ AEAD_TEST(xts_backend_parity)
 AEAD_TEST(xts_unit_index_changes_ciphertext)
 {
     size_t i;
+    aead_backend forced = aead_backend_forced();
 
     for (i = 0u; i < sizeof(g_key); i++) {
         g_key[i] = (uint8_t)(0x91 + 3u * i);
     }
     for (i = 0u; i < 256u; i++) {
         g_plain[i] = (uint8_t)i;
+    }
+    if (forced != AEAD_BACKEND_AUTO) {
+        /* The forced backend is the only one a context can latch, so a
+         * data-unit comparison would be vacuous (or refused) here. */
+        return;
     }
     AEAD_CHECK(xts_run(AEAD_BACKEND_AUTO, 0, 0u, g_plain, 256u, g_want, g_key)
                == AEAD_OK);
