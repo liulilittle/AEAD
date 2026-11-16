@@ -79,11 +79,25 @@ extern "C" {
  * declaration, which is what broke the MSVC build of sha256_shani.c.
  */
 #if defined(_MSC_VER)
-#  define AEAD_ALWAYS_INLINE static __forceinline
+#  define AEAD_ALWAYS_INLINE __forceinline
 #elif defined(__GNUC__) || defined(__clang__)
 #  define AEAD_ALWAYS_INLINE static inline __attribute__((always_inline))
 #else
 #  define AEAD_ALWAYS_INLINE static
+#endif
+
+/*
+ * AEAD_NOINLINE -- the opposite contract, for a kernel that must NOT be folded
+ * into its caller: sharing one frame makes the compiler spill the whole working
+ * set.  Bare __attribute__((noinline)) is not portable for the same reason
+ * AEAD_ALWAYS_INLINE exists (MSVC does not parse the attribute).
+ */
+#if defined(_MSC_VER)
+#  define AEAD_NOINLINE __declspec(noinline)
+#elif defined(__GNUC__) || defined(__clang__)
+#  define AEAD_NOINLINE __attribute__((noinline))
+#else
+#  define AEAD_NOINLINE
 #endif
 
 /* Portable compile-time assertion (C99 and C++11). */

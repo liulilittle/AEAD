@@ -116,7 +116,7 @@ void aead_avx512_decrypt_block(uint8_t out[16], const uint8_t in[16],
  * to the stack, costing ~2x even for lengths with no tail.  Inlined, the
  * per-register loops unroll and `v[]` stays in zmm registers.
  */
-static __inline __attribute__((__always_inline__)) void vaes16_encrypt(
+AEAD_ALWAYS_INLINE void vaes16_encrypt(
     __m512i v[AEAD_VAES512_REGS], const uint8_t *rk, unsigned rounds)
 {
     __m512i k = _mm512_broadcast_i32x4(
@@ -143,7 +143,7 @@ static __inline __attribute__((__always_inline__)) void vaes16_encrypt(
 
 /* Same, four registers: used by the tail, where a 16-way pass would spend
  * ~160 cycles of AES on a 158-byte remainder. */
-static __inline __attribute__((__always_inline__)) void vaes4_encrypt(
+AEAD_ALWAYS_INLINE void vaes4_encrypt(
     __m512i v[4], const uint8_t *rk, unsigned rounds)
 {
     __m512i k = _mm512_broadcast_i32x4(
@@ -169,7 +169,7 @@ static __inline __attribute__((__always_inline__)) void vaes4_encrypt(
 }
 
 /* Eight registers: the 512-byte tail step. */
-static __inline __attribute__((__always_inline__)) void vaes8_encrypt(
+AEAD_ALWAYS_INLINE void vaes8_encrypt(
     __m512i v[8], const uint8_t *rk, unsigned rounds)
 {
     __m512i k = _mm512_broadcast_i32x4(
@@ -195,7 +195,7 @@ static __inline __attribute__((__always_inline__)) void vaes8_encrypt(
 }
 
 /* One register: the final sub-64-byte tail step. */
-static __inline __attribute__((__always_inline__)) void vaes1_encrypt(
+AEAD_ALWAYS_INLINE void vaes1_encrypt(
     __m512i *v, const uint8_t *rk, unsigned rounds)
 {
     __m512i k = _mm512_broadcast_i32x4(
@@ -220,7 +220,7 @@ static __inline __attribute__((__always_inline__)) void vaes1_encrypt(
  * the tail share one frame, gcc spills all sixteen to the stack and the kernel
  * measures ~2x slower even for lengths with no tail at all.
  */
-static size_t __attribute__((noinline)) ctr_main_avx512(uint8_t *out,
+static size_t AEAD_NOINLINE ctr_main_avx512(uint8_t *out,
                                                         const uint8_t *in,
                                                         size_t len,
                                                         uint8_t ctr[16],
