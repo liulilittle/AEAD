@@ -805,3 +805,8 @@
   - aarch64 xts parity soft 全 FAIL → 二进制 mtime 早于 cfff759（旧构建）。
   - 重建 aarch64（12:15）→ 复跑 rc=0 PASS；aarch64 分片 RESULT: PASS。
   - native aead_diff 单跑 71-99s < 120s → 矩阵 TIMEOUT 负载噪声复核确认。
+
+- **轮次 479（自动续推）aarch64 树重建 + 全量 ctest 闭环**：
+  - D-478 未决项（pq_slhdsa 超时）实证：qemu-aarch64 下 703.83s < 900s 预算（CMakeLists:28）。
+  - aarch64 二进制重建（mtime 12:15，含 cfff759 守卫）；后台 ctest（避工具 600s 时限）**66/66 PASS**。
+  - 附带：aarch64 矩阵分片（xts parity soft）rc=0 PASS。

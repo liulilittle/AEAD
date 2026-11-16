@@ -247,3 +247,9 @@
 - 修复：重建 aarch64（build-wsl.sh release aarch64，二进制 mtime 12:15）；复跑 rc=0 PASS。
 - 附带实证：native test_aead_diff qemu64 单跑 71-99s < 120s 门限 → 矩阵 TIMEOUT 为负载噪声（D-467 复核）。
 - 判定：矩阵 aarch64 树须与源码同步重建；本轮为构建陈旧非产品缺陷。
+
+## [D-479] aarch64 pq_slhdsa 超时定性（轮 479 闭环）
+- 症状：build-wsl.sh aarch64 在 Test #18 pq_slhdsa 处被工具 600s 截断（rc=124）。
+- 实证 [BASH:后台 ctest]：pq_slhdsa 703.83s < 900s 预算（tests/pq/CMakeLists.txt:28）→ 固有开销。
+- 结果：aarch64 全量 ctest **66/66 PASS**（CTEST_RC=0，755.25s）。
+- 判定：非缺陷；长测试须后台跑（sleep 工具豁免硬时限，进程不受工具钳制）。
