@@ -6,11 +6,10 @@ English | [简体中文](aead_tls_handshake.zh.md)
 
 ## Functions and constants
 
-`aead_tls_handshake.h` is the L2 layer of the Boost.Asio integration
-(`docs/superpowers/specs/2026-10-24-tls-async-design.md` §3.1). It is **pure
-memory and transport independent**: it consumes received handshake messages and
-emits the handshake messages it owns, and it reports the next required action as
-an event. Fragmentation, framing and sockets belong to L3
+`aead_tls_handshake.h` is the L2 handshake layer of the TLS stack. It is
+**pure memory and transport independent**: it consumes received handshake
+messages and emits the handshake messages it owns, and it reports the next
+required action as an event. Fragmentation, framing and sockets belong to L3
 (`aead::tls::stream`), never here.
 
 The message ordering and the Transcript-Hash follow RFC 8446 §4.4.1 and

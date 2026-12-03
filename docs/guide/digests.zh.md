@@ -239,7 +239,7 @@ cmake --build <build-dir> --target bench_digest
 ./<build-dir>/tests/digest/bench_digest
 ```
 
-方法学（`.opencode/measurement.md`）：
+方法学：
 - TSC cycles/byte，仅此一种指标
 - 同进程 A/B/B/A 交错，中位数（≥9 次）
 - 64 KiB 缓冲区（1 KiB 被 EVP 初始化开销主导，禁用）

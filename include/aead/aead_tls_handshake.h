@@ -1,6 +1,6 @@
 /*
  * aead_tls_handshake.h -- L2 handshake state machine for the Boost.Asio
- * integration (see docs/superpowers/specs/2026-10-24-tls-async-design.md).
+ * integration; the record layer is aead_tls_stream.hpp.
  *
  * This layer is TRANSPORT-INDEPENDENT and pure memory: it reads received
  * handshake messages, writes the handshake messages it owns (Finished, CCS),

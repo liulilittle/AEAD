@@ -252,7 +252,7 @@ cmake --build <build-dir> --target bench_digest
 ./<build-dir>/tests/digest/bench_digest
 ```
 
-Methodology (`.opencode/measurement.md`):
+Methodology:
 - TSC cycles/byte, and nothing else
 - same process, A/B/B/A interleaved, median of at least 9
 - 64 KiB buffer (1 KiB is dominated by EVP init overhead and is banned)

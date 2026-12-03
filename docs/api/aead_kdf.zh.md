@@ -330,8 +330,8 @@ aead_status aead_hkdf(aead_digest_alg alg,
 #define AEAD_HKDF_SHA256_MAX_OUT    (255u * 32u)   /* 8160 */
 ```
 
-**上下文布局（576 字节，64 对齐）**：头部 16 | HMAC 上下文 384 | T(n-1) 块 32
-| 填充 144。
+**上下文布局（576 字节，64 对齐）**：头部 16 | HMAC 上下文 384 | T(n-1) 块 32 |
+填充 144。
 
 ### `aead_hkdf_sha256_extract`
 

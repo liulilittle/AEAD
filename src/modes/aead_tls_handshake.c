@@ -1,8 +1,7 @@
 /*
  * aead_tls_handshake.c -- L2 handshake state machine (transport independent).
  *
- * See include/aead/aead_tls_handshake.h and
- * docs/superpowers/specs/2026-10-24-tls-async-design.md section 3.1.
+ * See include/aead/aead_tls_handshake.h for the contract.
  *
  * The state machine:
  *   - feeds every handshake message (header included) into the

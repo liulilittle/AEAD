@@ -6,10 +6,9 @@
 
 ## 函数与常量
 
-`aead_tls_handshake.h` 是 Boost.Asio 集成的 L2 层
-(`docs/superpowers/specs/2026-10-24-tls-async-design.md` §3.1)。它是**纯内存、
-传输无关**的:输入收到的握手消息,输出自己拥有的待发握手消息,并以事件形式报告
-下一步动作。分片、帧化与 socket 属于 L3(`aead::tls::stream`),绝不在此层。
+`aead_tls_handshake.h` 是 TLS 栈的 L2 握手层。它是
+**纯内存、传输无关**的:输入收到的握手消息,输出自己拥有的待发握手消息,并以事件形式
+报告下一步动作。分片、帧化与 socket 属于 L3(`aead::tls::stream`),绝不在此层。
 
 消息顺序与 Transcript-Hash 严格遵循 RFC 8446 §4.4.1 与 RFC 5246 §7.4.9;Finished
 构造遵循 RFC 8446 §4.4.3 与 RFC 5246 §7.4.9;密钥调度遵循 RFC 8446 §7.1 与
@@ -110,7 +109,7 @@ typedef struct aead_tls_hs_keys {
 
 输入在 init 时**复制**进上下文,调用方可立即释放。
 
-## `aead_tls_handshake_set_keys`
+### `aead_tls_handshake_set_keys`
 
 ```c
 aead_status aead_tls_handshake_set_keys(aead_tls_handshake *hs,

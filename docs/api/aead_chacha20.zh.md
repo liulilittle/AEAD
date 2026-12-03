@@ -26,8 +26,8 @@
 | `AEAD_CHACHA20_CTX_BYTES` | 192 |
 | `AEAD_CHACHA20_CTX_ALIGN` | 64 |
 
-**上下文布局（192 字节，64 对齐）**：头部 16 | `state[16] u32` 64 | 密钥流块 64
-| HChaCha20 subkey 32 | 块位置 4 | flags 4 | 填充 8。
+**上下文布局（192 字节，64 对齐）**：头部 16 | `state[16] u32` 64 | 密钥流块 64 |
+HChaCha20 subkey 32 | 块位置 4 | flags 4 | 填充 8。
 
 ---
 
