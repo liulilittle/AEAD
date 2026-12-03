@@ -106,62 +106,6 @@ See [build.md](build.md).
 
 ---
 
-## Performance summary
-
-TSC cycles/byte at 64 KiB on the reference machine (AMD Ryzen 9 7945HX, WSL2),
-same-process A/B against OpenSSL 3.0.13. **Full tables and methodology are in
-[performance.md](performance.md).**
-
-The Ratio column is **throughput(ours)/throughput(OpenSSL)**, so above 1.00 means
-we are FASTER. The cpb columns are TSC cycles per byte (lower is better).
-
-| Algorithm | Ours cpb | OpenSSL cpb | Ratio | |
-| --- | --- | --- | --- | --- |
-| AES-128-CTR | 0.124 | 0.202 | **1.63x** | faster |
-| AES-128-CBC encrypt | 1.302 | 1.292 | 0.99x | parity (serial mode) |
-| AES-128-CBC decrypt | 0.109 | 0.163 | **1.49x** | faster |
-| AES-128-XTS | 0.174-0.194 | 0.197-0.330 | **1.15-1.37x** | faster |
-| AES-128-GCM | 0.214 | 0.157 | **0.70x** | slower |
-| ChaCha20-Poly1305 | 0.497 | 0.519 | **1.04x** | faster |
-| SM4-CTR (GFNI 16-way) | — | — | **6.57x** | faster |
-| SHA-256 | 1.11 | 1.13 | **1.02x** | parity |
-| BLAKE2b | 1.87-2.07 | 2.06-2.25 | **1.08-1.11x** | faster |
-| SHA-512 | 3.42-3.69 | 2.29-2.52 | 0.66-0.68x | slower |
-| SHA3-256 | 6.40 | 4.15 | 0.65x | slower |
-| SHA3-512 | 12.74 | 7.85 | 0.62x | slower |
-| MD5 | 3.24 | 2.69 | 0.83x | slower |
-| SHA-1 | 1.16 | 1.07 | 0.92x | slower |
-| BLAKE2s | 6.09 | 3.82 | 0.63x | slower |
-
-**Limitations you must know:**
-
-- **AES-GCM is 1.40x slower than OpenSSL (0.214 vs 0.157 cpb).** GHASH and CTR
-  are two separate passes in our fused kernel because a 32-block group needs 27
-  live zmm against 32 architectural registers, so it spills and the two streams
-  serialise -- measured overlap is 1.4% against OpenSSL's 44%. Three
-  restructurings were tried and measured; all were worse. GHASH alone is 1.24x and
-  CTR alone is 1.6x faster than OpenSSL, so the fusion is the whole gap. (This was
-  a 1500x defect earlier, then 2.14x, because `gcm_ghash_block()` once called
-  `aead_ghash_soft()` directly and bypassed the backend dispatch table.)
-- **The standalone `aead_chacha20_*` API now dispatches through the backend**
-  (0.14 cpb measured), matching the fused ChaCha20-Poly1305 path instead of the
-  5.7 cpb pure-software path it used to take.
-- **SHA-512 family is ~0.66-0.68x OpenSSL.** This was verified architectural
-  rather than assumed: a 2-stream interleaved prototype measured 1.00-1.03x,
-  because on this host the two integer ALUs are already saturated by one stream, so
-  there is no idle issue slot for a second. `-mbmi2` (`rorx` instead of 480 `ror`
-  per block) is worth 1.2%, not enough to justify a third ISA tier.
-- **SHA3/SHAKE ~0.56–0.66x**, **MD5 ~0.83x**, **SHA-1 ~0.90x**,
-  **BLAKE2s ~0.63x**.
-- **ML-KEM / ML-DSA have no local reference implementation to compare against**;
-  correctness rests on the official FIPS KATs. No Montgomery/Barrett
-  optimisation, so roughly 2x slower than an optimised implementation.
-- **The SM4 portable path uses table lookups (not constant time)**; only the
-  GFNI and AArch64 SM4E paths are constant time. **The AES portable path has no
-  tables and is constant time.**
-
----
-
 ## Documentation
 
 | Document | Contents |
@@ -174,7 +118,6 @@ we are FASTER. The cpb columns are TSC cycles per byte (lower is better).
 | [guide/security](guide/security.en.md) | security model, constant time, zeroisation, errors |
 | [api/](api/) | per-header reference for all 27 public headers |
 | [build.md](build.md) | build and test |
-| [performance.md](performance.md) | performance report and methodology |
 | [PORTABILITY.md](PORTABILITY.md) | portability and endianness guarantees |
 
 ---

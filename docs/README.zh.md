@@ -119,80 +119,6 @@ CMake 目标 / CMake targets：
 
 ---
 
-## 性能摘要 / Performance summary
-
-TSC cycles/byte，64 KiB，本机 AMD Ryzen 9 7945HX（WSL2），中位数或最小值，
-与 OpenSSL 3.0.13 同进程 A/B 对比。**完整表格与方法学见
-[performance.md](performance.md)。**
-
-TSC cycles/byte at 64 KiB on the reference machine (AMD Ryzen 9 7945HX, WSL2),
-same-process A/B against OpenSSL 3.0.13. **Full tables and methodology are in
-[performance.md](performance.md).**
-
-比值列是**吞吐比 = 本库/OpenSSL**，大于 1.00 表示本库更快。cpb 列是 TSC
-每字节周期数（越小越好）。
-
-| 算法 / Algorithm | 本库 cpb | OpenSSL cpb | 比值 | |
-| --- | --- | --- | --- | --- |
-| AES-128-CTR | 0.124 | 0.202 | **1.63x** | 更快 |
-| AES-128-CBC 加密 | 1.302 | 1.292 | 0.99x | 持平（串行模式） |
-| AES-128-CBC 解密 | 0.109 | 0.163 | **1.49x** | 更快 |
-| AES-128-XTS | 0.174-0.194 | 0.197-0.330 | **1.15-1.37x** | 更快 |
-| AES-128-GCM | 0.214 | 0.157 | **0.70x** | 更慢 |
-| ChaCha20-Poly1305 | 0.497 | 0.519 | **1.04x** | 更快 |
-| SM4-CTR（GFNI 16 路） | — | — | **6.57x** | 更快 |
-| SHA-256 | 1.11 | 1.13 | **1.02x** | 持平 |
-| BLAKE2b | 1.87-2.07 | 2.06-2.25 | **1.08-1.11x** | 更快 |
-| SHA-512 | 3.42-3.69 | 2.29-2.52 | 0.66-0.68x | 更慢 |
-| SHA3-256 | 6.40 | 4.15 | 0.65x | 更慢 |
-| SHA3-512 | 12.74 | 7.85 | 0.62x | 更慢 |
-| MD5 | 3.24 | 2.69 | 0.83x | 更慢 |
-| SHA-1 | 1.16 | 1.07 | 0.92x | 更慢 |
-| BLAKE2s | 6.09 | 3.82 | 0.63x | 更慢 |
-
-**必须知道的限制 / Limitations you must know：**
-
-- **AES-GCM 比 OpenSSL 慢 1.40 倍（0.214 vs 0.157 cpb）。** 融合内核里 GHASH 与
-  CTR 仍是两趟，因为 32 块组需要 27 个活跃 zmm、而架构寄存器只有 32 个，于是溢出
-  且两条流串行化——实测重叠率 1.4%，OpenSSL 是 44%。三种重构都试过并实测，全部
-  更差。GHASH 单独是 1.24x、CTR 单独比 OpenSSL 快 1.6 倍，所以差距全在融合上。
-  （早期曾因 `gcm_ghash_block()` 直接调用 `aead_ghash_soft()`、绕过后端分派表
-  而是 1500 倍缺陷，之后是 2.14x。）
-- **独立 `aead_chacha20_*` API 现已走后端分派**（实测 0.14 cpb），与融合的
-  ChaCha20-Poly1305 路径一致，不再是过去 5.7 cpb 的纯软件路径。
-- **SHA-512 家族约 0.66-0.68x OpenSSL。** 这是实测确认的架构限制而非推测：2 路
-  交错原型实测 1.00-1.03x，因为这台机器的两个整数 ALU 已被单流吃满，没有空闲发射
-  槽。`-mbmi2`（把每块 480 次 `ror` 换成 `rorx`）只值 1.2%，不足以新增一条 ISA
-  阶梯。
-- **SHA3/SHAKE 约 0.56–0.66x**、**MD5 约 0.83x**、**SHA-1 约 0.90x**、
-  **BLAKE2s 约 0.63x**。
-- **ML-KEM / ML-DSA 无本地参考实现可对比**，正确性依据是官方 FIPS KAT。
-  未做 Montgomery/Barrett 优化，比优化实现慢约 2 倍。
-- **SM4 便携路径使用查表 S-box（非常数时间）**；只有 GFNI 与 AArch64 SM4E
-  路径是常数时间。**AES 便携路径无表，是常数时间。**
-
-- **AES-GCM is 1.40x slower than OpenSSL (0.214 vs 0.157 cpb).** Our fused kernel
-  achieves only 1.4% overlap between AES and GHASH, against OpenSSL's 44%, because
-  a 32-block group needs 27 live zmm against 32 architectural registers. Three
-  restructurings were measured and all were worse. GHASH alone is 1.24x and CTR
-  alone is 1.6x faster than OpenSSL. (Earlier states: 1500x with the dispatch
-  bypass, then 2.14x.)
-- **The standalone `aead_chacha20_*` API now dispatches through the backend**
-  (0.14 cpb), matching the fused path.
-- **SHA-512 family is ~0.66-0.68x OpenSSL.** Verified architectural: a 2-stream
-  interleaved prototype measured 1.00-1.03x (throughput-bound, no idle issue slot),
-  and `-mbmi2`/`rorx` is worth 1.2%.
-- **SHA3/SHAKE ~0.62-0.65x**, **MD5 ~0.83x**, **SHA-1 ~0.92x**,
-  **BLAKE2s ~0.63x**.
-- **ML-KEM / ML-DSA have no local reference implementation to compare against**;
-  correctness rests on the official FIPS KATs. No Montgomery/Barrett
-  optimisation, so roughly 2x slower than an optimised implementation.
-- **The SM4 portable path uses table lookups (not constant time)**; only the
-  GFNI and AArch64 SM4E paths are constant time. **The AES portable path has no
-  tables and is constant time.**
-
----
-
 ## 文档 / Documentation
 
 | 文档 / Document | 内容 / Contents |
@@ -205,7 +131,6 @@ same-process A/B against OpenSSL 3.0.13. **Full tables and methodology are in
 | [guide/security](guide/security.zh.md) | 安全模型、常数时间、清零、错误处理 |
 | [api/](api/) | 27 个公共头的逐函数参考 / per-header reference |
 | [build.md](build.md) | 构建与测试 / build and test |
-| [performance.md](performance.md) | 性能报告与方法学 / performance report |
 | [PORTABILITY.md](PORTABILITY.md) | 跨平台与端序保证 / portability and endianness |
 
 ---
