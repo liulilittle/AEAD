@@ -6,7 +6,8 @@
  * the keylog callback, and prints the exporter output of
  * SSL_export_keying_material for a frozen label/context.
  *
- * The generated vectors are baked into tests/api/test_tls_openssl.c so the
+ * The generated vectors are baked into tests/api/sp5_tls_vectors.h and
+ * tests/api/sp5_tls_oracle.h (consumed by tests/api/test_tls_sp5.c) so the
  * ctest binary is deterministic and does not need the certificate files at
  * run time.  This program is a generator, not a test: it exits 0 and prints
  * one line per case.

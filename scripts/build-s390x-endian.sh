@@ -179,6 +179,18 @@ add_test_glob() {
                 # tests/qemu-s390x.expect (SKIP).
                 continue
                 ;;
+            test_blake2b_avx2_bulk.c)
+                # x86-64 only.  The kernel symbol exists only in src/x86 and
+                # only under -mavx2, and this file includes
+                # "aead_x86_digest_internal.h" unconditionally -- unlike
+                # test_digest_sm3_batch.c, which wraps the same include in
+                # #if defined(AEAD_ARCH_X86_64).  CMake registers it only under
+                # if(AEAD_ARCH_X86_64) (tests/digest/CMakeLists.txt), so a
+                # non-x86 build must skip it; without this entry the cross
+                # compile fails with "No such file or directory" and takes the
+                # whole gate down.  Covered by tests/qemu-s390x.expect (SKIP).
+                continue
+                ;;
         esac
         kind="harness"
         if grep -qE '^[[:space:]]*int[[:space:]]+main[[:space:]]*\(' "${f}" 2>/dev/null; then

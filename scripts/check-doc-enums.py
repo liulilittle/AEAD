@@ -67,6 +67,9 @@ def enum_decls(blk):
 
 
 hdr = {}
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -163,6 +166,9 @@ print()
 if bad:
     print('RESULT: FAIL -- %d missing, %d name, %d value, %d asymmetric'
           % (len(missing), len(name_diffs), len(value_diffs), len(asym)))
+    sys.exit(1)
+if checked == 0:
+    print('RESULT: FAIL -- zero enum declarations found in the docs; the scan is not working')
     sys.exit(1)
 print('RESULT: PASS -- %d enum declaration(s) match the headers, en/zh identical'
       % checked)

@@ -27,6 +27,9 @@ headers = []
 total = 0
 members_total = 0
 
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -67,4 +70,7 @@ if drift:
     print('RESULT: FAIL -- %d detached member comment(s)' % len(drift))
     sys.exit(1)
 print()
+if total == 0:
+    print('RESULT: FAIL -- zero enums scanned; the scan is not working')
+    sys.exit(1)
 print('RESULT: PASS -- every enum member comment sits on its member\'s line')

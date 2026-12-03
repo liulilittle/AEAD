@@ -3,7 +3,16 @@ build-deliver/
 build-deliver-aarch64/
 .opencode/tmp/
 .opencode/backups/
+.opencode/*.pre-w*
+.opencode/plan-isa-*.md
 *.o
 *.a
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exe
+*.rebuild.build.log
+*.rebuild.configure.log
 __pycache__/
 *.pyc

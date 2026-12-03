@@ -424,7 +424,9 @@ size_t aead_pem_body(const uint8_t *der, size_t der_len, char *out,
 {
     size_t need = ((der_len + 2u) / 3u) * 4u;
     size_t lines = (need + 63u) / 64u;
-    size_t total = need + (lines > 0u ? lines - 1u : 0u) * 2u + 1u;
+    /* Every line ends with CRLF, including a short last one, and the caller
+     * gets a NUL-terminated body, so both lines and the terminator count. */
+    size_t total = need + lines * 2u + 1u;
     size_t o = 0u;
     size_t i = 0u;
     size_t col = 0u;
@@ -552,8 +554,11 @@ static aead_status pem_encode(const char *label, const uint8_t *der,
     if (out == NULL || out_len == NULL) {
         return AEAD_ERR_NULL_PTR;
     }
+    /* Exact upper bound: the two armour lines, one CRLF per 64-column body
+     * line (the body itself ends every line with CRLF, including a short last
+     * one), and the NUL terminator the header promises. */
     need = strlen(label) * 2u + 34u + ((der_len + 2u) / 3u) * 4u
-         + (((der_len + 2u) / 3u) * 4u / 64u) * 2u;
+         + ((((der_len + 2u) / 3u) * 4u + 63u) / 64u) * 2u + 1u;
     if (cap < need) {
         return AEAD_ERR_BUFFER_TOO_SMALL;
     }
@@ -746,6 +751,7 @@ static aead_pubkey_rng_fn g_rng = NULL;
 void aead_pubkey_set_rng(aead_pubkey_rng_fn fn)
 {
     g_rng = fn;
+    aead_bn_set_rng(fn);
 }
 
 static aead_status random_bytes(uint8_t *out, size_t len)
@@ -806,6 +812,23 @@ aead_status aead_rsa_keygen(unsigned bits, unsigned rounds,
         }
         if (aead_bn_cmp(&p, &q) == 0) {
             continue;
+        }
+        /*
+         * RFC 8017 A.1.2 stores the primes with p > q.  The CRT
+         * reconstruction in rsadp_core() computes t = m1 + p - m2 when
+         * m1 < m2 and ignores the borrow of aead_bn_sub(); that is only
+         * correct while m2 <= m1 + p, which holds for every m1, m2 exactly
+         * when p >= q.  A key with q > p therefore passes priv_check and
+         * then fails every decryption with AEAD_ERR_INTERNAL.  Swapping the
+         * two primes (and the derived dp/dq/qinv) is free here: n, phi and
+         * the public exponent are unchanged.
+         */
+        if (aead_bn_cmp(&q, &p) > 0) {
+            aead_bn sw;
+
+            aead_bn_copy(&sw, &p);
+            aead_bn_copy(&p, &q);
+            aead_bn_copy(&q, &sw);
         }
         aead_bn_mul(&n, &p, &q);
         if (aead_bn_bits(&n) != bits) {
@@ -905,10 +928,22 @@ aead_status aead_rsa_priv_check(const aead_rsa_priv *priv)
     }
     (void)aead_bn_sub(&pm1, &p, &one);
     (void)aead_bn_sub(&qm1, &q, &one);
-    aead_bn_mul(&phi, &pm1, &qm1);
+    /*
+     * RFC 8017 A.1.2 defines d = e^-1 mod lambda(n) with
+     * lambda(n) = lcm(p-1, q-1), not mod phi(n) = (p-1)(q-1).  Both p-1 and
+     * q-1 are even for odd primes, so gcd(p-1, q-1) >= 2 and the two moduli
+     * differ: checking modulo phi rejects roughly half of the keys produced
+     * by other implementations (OpenSSL among them) although every RFC 8017
+     * invariant holds.  By CRT, e*d = 1 mod lambda(n) is exactly
+     * "e*d = 1 mod (p-1) and e*d = 1 mod (q-1)", which needs no lcm.
+     */
     aead_bn_mul(&t, &e, &d);
-    aead_bn_mod(&t, &t, &phi);
-    if (!aead_bn_is_one(&t)) {
+    aead_bn_mod(&phi, &t, &pm1);
+    if (!aead_bn_is_one(&phi)) {
+        return AEAD_ERR_INVALID_ARG;
+    }
+    aead_bn_mod(&phi, &t, &qm1);
+    if (!aead_bn_is_one(&phi)) {
         return AEAD_ERR_INVALID_ARG;
     }
     aead_bn_mod(&t, &d, &pm1);
@@ -988,7 +1023,9 @@ static aead_status rsadp_core(const aead_rsa_priv *priv, const aead_bn *c,
     aead_bn_modpow_ct(&m1, &cp, &dp, aead_bn_bits(&p), &mcp);
     aead_bn_modpow_ct(&m2, &cq, &dq, aead_bn_bits(&q), &mcq);
 
-    /* h = qinv * (m1 - m2) mod p */
+    /* h = qinv * (m1 - m2) mod p.  m1 < p and m2 < q, so the difference is
+     * reduced modulo p: add p once and subtract, which is non-negative
+     * whenever p >= q. */
     if (aead_bn_cmp(&m1, &m2) >= 0) {
         (void)aead_bn_sub(&t, &m1, &m2);
     } else {
@@ -1245,17 +1282,21 @@ static aead_status v15_decrypt_common(const aead_rsa_priv *priv,
     }
     k = pub_k(&priv->pub);
     if (ct_len != (size_t)k) {
+        aead_secure_zero(out, out_cap);
         return AEAD_ERR_AUTH_FAILED;
     }
     st = raw_in(&c, ct, ct_len, k);
     if (st != AEAD_OK) {
+        aead_secure_zero(out, out_cap);
         return AEAD_ERR_AUTH_FAILED;
     }
     st = rsadp_core(priv, &c, &m);
     if (st != AEAD_OK) {
+        aead_secure_zero(out, out_cap);
         return AEAD_ERR_AUTH_FAILED;
     }
     if (aead_bn_to_be_fixed(em, k, &m) != 0) {
+        aead_secure_zero(out, out_cap);
         return AEAD_ERR_AUTH_FAILED;
     }
     good = (uint32_t)(ct_eq_u8(em[0], 0x00u) & ct_eq_u8(em[1], 0x02u)) & 1u;
@@ -1277,6 +1318,7 @@ static aead_status v15_decrypt_common(const aead_rsa_priv *priv,
     mlen = good != 0u ? (size_t)k - (size_t)sep - 1u : 0u;
     if (good == 0u || mlen > out_cap) {
         aead_secure_zero(em, sizeof(em));
+        aead_secure_zero(out, out_cap);
         if (good != 0u) {
             return AEAD_ERR_BUFFER_TOO_SMALL;
         }

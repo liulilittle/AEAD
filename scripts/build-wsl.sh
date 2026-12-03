@@ -3,7 +3,8 @@
 # Configure and build the library plus the test suite with CMake + Ninja.
 #
 # Usage:
-#   scripts/build-wsl.sh [debug|release] [native|aarch64] [--sanitize]
+#   scripts/build-wsl.sh [debug|release] [native|aarch64|s390x|riscv64|mips64
+#                        |loongarch64|ppc64le] [--sanitize]
 #                        [--compiler gcc|clang] [--clean] [--jobs N]
 #                        [--no-tests]
 #
@@ -45,7 +46,7 @@ usage() {
 while [ $# -gt 0 ]; do
     case "$1" in
         debug|release)   MODE="$1" ;;
-        native|aarch64)  ARCH="$1" ;;
+        native|aarch64|riscv64|mips64|loongarch64|s390x|ppc64le) ARCH="$1" ;;
         --sanitize)      SANITIZE=1 ;;
         --no-tests)      NO_TESTS=1 ;;
         --clean)         CLEAN=1 ;;
@@ -60,7 +61,7 @@ while [ $# -gt 0 ]; do
 done
 
 case "${MODE}" in debug|release) ;; *) echo "error: bad mode '${MODE}'" >&2; exit 2 ;; esac
-case "${ARCH}" in native|aarch64) ;; *) echo "error: bad arch '${ARCH}'" >&2; exit 2 ;; esac
+case "${ARCH}" in native|aarch64|riscv64|mips64|loongarch64|s390x|ppc64le) ;; *) echo "error: bad arch '${ARCH}'" >&2; exit 2 ;; esac
 case "${COMPILER}" in gcc|clang) ;; *) echo "error: bad compiler '${COMPILER}'" >&2; exit 2 ;; esac
 
 BUILD_DIR_NAME="wsl-${MODE}-${ARCH}"
@@ -107,15 +108,53 @@ fi
 
 mkdir -p "${BUILD_DIR}"
 
-if [ "${ARCH}" = "aarch64" ]; then
-    if ! command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
-        echo "error: aarch64-linux-gnu-gcc not found in PATH" >&2
-        exit 3
-    fi
-    TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-aarch64-linux-gnu.cmake")
-else
-    TOOLCHAIN_ARGS=()
-fi
+case "${ARCH}" in
+    aarch64)
+        if ! command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+            echo "error: aarch64-linux-gnu-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-aarch64-linux-gnu.cmake")
+        ;;
+    riscv64)
+        if ! command -v riscv64-linux-gnu-gcc >/dev/null 2>&1; then
+            echo "error: riscv64-linux-gnu-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-riscv64-linux-gnu.cmake")
+        ;;
+    s390x)
+        if ! command -v s390x-linux-gnu-gcc >/dev/null 2>&1; then
+            echo "error: s390x-linux-gnu-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-s390x-linux-gnu.cmake")
+        ;;
+    mips64)
+        if ! command -v mips64-linux-gnuabi64-gcc >/dev/null 2>&1; then
+            echo "error: mips64-linux-gnuabi64-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-mips64-linux-gnuabi64.cmake")
+        ;;
+    loongarch64)
+        if ! command -v loongarch64-linux-gnu-gcc >/dev/null 2>&1; then
+            echo "error: loongarch64-linux-gnu-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-loongarch64-linux-gnu.cmake")
+        ;;
+    ppc64le)
+        if ! command -v powerpc64le-linux-gnu-gcc >/dev/null 2>&1; then
+            echo "error: powerpc64le-linux-gnu-gcc not found in PATH" >&2
+            exit 3
+        fi
+        TOOLCHAIN_ARGS=(-DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/toolchain-ppc64le-linux-gnu.cmake")
+        ;;
+    *)
+        TOOLCHAIN_ARGS=()
+        ;;
+esac
 
 if [ "${MODE}" = "debug" ]; then
     BUILD_TYPE="Debug"

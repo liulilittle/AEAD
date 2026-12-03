@@ -5,13 +5,16 @@
 #         -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-riscv64-linux-gnu.cmake
 #
 # The library is C99; the cross g++ is provided for the C++11 facade tests.
-# No RVV kernel is published: the table is portable (scalar interleaved AES +
-# portable ChaCha20), so no ISA flag is required.
+# Zkne/Zknd AES kernels are published: the table now carries true Zkne/Zknd
+# single-block AES; the emulator CPU must expose these extensions.
 set(CMAKE_SYSTEM_NAME      Linux)
 set(CMAKE_SYSTEM_PROCESSOR riscv64)
 
 set(CMAKE_C_COMPILER   riscv64-linux-gnu-gcc)
 set(CMAKE_CXX_COMPILER riscv64-linux-gnu-g++)
+
+set(CMAKE_C_FLAGS_INIT   "-march=rv64imafdc_zkn_zknd")
+set(CMAKE_CXX_FLAGS_INIT "-march=rv64imafdc_zkn_zknd")
 
 set(CMAKE_FIND_ROOT_PATH /usr/riscv64-linux-gnu)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM      NEVER)

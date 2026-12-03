@@ -21,6 +21,21 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# Long hex payloads must not be emitted as one C string literal: MSVC rejects
+# any literal above 16380 characters (C2026), and GCC/Clang warn above the C99
+# minimum of 4095 (-Woverlength-strings, an error in this project).  Splitting
+# into adjacent literals keeps every piece under both limits; C concatenates
+# them back into the same single string.
+CHUNK = 4096
+
+
+def chunk(hexstr):
+    """Emit a long hex string as adjacent C literals that concatenate back."""
+    if len(hexstr) <= CHUNK:
+        return '"%s"' % hexstr
+    parts = [hexstr[i:i + CHUNK] for i in range(0, len(hexstr), CHUNK)]
+    return "\n      ".join('"%s"' % p for p in parts)
+
 # FIPS-205 Table 2: n, h, d, a, k, sig, pk, sk
 PARAMS = {
     "SLH-DSA-SHA2-128s":  dict(n=16, h=63, d=7,  a=12, k=14, sig=7856,  pk=32,  sk=64),
@@ -134,11 +149,13 @@ def main():
                 " */\n")
         f.write("#ifndef AEAD_TESTS_PQ_KAT_SLHDSA_H\n"
                 "#define AEAD_TESTS_PQ_KAT_SLHDSA_H\n\n")
-        # The signature hex strings are far longer than the 4095-character
-        # minimum C99 requires a compiler to support; GCC/Clang warn about
-        # that under -Woverlength-strings, which this project treats as an
-        # error.  The literals are correct and are consumed by
-        # aead_hex_decode, so the diagnostic is suppressed for this file only.
+        f.write("/* Long hex payloads are emitted as adjacent string literals.\n"
+                " * MSVC rejects a single literal above 16380 characters\n"
+                " * (C2026), so the split is mandatory there.  It does NOT help\n"
+                " * GCC/Clang: -Woverlength-strings measures the concatenated\n"
+                " * length, so those compilers still need the diagnostic\n"
+                " * suppression below.  Both workarounds are therefore needed. */\n"
+                "#define SLH_KAT_CHUNK 4096u\n\n")
         f.write("#if defined(__GNUC__)\n"
                 "#  pragma GCC diagnostic push\n"
                 "#  pragma GCC diagnostic ignored \"-Woverlength-strings\"\n"
@@ -151,7 +168,9 @@ def main():
                 "    const char *pk;\n} slh_kat_keygen;\n\n")
         f.write("static const slh_kat_keygen SLH_KAT_KEYGEN[] = {\n")
         for r in keygen:
-            f.write('    { "%s", %u, "%s", "%s", "%s", "%s", "%s" },\n' % r)
+            f.write('    { "%s", %u, %s, %s, %s, %s, %s },\n'
+                    % (r[0], r[1], chunk(r[2]), chunk(r[3]), chunk(r[4]),
+                       chunk(r[5]), chunk(r[6])))
         f.write("};\n#define SLH_KAT_KEYGEN_COUNT %d\n\n" % len(keygen))
 
         f.write("typedef struct slh_kat_siggen {\n"
@@ -160,7 +179,9 @@ def main():
                 "    const char *ctx;\n    const char *sig;\n} slh_kat_siggen;\n\n")
         f.write("static const slh_kat_siggen SLH_KAT_SIGGEN[] = {\n")
         for r in sgen:
-            f.write('    { "%s", %u, "%s", "%s", "%s", "%s" },\n' % r)
+            f.write('    { "%s", %u, %s, %s, %s, %s },\n'
+                    % (r[0], r[1], chunk(r[2]), chunk(r[3]), chunk(r[4]),
+                       chunk(r[5])))
         f.write("};\n#define SLH_KAT_SIGGEN_COUNT %d\n\n" % len(sgen))
 
         f.write("typedef struct slh_kat_sigver {\n"
@@ -170,7 +191,9 @@ def main():
                 "    int         expected_ok;\n} slh_kat_sigver;\n\n")
         f.write("static const slh_kat_sigver SLH_KAT_SIGVER[] = {\n")
         for r in sver:
-            f.write('    { "%s", %u, "%s", "%s", "%s", "%s", %d },\n' % r)
+            f.write('    { "%s", %u, %s, %s, %s, %s, %d },\n'
+                    % (r[0], r[1], chunk(r[2]), chunk(r[3]), chunk(r[4]),
+                       chunk(r[5]), r[6]))
         f.write("};\n#define SLH_KAT_SIGVER_COUNT %d\n\n" % len(sver))
 
         f.write("#if defined(__GNUC__)\n"

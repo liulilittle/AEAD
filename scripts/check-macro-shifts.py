@@ -28,6 +28,9 @@ SHIFT = re.compile(r'(<<|>>)\s*([A-Za-z_(][A-Za-z0-9_()*\s+/%-]*)')
 GUARD = re.compile(r'(\?|>=|<=|==|!=|>|<)')
 
 rows = []
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -60,5 +63,8 @@ for fn, name, params, body, shifts, _ in unsafe:
 if unsafe:
     print()
     print('RESULT: FAIL -- %d unguarded variable shift(s)' % len(unsafe))
+    sys.exit(1)
+if not rows:
+    print('RESULT: FAIL -- zero function-like macros scanned; the scan is not working')
     sys.exit(1)
 print('RESULT: PASS -- every variable shift is range-guarded')

@@ -265,7 +265,7 @@ aead_status aead_backend_selftest(aead_backend backend);
 | --- | --- |
 | Parameters | `backend` — backend to test |
 | Returns | `AEAD_OK` when every vector matches |
-| Errors | `AEAD_ERR_INTERNAL` (mismatch: broken CPU or miscompiled backend), `AEAD_ERR_BACKEND_UNAVAILABLE` (CPU cannot run it), `AEAD_ERR_NOT_SUPPORTED` (not compiled in) |
+| Errors | `AEAD_ERR_INTERNAL` (mismatch: broken CPU or miscompiled backend), `AEAD_ERR_INVALID_ARG` (`AEAD_BACKEND_AUTO`, or an id outside the enum: there is nothing to test), `AEAD_ERR_BACKEND_UNAVAILABLE` (CPU cannot run it), `AEAD_ERR_NOT_SUPPORTED` (not compiled in) |
 | Thread safety | yes |
 | Constant time | not applicable |
 

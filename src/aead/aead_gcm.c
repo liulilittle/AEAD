@@ -356,22 +356,30 @@ static aead_status gcm_update(void *vst, const uint8_t *in, size_t len,
             gcm_ctr_block(s->J0, s->msg_len / 16u, ctr);
             /*
              * Prefer the backend's fused kernel when it has one.  The fused
-             * kernel consumes whole 256-byte groups and leaves the remainder
+             * kernel consumes whole 512-byte groups and leaves the remainder
              * to the separate CTR/GHASH calls below, so the ordering contract
              * (GHASH over ciphertext, before the overwrite on decrypt) is
              * preserved by the same reasoning as the two-pass path.
              */
             {
                 size_t fused_len = 0u;
+                /* Granularity every backend fused kernel consumes per
+                 * invocation: 512 bytes = 32 blocks.  The groupings differ
+                 * (NEON: 4 sub-groups x 8 blocks, GCM_CE_GROUP in gcm_ce.c;
+                 * VAES-512: 8 registers x 4 lanes, AEAD_GCM512_BYTES in
+                 * gcm_vaes512.c) but both contract a multiple of 512.
+                 * Pinned here so the mask below cannot drift from it. */
+                const size_t fused_group = 512u;
 
                 /*
-                 * The fused kernel consumes one 256-byte group per iteration
-                 * (4 AES registers x 4 lanes = 16 blocks), so align the length
-                 * down to a multiple of 256 and leave the remainder to the
-                 * separate kernels below.
+                 * The fused kernel consumes one 512-byte group per iteration
+                 * (32 blocks; both GCM_CE_GROUP and AEAD_GCM512_BYTES are
+                 * 512, and the aead_gcm_fused_fn contract requires a multiple
+                 * of 512), so align the length down to a multiple of 512 and
+                 * leave the remainder to the separate kernels below.
                  */
                 if (!is_sm4 && ref.ops->gcm_fused != NULL) {
-                    fused_len = nbytes & ~(size_t)511u;
+                    fused_len = nbytes & ~(fused_group - 1u);
                     if (fused_len != 0u) {
                         ref.ops->gcm_fused(out, in, fused_len, ctr, ref.rk,
                                            ref.rounds, decrypt, s->Y, ref.h);

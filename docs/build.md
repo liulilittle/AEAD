@@ -252,6 +252,7 @@ executables and a `build.log`.
 | `scripts/qemu-smoke.sh` | library-independent link check on all 11 CPU models |
 | `scripts/qemu-verify-backend.sh` | proves no hardware instruction leaks into baseline code (static `objdump` scan + dynamic `-d in_asm` extraction) |
 | `scripts/verify-isa-flags.sh` | asserts every per-file ISA flag on an isolated copy of the tree |
+| `scripts/verify-isa-claims.sh` | asserts a kernel whose file name advertises an ISA extension actually implements it (or is listed as exempt with a reason); guards against a misleading "AVX2 kernel" that is scalar |
 | `scripts/verify-scanner-capability.sh` | positive control: proves the ISA scanner actually detects AES-NI/PCLMUL/VAES/GFNI/AVX-512 |
 | `scripts/backend-gate-selftest.sh` | red/green proof for the backend-report hard gate |
 | `scripts/qemu-sigill-selftest.sh` | red/green proof that SIGILL classification works |

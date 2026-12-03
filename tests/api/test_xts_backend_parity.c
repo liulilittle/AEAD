@@ -107,7 +107,8 @@ AEAD_TEST(xts_backend_parity)
         for (b = 0u; b < sizeof(k_backends) / sizeof(k_backends[0]); b++) {
             aead_backend be = k_backends[b];
 
-            if (aead_backend_available(be) == 0) {
+            if (aead_backend_compiled(be) == 0 ||
+                aead_backend_available(be) == 0) {
                 continue;
             }
             /* A global AEAD_FORCE_BACKEND override applies to every context

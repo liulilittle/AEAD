@@ -393,6 +393,76 @@ AEAD_TEST(arm_kernel_ghash_matches_soft)
     }
 }
 
+/*
+ * Kernel level: Poly1305.
+ *
+ * aead_neon_ops.poly1305 has NO caller in a released build: the streaming
+ * ChaCha20-Poly1305 context keeps its own incremental radix-2^26 state
+ * (aead_ccp.c), and the one-shot Aead Poly1305 API goes through
+ * aead_poly1305_init/update/final, which never consults the table.  Only the
+ * SP4 self-test invokes the slot, and SP4 is not compiled on AArch64.  So
+ * nothing used to exercise this kernel at all -- poisoning it left every test
+ * GREEN.  This test calls the slot directly and pins the RFC 8439 section 2.5.2
+ * absolute vector, so the kernel cannot regress unnoticed.
+ */
+AEAD_TEST(arm_kernel_poly1305_matches_soft)
+{
+    static const size_t lens[] = {
+        0u, 1u, 15u, 16u, 17u, 31u, 32u, 33u, 63u, 64u, 65u, 127u, 128u,
+        129u, 255u, 256u, 257u, 512u, 513u, 1024u, 1025u
+    };
+    uint8_t key[32];
+    uint8_t data[MAXB];
+    size_t i;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i * 29u + 0x37u);
+    }
+    for (i = 0u; i < sizeof(data); i++) {
+        data[i] = (uint8_t)(i * 17u + 0x5du);
+    }
+
+    for (i = 0u; i < sizeof(lens) / sizeof(lens[0]); i++) {
+        uint8_t a[16];
+        uint8_t b[16];
+
+        memset(a, 0xcc, sizeof(a));
+        memset(b, 0xcc, sizeof(b));
+        aead_neon_ops.poly1305(a, key, data, lens[i]);
+        aead_poly1305_soft(b, key, data, lens[i]);
+        AEAD_CHECK_MSG(memcmp(a, b, 16u) == 0, "poly1305");
+    }
+
+    /* RFC 8439 section 2.5.2, the published absolute vector: a kernel that is
+     * wrong in the same way as our portable code cannot survive this. */
+    {
+        static const uint8_t rfc_key[32] = {
+            0x85u, 0xd6u, 0xbeu, 0x78u, 0x57u, 0x55u, 0x6du, 0x33u,
+            0x7fu, 0x44u, 0x52u, 0xfeu, 0x42u, 0xd5u, 0x06u, 0xa8u,
+            0x01u, 0x03u, 0x80u, 0x8au, 0xfbu, 0x0du, 0xb2u, 0xfdu,
+            0x4au, 0xbfu, 0xf6u, 0xafu, 0x41u, 0x49u, 0xf5u, 0x1bu
+        };
+        static const char *rfc_msg =
+            "Cryptographic Forum Research Group";
+        static const uint8_t rfc_tag[16] = {
+            0xa8u, 0x06u, 0x1du, 0xc1u, 0x30u, 0x51u, 0x36u, 0xc6u,
+            0xc2u, 0x2bu, 0x8bu, 0xafu, 0x0cu, 0x01u, 0x27u, 0xa9u
+        };
+        uint8_t tag[16];
+        size_t msg_len = strlen(rfc_msg);
+
+        memset(tag, 0, sizeof(tag));
+        aead_neon_ops.poly1305(tag, rfc_key, (const uint8_t *)rfc_msg,
+                               msg_len);
+        AEAD_CHECK_EQ_MEM(tag, rfc_tag, 16u);
+
+        /* And the portable kernel must agree with the same absolute vector,
+         * so a shared mistake would still be caught. */
+        aead_poly1305_soft(tag, rfc_key, (const uint8_t *)rfc_msg, msg_len);
+        AEAD_CHECK_EQ_MEM(tag, rfc_tag, 16u);
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* Kernel level: SM4 (gated)                                           */
 /* ------------------------------------------------------------------ */

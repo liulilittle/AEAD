@@ -17,6 +17,9 @@ DECL = re.compile(
     re.S)
 
 macros = {}
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -66,12 +69,17 @@ for fn in sorted(os.listdir(HDR)):
             sig_of(m.group(1), m.group(2), m.group(3)))
 
 pairs = []
+if not os.path.isdir(DOCS):
+    print('RESULT: FAIL -- docs directory %s is missing; the scan is not '
+          'working' % DOCS)
+    sys.exit(1)
 for fn in sorted(os.listdir(DOCS)):
     if fn.endswith('.en.md'):
         pairs.append((os.path.join(DOCS, fn), os.path.join(DOCS, fn[:-6] + '.zh.md')))
 
 diffs = []
 abbrev = 0
+compared = 0
 for en, zh in pairs:
     if not os.path.exists(en):
         continue
@@ -86,6 +94,7 @@ for en, zh in pairs:
                 abbrev += 1
                 continue
             got = sig_of(m.group(1), m.group(2), raw)
+            compared += 1
             if got not in hdr[n]:
                 diffs.append((os.path.relpath(p, ROOT), n, got, sorted(hdr[n])[0]))
 
@@ -96,4 +105,11 @@ for f, n, got, want in diffs:
     print('  hdr: %s' % want[:120])
 print()
 print('=== abbreviated (...) prototypes skipped: %d ===' % abbrev)
-sys.exit(1 if diffs else 0)
+if compared == 0:
+    print('RESULT: FAIL -- zero documented signatures compared; the scan is not working')
+    sys.exit(1)
+if diffs:
+    print('RESULT: FAIL -- %d semantic signature mismatch(es)' % len(diffs))
+    sys.exit(1)
+print('RESULT: PASS -- all %d documented signature(s) match the headers' % compared)
+sys.exit(0)

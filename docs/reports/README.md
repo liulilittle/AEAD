@@ -12,6 +12,8 @@ write 记录恢复，并镜像到本目录**入库**，防止再次丢失。
 | --- | --- |
 | `SP*.md` 报告 | 245 |
 | `ACCEPTANCE.md.recovered-fragment.txt` | 1（部分恢复，25 行分片） |
+| 非 SP 报告 | 4：`DELIVERY-GAP-AUDIT.md`、`DIGEST-TIER-REGRESSION.md`、`R12-PERF-STATUS.md`、`SHA3-BACKEND-WIRING.md` |
+| 本 README | 1 |
 
 ## 来源与完整性
 
@@ -24,6 +26,11 @@ write 记录恢复，并镜像到本目录**入库**，防止再次丢失。
 
 ## 使用
 
-- 本目录是**只读档案**：报告内容反映产出时刻的验证状态，不作为当前树的事实断言。
+- `SP*.md` 是**只读历史档案**：内容反映产出时刻的验证状态，不作为当前树的事实断言。
+- 非 SP 报告分两类：
+  - `DELIVERY-GAP-AUDIT.md` 是**活文档**，其结论由
+    `scripts/audit_delivery_gaps.py` 断言锚定到当前代码事实（该脚本失败即报告过期）。
+  - `DIGEST-TIER-REGRESSION.md`、`R12-PERF-STATUS.md`、`SHA3-BACKEND-WIRING.md`
+    仍是历史快照，与 `SP*.md` 同口径。
 - 当前树的验证状态以 `build/`（重新生成）与 ctest/SP241 链为准。
 - 如需重新生成某报告，运行对应 `scripts/*.sh` 或 `tests/**/*.sh`。

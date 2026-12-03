@@ -30,12 +30,18 @@ for dirpath, dirnames, filenames in os.walk(DOCS):
             doc_text.append(io.open(os.path.join(dirpath, fn), encoding='utf-8',
                                     errors='replace').read())
 all_doc = '\n'.join(doc_text)
+if not doc_text:
+    print('RESULT: FAIL -- no documentation text collected from %s; every coverage check would be vacuous' % DOCS)
+    sys.exit(1)
 
 detached = []
 gaps = []
 fields_total = 0
 structs_total = 0
 
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -77,4 +83,7 @@ if detached:
     print('RESULT: FAIL -- %d detached comment(s)' % len(detached))
     sys.exit(1)
 print()
+if structs_total == 0:
+    print('RESULT: FAIL -- zero struct definitions scanned; the scan is not working')
+    sys.exit(1)
 print('RESULT: PASS -- every struct comment sits on its field\'s line')

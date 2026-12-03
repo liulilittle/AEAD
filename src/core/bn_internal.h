@@ -15,7 +15,7 @@
  *     secret exponent.  It is a fixed-iteration Montgomery ladder: every bit
  *     of the exponent window performs exactly two Montgomery multiplications
  *     and one masked swap, with no secret-dependent branch or early exit.
- *   - aead_bn_cmp_n(), aead_bn_sub_n(), aead_bn_mod(), aead_bn_mod_u64_small()
+ *   - aead_bn_cmp_n(), aead_bn_sub(), aead_bn_mod(), aead_bn_mod_u64_small()
  *     and the modular-subtraction helper are branch-free for fixed n.
  *   - Routine lengths (n) are public; only the values may be secret, and no
  *     routine here branches on a value.
@@ -53,10 +53,16 @@ typedef struct aead_bn_mont {
 } aead_bn_mont;
 
 /* ------------------------------------------------------------------ */
-/* OS CSPRNG (BCryptGenRandom / getrandom / urandom).                  */
-/* Returns 0 on success, -1 when no entropy source is available.       */
+/* CSPRNG (BCryptGenRandom / getrandom / urandom).                     */
+/* aead_bn_random() honours the process-wide hook installed by         */
+/* aead_pubkey_set_rng(), which the public header documents as         */
+/* covering key generation, OAEP, PSS signing, DSA parameters and      */
+/* prime generation.  It returns 0 on success, -1 when no entropy      */
+/* source is available.                                                */
 /* ------------------------------------------------------------------ */
-int aead_bn_random(uint8_t *out, size_t len);
+typedef aead_status (*aead_bn_rng_fn)(uint8_t *out, size_t len);
+void aead_bn_set_rng(aead_bn_rng_fn fn);
+int  aead_bn_random(uint8_t *out, size_t len);
 
 /* ------------------------------------------------------------------ */
 /* Basic housekeeping                                                  */

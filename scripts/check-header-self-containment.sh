@@ -22,7 +22,13 @@ CXX="${CXX:-g++}"
 fail=0
 total=0
 
-for h in include/aead/*.h; do
+# nullglob keeps an empty include/aead from iterating over the literal glob
+# pattern and counting it as one header.
+shopt -s nullglob
+headers=(include/aead/*.h)
+shopt -u nullglob
+
+for h in "${headers[@]}"; do
   name=$(basename "$h")
   total=$((total + 1))
 
@@ -56,6 +62,10 @@ done
 
 echo
 echo "=== headers: $total, failing: $fail ==="
+if [ "$total" -eq 0 ]; then
+  echo "RESULT: FAIL -- no public header found under include/aead; the scan is not working"
+  exit 1
+fi
 if [ "$fail" -ne 0 ]; then
   echo "RESULT: FAIL -- $fail header check(s) failed"
   exit 1

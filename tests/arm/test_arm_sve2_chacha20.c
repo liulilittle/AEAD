@@ -1,29 +1,29 @@
 /*
- * test_arm_sve2_chacha20.c -- SVE2 ChaCha20 kernel, its dispatch and its gate.
+ * test_arm_sve2_chacha20.c -- the scalar ChaCha20 reference in the SVE2 TU.
  *
- * Before this work the SVE2 ChaCha20 kernel existed but was unpublished: the
- * ChaCha20 slot of aead_neon_ops pointed straight at the 4-way NEON kernel, so
- * no build could reach a single SVE2 instruction.  "Published" has to mean
- * three things, and each gets its own checks:
+ * aead_arm_sve2_chacha20() (src/arm/sve2_kernels.c) is a SCALAR reference: it
+ * runs the portable block core and executes no SVE instruction.  It is
+ * deliberately not wired into aead_neon_ops -- the 4-way NEON kernel is
+ * faster -- so it has no dispatch slot and this file cannot test one.
  *
- *   1. The kernel is correct against an absolute reference (RFC 8439 s.2.3.2
- *      block-function vector), not merely against NEON.  A kernel that is
- *      wrong in the same way as the portable one would otherwise hide.
- *   2. It agrees with NEON over lengths that straddle both switch points (the
- *      4-way NEON kernel switches at 256 bytes, SVE2 at svcntw()*64), through
- *      the kernel entry and through the dispatch entry and through the public
- *      streaming API.
- *   3. The gate holds.  aead_arm_sve2_available() must agree with AT_HWCAP2,
- *      and when SVE2 is hidden the dispatch entry must still return the NEON
- *      answer.
+ * What is worth pinning:
+ *
+ *   1. Absolute.  The RFC 8439 s.2.3.2 block-function vector, so a kernel that
+ *      is wrong in the same way as the portable one cannot hide.
+ *   2. Cross-kernel.  Agreement with the NEON kernel over a length sweep that
+ *      straddles the 4-way switch point, which is the reason the reference
+ *      exists.
+ *   3. Gate.  aead_arm_sve2_available() must agree with AT_HWCAP2 read from
+ *      /proc/self/auxv (a source the gate does not read).
+ *
+ * A previous revision of this file called aead_chacha20_xor_arm(), a symbol
+ * that no longer exists in this tree (it survives only in the .recovered
+ * snapshot), so the whole file failed to compile and was never registered in
+ * CMake.  The dispatch checks are gone with the symbol; the kernel and gate
+ * checks remain.
  *
  * The hidden-SVE2 mode is AEAD_SVE2_TEST_HIDE=1, which masks HWCAP2_SVE2 in a
- * local getauxval() override.  A definition in the executable wins over libc
- * for every call the statically linked library makes, which is the only way to
- * steer a gate that reads AT_HWCAP2: LD_PRELOAD/QEMU_LD_PRELOAD cannot
- * intercept a static link, and qemu-user cannot fake AT_HWCAP2.  The gate
- * caches its verdict on the first call, so the two modes have to be two
- * processes; tests/arm/CMakeLists.txt registers both.
+ * local getauxval() override.
  *
  * Copyright waived (CC0-1.0).
  */
@@ -227,61 +227,6 @@ AEAD_TEST(sve2_kernel_matches_neon)
     }
 }
 
-AEAD_TEST(dispatch_slot_is_the_gated_entry)
-{
-    AEAD_CHECK(aead_neon_ops.chacha20_xor == aead_chacha20_xor_arm);
-    AEAD_CHECK(aead_neon_ops.chacha20_xor != aead_chacha20_xor_neon);
-}
-
-AEAD_TEST(dispatch_matches_neon_at_every_length)
-{
-    static uint8_t in[MAXB];
-    static uint8_t a[MAXB];
-    static uint8_t b[MAXB];
-    size_t i;
-
-    fill_pattern(in, sizeof in);
-
-    for (i = 0u; i < sizeof sweep / sizeof sweep[0]; i++) {
-        size_t n = sweep[i];
-
-        memset(a, 0x11, sizeof a);
-        memset(b, 0x22, sizeof b);
-        aead_chacha20_xor_neon(a, in, n, rfc_key, rfc_nonce, 1234u);
-        aead_chacha20_xor_arm(b, in, n, rfc_key, rfc_nonce, 1234u);
-        AEAD_CHECK_EQ_MEM(b, a, n);
-        if (n < sizeof a) {
-            AEAD_CHECK_EQ_U64(b[n], 0x22);
-        }
-    }
-}
-
-AEAD_TEST(dispatch_matches_public_api)
-{
-    static uint8_t in[MAXB];
-    static uint8_t a[MAXB];
-    static uint8_t b[MAXB];
-    size_t i;
-
-    fill_pattern(in, sizeof in);
-
-    for (i = 0u; i < sizeof sweep / sizeof sweep[0]; i++) {
-        size_t n = sweep[i];
-        aead_chacha20_ctx ctx;
-
-        memset(a, 0x33, sizeof a);
-        memset(b, 0x44, sizeof b);
-        AEAD_CHECK_EQ_U64(aead_chacha20_init(&ctx, rfc_key, rfc_nonce, 12u, 99u),
-                          AEAD_OK);
-        AEAD_CHECK_EQ_U64(aead_chacha20_update(&ctx, in, n, a, sizeof a),
-                          AEAD_OK);
-        aead_chacha20_clear(&ctx);
-
-        aead_chacha20_xor_arm(b, in, n, rfc_key, rfc_nonce, 99u);
-        AEAD_CHECK_EQ_MEM(b, a, n);
-    }
-}
-
 AEAD_TEST(gate_agrees_with_auxv)
 {
     /*
@@ -327,34 +272,3 @@ AEAD_TEST(gate_agrees_with_auxv)
     }
 }
 
-AEAD_TEST(hidden_gate_falls_back_to_neon)
-{
-    static uint8_t in[MAXB];
-    static uint8_t a[MAXB];
-    static uint8_t b[MAXB];
-    size_t i;
-
-    if (hide_sve2 == 0) {
-        printf("  not the hidden-SVE2 process; nothing to prove here\n");
-        return;
-    }
-
-    /* The gate must report closed, and the dispatch must still be correct.
-     * Reaching the checks is itself part of the proof: had the dispatch
-     * executed the SVE2 kernel anyway, this process would have taken SIGILL
-     * (exit 132) instead of printing anything. */
-    AEAD_CHECK_EQ_U64(aead_arm_sve2_available(), 0u);
-
-    fill_pattern(in, sizeof in);
-    for (i = 0u; i < sizeof sweep / sizeof sweep[0]; i++) {
-        size_t n = sweep[i];
-
-        memset(a, 0x55, sizeof a);
-        memset(b, 0x66, sizeof b);
-        aead_chacha20_xor_neon(a, in, n, rfc_key, rfc_nonce, 31u);
-        aead_chacha20_xor_arm(b, in, n, rfc_key, rfc_nonce, 31u);
-        AEAD_CHECK_EQ_MEM(b, a, n);
-    }
-    printf("  gate closed; dispatch matched NEON at %lu lengths\n",
-           (unsigned long)(sizeof sweep / sizeof sweep[0]));
-}

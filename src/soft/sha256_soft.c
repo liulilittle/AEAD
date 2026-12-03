@@ -693,8 +693,8 @@ aead_status aead_hkdf_sha256(const uint8_t *salt, size_t salt_len,
  *     remove the cap would change a published AEAD_*_BYTES value, which is an
  *     ABI break requiring a fresh cross-audit; that trade was made deliberately.
  *
- *   Ruling: the architecture owner accepted this cap (see
- *   .opencode/wave2/soft/CONTRACT_ISSUES.md section 1).  The behaviour is
+ *   The HKDF info cap is accepted rather than raised: raising it would be
+ *   an ABI break requiring a fresh cross-audit.  The behaviour is
  *   verified by sha256_soft_hkdf_info_cap in tests/soft/test_sha256_soft.c:
  *   info_len == 480 succeeds and matches the one-shot output byte for byte,
  *   info_len == 481 returns AEAD_ERR_LENGTH_LIMIT.

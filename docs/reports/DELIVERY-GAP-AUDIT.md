@@ -8,8 +8,8 @@
 | 项 | 当前树状态 | 证据 |
 | --- | --- | --- |
 | MD5 | 纯标量（168 行，0 SIMD） | `src/soft/md5_soft.c`（avx/sse/bmi 计数 0） |
-| RC4 多流内核 | **不存在**（仅 `src/soft/rc4_soft.c`） | 无 `aead_rc4_multi_xor_*` 文件/符号 |
-| MD5 x4/x8 内核 | **不存在** | db 无源码；`src/soft/md5_soft.c` 仅单流 |
+| RC4 多流内核 | **已恢复内部批量内核**（`src/x86/rc4_multi_avx2.c`，4 流 AVX2） | `audit_delivery_gaps.py`「33 src/x86/rc4_multi_avx2.c present」= OK |
+| MD5 x4/x8 内核 | **已恢复 x4 AVX2 内核**（`src/x86/md5_avx2.c` + `AEAD_DIGEST_IMPL_MD5_AVX2` 档自动选用） | `audit_delivery_gaps.py`「29 src/x86/md5_avx2.c present」「MD5 AVX2 tier auto-selected」= OK |
 | SHA3 AVX-512/BMI | **已接线**（auto 选 BMI） | `digest_api.c:216-249`；实测 `pick_impl=bmi` |
 | SM4 向量内核（s390x/PPC64LE/MIPS64） | 已接线 | `src/x86/sm4_gfni.c` 等 + `delivery.md` #46 已闭环 |
 | SVE2 SHA-256 | 标量实质、不接分发（SP90 定案） | `src/arm/sve2_kernels.c` |
@@ -46,4 +46,6 @@
 
 - `delivery.md` 为 db 恢复的**事故前**快照（未入库 `docs/`）；本清点以其 §7 为准。
 - 本轮**未改动任何代码**（纯清点），C0 不适用。
-- 真硅片 R12/TVLA-perf、真机 ASan/TSan-MTE、真物理盘掉电、多节点 L2-L4 仍 G1 结构性未验证。
+- 真硅片 R12/TVLA-perf、真机 MTE、MSVC ARM64 仍 G1 结构性未验证（需真硬件/真工具链）。
+- 已实测通过（此前误列为环境限制）：ASan+UBSan 88/88（轮 575）、TSan 88/88（轮 582）、MSVC x64（轮 576）。
+- 结构性不适用（库内无对应被测面，非"待验证"）：真物理盘掉电（`src/`+`include/` 零 `fsync`/`O_DIRECT`）、多节点 L2-L4（零 `quorum`/`leader`/`consensus` 符号，`raft` 命中全为 `draft` 子串）（轮 583）。

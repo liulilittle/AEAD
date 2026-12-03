@@ -11,7 +11,8 @@
  *     enums) inside anything that lives in a public context, so the layout is
  *     identical on ILP32 / LP64 / LLP64.
  *   - Every offset here is asserted against the public size macro by
- *     src/core/internal_layout_check.c, which is compiled into the test suite.
+ *     AEAD_STATIC_ASSERT(offsetof(...)) blocks in the mode sources that
+ *     consume these layouts (src/modes/aead_chacha20.c and siblings).
  *
  * Copyright waived (CC0-1.0).
  */
@@ -207,7 +208,12 @@ AEAD_INLINE int aead_inc_be64(uint8_t *p) {
 
 /* 1 when v == 0, else 0.  No branch, no table. */
 AEAD_INLINE uint32_t aead_ct_is_zero_u32(uint32_t v) {
-    return (uint32_t)((v - 1u) >> 31) & 1u;
+    /* (v | -v) has its sign bit set for every non-zero v, so the shift yields
+     * 1 exactly when v != 0.  Subtracting 1 instead -- (v - 1) >> 31 -- only
+     * looks right while v <= 0x80000000: from 0x80000001 upward the borrow
+     * keeps bit 31 set and the helper reported "zero" for three quarters of
+     * the uint32 domain. */
+    return (uint32_t)(((v | (0u - v)) >> 31) ^ 1u);
 }
 
 /* 0xFF when a == b, else 0x00. */

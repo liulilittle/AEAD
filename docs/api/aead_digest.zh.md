@@ -32,10 +32,11 @@
 | `AEAD_DIGEST_SHAKE256` | 0（XOF） | 任意长度 |
 | `AEAD_DIGEST_BLAKE2B` | 64 | |
 | `AEAD_DIGEST_BLAKE2S` | 32 | |
+| `AEAD_DIGEST_SM3` | 32 | GB/T 32905-2016 |
 | `AEAD_DIGEST_ASCON_HASH256` | 32 | NIST SP 800-232 |
 | `AEAD_DIGEST_COUNT` | — | 哨兵 |
 
-共 **17 个**算法（不含哨兵）。
+共 **18 个**算法（不含哨兵）。
 
 ---
 
@@ -77,7 +78,7 @@ const char *aead_digest_name(aead_digest_alg alg);
 
 | 项目 | 说明 |
 | --- | --- |
-| 返回 | **永不为 NULL**：`"MD5"`、`"SHA-1"`、`"SHA-224"`、`"SHA-256"`、`"SHA-384"`、`"SHA-512"`、`"SHA-512/224"`、`"SHA-512/256"`、`"SHA3-224"`、`"SHA3-256"`、`"SHA3-384"`、`"SHA3-512"`、`"SHAKE128"`、`"SHAKE256"`、`"BLAKE2b"`、`"BLAKE2s"`、`"none"`、`"unknown"` |
+| 返回 | **永不为 NULL**：`"MD5"`、`"SHA-1"`、`"SHA-224"`、`"SHA-256"`、`"SHA-384"`、`"SHA-512"`、`"SHA-512/224"`、`"SHA-512/256"`、`"SHA3-224"`、`"SHA3-256"`、`"SHA3-384"`、`"SHA3-512"`、`"SHAKE128"`、`"SHAKE256"`、`"BLAKE2b"`、`"BLAKE2s"`、`"SM3"`、`"Ascon-Hash256"`、`"none"`、`"unknown"` |
 | 错误码 | 无 |
 | 线程安全 | 是。静态存储 |
 | 常数时间 | 不适用 |

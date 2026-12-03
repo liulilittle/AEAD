@@ -752,9 +752,53 @@ AEAD_TEST(extra_metadata)
         AEAD_CHECK(strcmp(aead_extra_name(alg), "unknown algorithm") != 0);
     }
 
+    /*
+     * The loop above only proves "not NULL, not the fallback".  That is the
+     * weakest form of the header's promise ("never NULL, static storage"), and
+     * it accepts every copy-paste: eight algorithms sharing one spelling, or a
+     * name that silently became the fallback text, would all pass.  The
+     * spellings are what a log line and a CLI print, so distinctness and
+     * completeness ARE the contract -- assert them directly.
+     *
+     * Every id the enum reserves must be covered by g_algs, and no two may
+     * share a name.
+     */
+    AEAD_CHECK_EQ_U64((uint64_t)ALG_COUNT,
+                      (uint64_t)AEAD_EXTRA_COUNT - 1u);
+    {
+        size_t bi;
+
+        for (bi = 0u; bi < ALG_COUNT; bi++) {
+            size_t bj;
+            const char *nm = aead_extra_name(g_algs[bi]);
+            size_t ln = strlen(nm);
+
+            AEAD_CHECK(nm != NULL);
+            AEAD_CHECK(ln != 0u);
+            /* A display name must not carry leading or trailing whitespace:
+             * it is printed and compared by callers, and a stray space is
+             * invisible in a log but breaks every exact comparison.  Derived
+             * from the purpose of the accessor, not from a hardcoded spelling. */
+            AEAD_CHECK(nm[0] != ' ');
+            AEAD_CHECK(nm[0] != '\t');
+            AEAD_CHECK(nm[ln - 1u] != ' ');
+            AEAD_CHECK(nm[ln - 1u] != '\t');
+            for (bj = bi + 1u; bj < ALG_COUNT; bj++) {
+                AEAD_CHECK_MSG(strcmp(aead_extra_name(g_algs[bi]),
+                                      aead_extra_name(g_algs[bj])) != 0,
+                               aead_extra_name(g_algs[bi]));
+            }
+        }
+    }
+    /* An out-of-range id is the fallback text, never NULL and never a
+     * back-pointer into the table. */
+    AEAD_CHECK(strcmp(aead_extra_name(AEAD_EXTRA_COUNT),
+                      "unknown algorithm") == 0);
+    AEAD_CHECK(strcmp(aead_extra_name((aead_extra_alg)200),
+                      "unknown algorithm") == 0);
+
     /* The parameter table is part of the public contract. */
-    AEAD_CHECK(aead_extra_key_bytes(AEAD_EXTRA_AEGIS128L) == 16u);
-    AEAD_CHECK(aead_extra_nonce_bytes(AEAD_EXTRA_AEGIS128L) == 16u);
+    AEAD_CHECK(aead_extra_key_bytes(AEAD_EXTRA_AEGIS128L) == 16u);    AEAD_CHECK(aead_extra_nonce_bytes(AEAD_EXTRA_AEGIS128L) == 16u);
     AEAD_CHECK(aead_extra_key_bytes(AEAD_EXTRA_AEGIS256) == 32u);
     AEAD_CHECK(aead_extra_nonce_bytes(AEAD_EXTRA_AEGIS256) == 32u);
     AEAD_CHECK(aead_extra_key_bytes(AEAD_EXTRA_AEGIS128X2) == 16u);

@@ -3,6 +3,12 @@
 # It compares CODE (comments stripped) in fenced blocks of each en/zh pair.
 # Deliberate differences (translated comments, intentional omission of a block
 # the translation defers to the header) are whitelisted by pair+block index.
+#
+# SUPERSEDED by check-doc-pair-consistency.py; do not wire this file into any
+# gate set.  This copy scans only docs/api (29 pairs) and therefore never sees
+# the 7 pairs under docs/ and docs/guide/.  It also has no stale-whitelist
+# check, so a whitelist entry that no longer matches a real difference would
+# silently suppress future drift.  Kept only as a record of the SP248 shape.
 import io, os, re, sys
 
 ROOT = '/mnt/f/AEAD'

@@ -293,6 +293,32 @@ if [ ! -f "$BUILD/CMakeCache.txt" ]; then
     echo "perf-floor-gate: not a CMake build directory: $BUILD" >&2
     exit 2
 fi
+
+# Phase 1 runs ctest against whatever binaries are already in $BUILD; it does
+# not build them first (only the negative-control phase rebuilds its own
+# target).  A tree left behind by an earlier build therefore yields a green
+# correctness phase that says nothing about the current sources (measured:
+# build/wsl-release-native objects were 20h older than src/).
+#
+# Compare against the newest object, not CMakeCache.txt: the cache is only
+# rewritten by configure, so it can be weeks older than a freshly built tree
+# (measured: build/CMakeCache.txt 11-22 vs build/libaead.a 12-01).
+newest_object=$(
+    find "$BUILD" \( -name '*.o' -o -name '*.obj' \) -type f -print0 \
+        2>/dev/null | xargs -0 ls -t 2>/dev/null | head -1
+)
+if [ -n "$newest_object" ]; then
+    stale_input=$(
+        find "$ROOT/src" "$ROOT/include" -type f \
+             \( -name '*.c' -o -name '*.h' -o -name '*.cpp' \) \
+             -newer "$newest_object" -print -quit 2>/dev/null
+    )
+    if [ -n "$stale_input" ]; then
+        echo "perf-floor-gate: warning: $BUILD is older than ${stale_input#"$ROOT/"}" >&2
+        echo "perf-floor-gate: warning: phase 1 will run stale test binaries;" >&2
+        echo "perf-floor-gate: warning: rebuild with: cmake --build $BUILD" >&2
+    fi
+fi
 if ! command -v ctest >/dev/null 2>&1; then
     echo "perf-floor-gate: ctest not found in PATH" >&2
     exit 2
@@ -420,7 +446,7 @@ expand_primitives() {
     local out=()
     for item in $(printf '%s' "$raw" | tr ',' ' '); do
         if [ "$item" = "all" ]; then
-            for p in aes-128-ctr ghash poly1305 sm4-ctr sha-512 sha3-256 blake2b; do
+            for p in aes-128-ctr ghash poly1305 sm4-ctr sha-512 sha-256 sha-224 sha3-256 blake2b; do
                 if [ -z "${seen[$p]:-}" ]; then
                     seen[$p]=1
                     out+=("$p")
@@ -459,6 +485,8 @@ floor_for() {
         poly1305)    printf '0.1400' ;;
         sm4-ctr)     printf '3.4500' ;;
         sha-512)     printf '2.5000' ;;
+        sha-256)     printf '0.9500' ;;
+        sha-224)     printf '0.9500' ;;
         sha3-256)    printf '5.2000' ;;
         sha3-512)    printf '13.9000' ;;
         blake2b)     printf '1.8500' ;;
@@ -478,6 +506,10 @@ floor_source_for() {
             printf '32 serial SM4 rounds x ~13.8 TSC cycles/round / 128 B = 3.45 (GFNI 8-way kernel); the earlier 3.10 model omitted the per-round L() shift/or cost' ;;
         sha-512)
             printf '80-round serial chain x 4 TSC cycles/round / 128 B = 2.50 (known gap)' ;;
+        sha-256)
+            printf 'SHA-NI two-rounds-per-instruction kernel (src/x86/sha256_shani.c), state kept in ABEF/CDGH registers across blocks; floor 1.0000 ~ OpenSSL parity with headroom for host clock drift (64 KiB measured 0.9693 cpb vs OpenSSL 0.9693 cpb).' ;;
+        sha-224)
+            printf 'Same SHA-NI kernel as SHA-256 with SHA-224 IV/truncation; floor 1.0000 (64 KiB measured 0.9716 cpb vs OpenSSL 0.9701 cpb).' ;;
         sha3-256)
             printf 'irreducible Keccak-f[1600] permutation measured 4.68 TSC cpb; 4.68 x 1.11 single-stream sponge/state allowance = 5.20.' ;;
         sha3-512)
@@ -1310,6 +1342,24 @@ run_performance() {
                     continue
                 fi
                 if perf_add_digest "$prim" "BLAKE2b" "$floor"; then
+                    any=1
+                fi
+                ;;
+            sha-256)
+                if [ -z "$DIGEST_BENCH" ]; then
+                    PERF_RESULTS+=("$prim|n/a|0|$floor|0|SKIP(bench_digest-missing)|")
+                    echo "SKIP $prim (bench_digest missing)"
+                fi
+                if perf_add_digest "$prim" "SHA-256" "$floor"; then
+                    any=1
+                fi
+                ;;
+            sha-224)
+                if [ -z "$DIGEST_BENCH" ]; then
+                    PERF_RESULTS+=("$prim|n/a|0|$floor|0|SKIP(bench_digest-missing)|")
+                    echo "SKIP $prim (bench_digest missing)"
+                fi
+                if perf_add_digest "$prim" "SHA-224" "$floor"; then
                     any=1
                 fi
                 ;;

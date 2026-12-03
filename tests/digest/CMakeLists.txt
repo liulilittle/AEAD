@@ -12,9 +12,45 @@ aead_add_test(digest_segment  test_digest_segment.c)
 # lengths, single-chunk bulk calls and awkward fragmentation patterns.
 aead_add_test(digest_blake2s_bulk test_blake2s_bulk.c)
 aead_add_test(digest_xof      test_digest_xof.c)
+
+# BLAKE2b AVX2 bulk-kernel equivalence vs the portable single-block kernel
+# (byte-identical chaining values for 4 independent messages).  x86_64 only:
+# the kernel symbol exists only in src/x86 and only under -mavx2; non-x86
+# builds cannot link it and skip the entry.  The test body also skips when the
+# host CPU lacks AVX2.
+if(AEAD_ARCH_X86_64)
+    aead_add_test(digest_blake2b_avx2_bulk test_blake2b_avx2_bulk.c)
+    target_include_directories(test_digest_blake2b_avx2_bulk PRIVATE
+        "${CMAKE_SOURCE_DIR}/src/core" "${CMAKE_SOURCE_DIR}/tests"
+        "${CMAKE_SOURCE_DIR}/src/x86" "${CMAKE_SOURCE_DIR}/include")
+endif()
 aead_add_test(digest_api      test_digest_api.c)
 aead_add_test(digest_dispatch test_digest_dispatch.c)
 aead_add_test(digest_block_parity test_digest_block_parity.c)
+
+# Cross-tier parity: the dispatcher picks an accelerated tier from CPU bits, so
+# a single binary only ever exercises one of them.  One ctest entry per
+# backend makes the tier explicit and asserts each accelerated tier against the
+# portable kernels.  "soft" is included so the matrix is complete and so a
+# regression that makes an override silently ineffective is visible.
+# The tier list is per-architecture.  The x86 names (shani/avx2/avx512) name
+# kernels that exist only in src/x86, so registering them on an ARM build would
+# make the entry request a tier the binary cannot honour; the dispatcher then
+# degrades to the best safe kernel and the entry stops testing the ARMCE tier.
+# soft is always present; each architecture contributes its own names.  The
+# names were derived from aead_digest_impl_name() / aead_digest_impl_supported(),
+# not guessed.
+set(_digest_tiers soft)
+if(AEAD_ARCH_X86_64)
+    list(APPEND _digest_tiers shani avx2 avx512 blake2b-avx2)
+elseif(AEAD_ARCH_ARM64 OR AEAD_ARCH_ARM32)
+    list(APPEND _digest_tiers armce)
+endif()
+foreach(_tier ${_digest_tiers})
+    aead_add_test(digest_tier_parity_${_tier} test_digest_tier_parity.c)
+    set_tests_properties("digest_tier_parity_${_tier}" PROPERTIES
+        ENVIRONMENT "AEAD_DIGEST_BACKEND=${_tier}")
+endforeach()
 aead_add_test(digest_sm3 test_digest_sm3.c)
 aead_add_test(digest_sm3_batch test_digest_sm3_batch.c)
 aead_add_test(digest_ascon test_digest_ascon.c)

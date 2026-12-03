@@ -443,12 +443,44 @@ aead_status aead_backend_selftest(aead_backend backend)
     case AEAD_BACKEND_S390X:
     case AEAD_BACKEND_MIPS64:
     case AEAD_BACKEND_LOONGARCH:
+        /*
+         * Same ordering as the default arm below: this case lists the five
+         * SP4 architecture ids, but a build defines only one AEAD_ARCH_* --
+         * the other four are ids this build never compiled.  Asking
+         * aead_backend_available() first answered BACKEND_UNAVAILABLE for
+         * them, while aead_backend_selftest's contract (aead_cpu.h:171 and
+         * both docs/api/aead_cpu.*.md tables) reserves that value for a
+         * compiled backend the CPU cannot run, and NOT_SUPPORTED for one
+         * this build lacks.
+         */
+        if (!aead_backend_compiled(backend)) {
+            return AEAD_ERR_NOT_SUPPORTED;
+        }
         if (!aead_backend_available(backend)) {
             return AEAD_ERR_BACKEND_UNAVAILABLE;
         }
         return aead_sp4_selftest(backend);
 #endif
     default:
+        /*
+         * "Not compiled in" must win over "CPU cannot run it", because the
+         * latter is unknowable for a backend that has no table: aead_cpu_supports()
+         * answers "does this CPU have the feature bits", not "is this backend
+         * in this build", so querying availability first reported
+         * BACKEND_UNAVAILABLE for ids this build never compiled.  All three
+         * published descriptions of this function (aead_cpu.h:171 and both
+         * docs/api/aead_cpu.*.md tables) list NOT_SUPPORTED for that case, and a
+         * caller deciding whether to try a different backend cares about the
+         * difference: UNAVAILABLE says "this machine is not capable" (no point
+         * retrying here), NOT_SUPPORTED says "this build lacks it" (retrying
+         * on another machine helps).
+         *
+         * Measured before the fix: ids 7..12 (all compiled=0 in this build)
+         * returned -7 UNAVAILABLE.
+         */
+        if (!aead_backend_compiled(backend)) {
+            return AEAD_ERR_NOT_SUPPORTED;
+        }
         if (!aead_backend_available(backend)) {
             return AEAD_ERR_BACKEND_UNAVAILABLE;
         }

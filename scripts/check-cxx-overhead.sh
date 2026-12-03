@@ -14,7 +14,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-BUILD_DIR="${ROOT_DIR}/.opencode/tmp/b-cxx/build"
+# Round 580: the default used to be .opencode/tmp/b-cxx/build, which nothing
+# configures -- `cmake --build` cannot create a tree, so the documented
+# no-argument invocation always failed with "build failed" (rc=2).  Align with
+# the convention already used by scripts/perf-floor-gate.sh: the release tree.
+BUILD_DIR="${ROOT_DIR}/build/wsl-release-native"
 REPS=31
 
 while [ $# -gt 0 ]; do

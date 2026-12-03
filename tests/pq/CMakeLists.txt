@@ -25,7 +25,31 @@ target_include_directories(test_pq_mldsa PRIVATE
 # which message-lengths/context is ~151 s and roundtrip_all_sets ~135 s.  The
 # 900 s budget below is deliberate: cutting parameter sets or message lengths
 # to fit 300 s would reduce coverage to make a clock happy.
-set(AEAD_TEST_TIMEOUT_SECONDS 900)
+#
+# The same suite under qemu-arm (32-bit ARM cross build) measures 976 s --
+# above 900 s -- so the budget is raised to 1800 s.  This is emulator cost
+# only; the native run is unchanged at ~426 s.
+#
+# Round 551: an instrumented build is slower still.  TSan measures the full
+# suite past 1800 s (native release 452 s, TSan ~4x), and the MSVC Debug+ASan
+# tree past 900 s.  The budget is raised to 2700 s so a slow build is not
+# reported as a failure of the product.
+#
+# Round 552: 2700 s is still below the measured cost of an instrumented
+# build.  Measured with no timeout wall, directly on the binary:
+#   wsl-debug-native-san (GCC ASan+UBSan, Debug)  9/9 passed, 3409.87 s
+#   tsan                (GCC TSan, RelWithDebInfo) 9/9 passed, 3773.56 s
+# and one case alone (slhdsa_message_lengths_and_context) takes ~26 min under
+# ASan.  The budget was raised to 4200 s.
+#
+# Round 552b: 4200 s is 1.19 s short of the real cost.  Running the whole
+# suite with no timeout wall on the MSVC ASan tree measured 4198.81 s (9/9
+# passed), so ctest's own 4200 s wall killed it at 4200.02 s: LastTest.log
+# recorded "Test Failed." and CTestCostData kept pq_slhdsa at run_count 0,
+# which the coverage gate correctly reports as a tree with no run witness.
+# The margin is 5400 s (+28.6%), so the registered limit stays above the
+# measured cost with room for a slower machine instead of sitting 1 s under it.
+set(AEAD_TEST_TIMEOUT_SECONDS 5400)
 aead_add_test(pq_slhdsa test_slhdsa.c)
 unset(AEAD_TEST_TIMEOUT_SECONDS)
 

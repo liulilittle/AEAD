@@ -246,6 +246,70 @@ static aead_status stream_roundtrip(const aead_key *k,
     return st;
 }
 
+/*
+ * Same round trip as stream_roundtrip(), but the AAD is delivered in pieces.
+ *
+ * gcm_update_aad() carries three branches: finish a buffered partial block,
+ * hash whole blocks, then buffer the remainder.  Every caller in this suite
+ * passes the AAD in one call, so only the middle branch is ever reached and
+ * the continuation branch is dead in the test suite: with it disabled
+ * (`if (0 && off != 0u)`) the whole file still reported 8/8 green -- measured,
+ * round 714.  aad_sched must be a NUL-terminated schedule of piece sizes; a
+ * piece may exceed what is left, in which case the tail is used.
+ */
+static aead_status stream_roundtrip_aad_fragments(const aead_key *k,
+                                                  const uint8_t *nonce,
+                                                  size_t nlen,
+                                                  const uint8_t *aad,
+                                                  size_t alen,
+                                                  const size_t *aad_sched,
+                                                  size_t nfrag,
+                                                  const uint8_t *pt,
+                                                  size_t plen,
+                                                  uint8_t *ct_out,
+                                                  size_t *ct_len,
+                                                  uint8_t *tag_out,
+                                                  size_t tag_len)
+{
+    aead_gcm_stream s;
+    uint8_t scratch[MAXB];
+    size_t out_len = 0u;
+    size_t ai = 0u;
+    size_t fed = 0u;
+    aead_status st;
+
+    st = aead_gcm_stream_init(&s, k, nonce, nlen, alen, 1, plen, 1, tag_len);
+    if (st != AEAD_OK) {
+        return st;
+    }
+    while (fed < alen) {
+        size_t n = aad_sched[ai % nfrag];
+
+        if (n > alen - fed) {
+            n = alen - fed;
+        }
+        st = aead_gcm_stream_aad(&s, aad + fed, n);
+        if (st != AEAD_OK) {
+            aead_gcm_stream_clear(&s);
+            return st;
+        }
+        fed += n;
+        ai++;
+    }
+    st = aead_gcm_stream_update(&s, plen ? pt : NULL, plen, scratch,
+                                sizeof(scratch), &out_len);
+    if (st != AEAD_OK || out_len != plen) {
+        aead_gcm_stream_clear(&s);
+        return (st != AEAD_OK) ? st : AEAD_ERR_INTERNAL;
+    }
+    memcpy(ct_out, scratch, plen);
+    *ct_len = out_len;
+    st = aead_gcm_stream_final_encrypt(&s, scratch, sizeof(scratch), &out_len,
+                                       tag_out, tag_len);
+    aead_gcm_stream_clear(&s);
+    return st;
+}
+
 AEAD_TEST(aead_gcm_segmentation_invariance)
 {
     static const size_t lens[] = { 0u, 1u, 15u, 16u, 17u, 31u, 32u, 33u, 63u,
@@ -316,6 +380,111 @@ AEAD_TEST(aead_gcm_segmentation_invariance)
         }
     }
     AEAD_CHECK(cases >= 800);
+}
+
+/*
+ * AAD that arrives in pieces must hash exactly like AAD that arrives at once.
+ *
+ * The reference output is the one-shot seal of the same AAD, so this asserts
+ * equivalence with the already-KAT-covered path rather than with a second
+ * hand-written vector.  Piece sizes deliberately straddle the 16-byte block
+ * boundary (1, 15, 16, 17, 31) and include a schedule that lands exactly on
+ * the boundary, which is the case where the buffered continuation must buffer
+ * rather than hash.
+ */
+AEAD_TEST(aead_gcm_aad_segmented)
+{
+    static const size_t aad_lens[] = { 1u, 15u, 16u, 17u, 31u, 32u, 33u, 64u, 65u };
+    static const size_t sched_a[] = { 1u };
+    static const size_t sched_b[] = { 15u };
+    static const size_t sched_c[] = { 16u };
+    static const size_t sched_d[] = { 17u };
+    static const size_t sched_e[] = { 1u, 15u };
+    static const size_t sched_f[] = { 7u, 9u, 3u, 13u };
+    static const struct {
+        const size_t *sched;
+        size_t nfrag;
+        const char *name;
+    } schedules[] = {
+        { sched_a, 1u, "1-byte pieces" },
+        { sched_b, 1u, "15-byte pieces" },
+        { sched_c, 1u, "16-byte pieces" },
+        { sched_d, 1u, "17-byte pieces" },
+        { sched_e, 2u, "1 then 15" },
+        { sched_f, 4u, "7/9/3/13" }
+    };
+    static uint8_t pt[37];
+    uint8_t key[16];
+    uint8_t nonce[12];
+    uint8_t aad[80];
+    uint8_t one_ct[37];
+    uint8_t one_tag[16];
+    uint8_t frag_ct[37];
+    uint8_t frag_tag[16];
+    aead_key k;
+    size_t i;
+    size_t li;
+    size_t si;
+    int cases = 0;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i * 9u + 1u);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(0x30u + i);
+    }
+    for (i = 0u; i < sizeof(aad); i++) {
+        aad[i] = (uint8_t)(i * 17u + 2u);
+    }
+    for (i = 0u; i < sizeof(pt); i++) {
+        pt[i] = (uint8_t)(i * 5u + 11u);
+    }
+    AEAD_CHECK(aead_test_key_set(&k, AEAD_CIPHER_AES_128, key, 16u) == AEAD_OK);
+
+    for (li = 0u; li < sizeof(aad_lens) / sizeof(aad_lens[0]); li++) {
+        size_t alen = aad_lens[li];
+        aead_status st;
+
+        memset(one_ct, 0, sizeof(one_ct));
+        memset(one_tag, 0, sizeof(one_tag));
+        st = aead_gcm_seal(&k, nonce, 12u, aad, alen, pt, sizeof(pt), one_ct,
+                           sizeof(one_ct), one_tag, 16u);
+        AEAD_CHECK(st == AEAD_OK);
+        if (st != AEAD_OK) {
+            continue;
+        }
+
+        for (si = 0u; si < sizeof(schedules) / sizeof(schedules[0]); si++) {
+            size_t got_len = 0u;
+
+            memset(frag_ct, 0, sizeof(frag_ct));
+            memset(frag_tag, 0, sizeof(frag_tag));
+            st = stream_roundtrip_aad_fragments(&k, nonce, 12u, aad, alen,
+                                                schedules[si].sched,
+                                                schedules[si].nfrag, pt,
+                                                sizeof(pt), frag_ct, &got_len,
+                                                frag_tag, 16u);
+            AEAD_CHECK_MSG(st == AEAD_OK, schedules[si].name);
+            AEAD_CHECK_EQ_U64(got_len, sizeof(pt));
+            AEAD_CHECK_EQ_MEM(frag_ct, one_ct, sizeof(pt));
+            AEAD_CHECK_EQ_MEM(frag_tag, one_tag, 16u);
+            cases++;
+
+            /* And the fragmented-AAD ciphertext must open against the same
+             * one-shot AAD: the tag must be independent of the split. */
+            {
+                uint8_t back[37];
+
+                memset(back, 0, sizeof(back));
+                st = aead_gcm_open(&k, nonce, 12u, aad, alen, frag_ct,
+                                   sizeof(pt), back, sizeof(back), frag_tag,
+                                   16u);
+                AEAD_CHECK(st == AEAD_OK);
+                AEAD_CHECK_EQ_MEM(back, pt, sizeof(pt));
+            }
+        }
+    }
+    AEAD_CHECK(cases >= 50);
 }
 
 /* Decrypt-side segmentation must also be invariant. */
@@ -695,6 +864,80 @@ AEAD_TEST(aead_gcm_nonce_paths_differ)
  * available backend in turn so the fused path and the two-pass path are both
  * covered on the same inputs.
  */
+/*
+ * The declared-length ceiling enforced by *_stream_init.
+ *
+ * aead_gcm.c:195/aad and :198/msg reject a *declared* length above
+ * AEAD_GCM_MAX_BYTES with LENGTH_LIMIT before any state is written.  No test
+ * ever passed an over-limit length, so both branches were dead in the suite
+ * (process W719: disabling either left all 9 tests green).  The declared
+ * length is a parameter, so the check is reachable without allocating 64 GiB.
+ *
+ * Contract pinned here:
+ *   - the boundary is inclusive: exactly MAX_BYTES is accepted,
+ *   - MAX_BYTES + 1 is LENGTH_LIMIT, on both the AAD and the message axis,
+ *   - the same holds for the decrypt direction (same constructor),
+ *   - a10_known == 0 means "unknown": the declared value must be ignored,
+ *     even when it is absurd.
+ */
+AEAD_TEST(aead_gcm_declared_length_limit)
+{
+    uint8_t key[16];
+    uint8_t nonce[12];
+    aead_key k;
+    unsigned i;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i + 0x21u);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(i + 0x31u);
+    }
+    AEAD_CHECK(aead_test_key_set(&k, AEAD_CIPHER_AES_128, key, 16u) == AEAD_OK);
+
+#if SIZE_MAX > 0xFFFFFFFFu
+    {
+        /* Declared inside the guard: on a 32-bit size_t the whole block is
+         * compiled out and an outer declaration would be unused (-Werror). */
+        aead_gcm_stream s;
+        const size_t lim = (size_t)AEAD_GCM_MAX_BYTES;
+
+        /* Exactly at the limit is legal on every axis ... */
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init(&s, &k, nonce, sizeof(nonce),
+                                               lim, 1, 0u, 1, 16u), AEAD_OK);
+        aead_gcm_stream_clear(&s);
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init(&s, &k, nonce, sizeof(nonce),
+                                               0u, 1, lim, 1, 16u), AEAD_OK);
+        aead_gcm_stream_clear(&s);
+        /* ... and in the decrypt direction, which shares gcm_init. */
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init_decrypt(&s, &k, nonce,
+                                                       sizeof(nonce), lim, 1,
+                                                       0u, 1, 16u), AEAD_OK);
+        aead_gcm_stream_clear(&s);
+
+        /* One byte past it is an error, not a silent wrap. */
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init(&s, &k, nonce, sizeof(nonce),
+                                               lim + 1u, 1, 0u, 1, 16u),
+                          AEAD_ERR_LENGTH_LIMIT);
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init(&s, &k, nonce, sizeof(nonce),
+                                               0u, 1, lim + 1u, 1, 16u),
+                          AEAD_ERR_LENGTH_LIMIT);
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init_decrypt(&s, &k, nonce,
+                                                       sizeof(nonce), 0u, 1,
+                                                       lim + 1u, 1, 16u),
+                          AEAD_ERR_LENGTH_LIMIT);
+
+        /* `known == 0` must suppress the check entirely: an unknown declared
+         * length of SIZE_MAX is still accepted, the ceiling is applied to the
+         * bytes actually fed instead. */
+        AEAD_CHECK_EQ_U64(aead_gcm_stream_init(&s, &k, nonce, sizeof(nonce),
+                                               SIZE_MAX, 0, SIZE_MAX, 0, 16u),
+                          AEAD_OK);
+        aead_gcm_stream_clear(&s);
+    }
+#endif
+}
+
 AEAD_TEST(aead_gcm_fused_bulk_path)
 {
     /* 1024 = one fused group; 1025 = group + 1-byte tail; 2048 = two groups;

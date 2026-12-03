@@ -85,8 +85,21 @@ static uint32_t bn_ctz64(uint64_t v)
 /* CSPRNG                                                              */
 /* ------------------------------------------------------------------ */
 
+static aead_bn_rng_fn g_bn_rng = NULL;
+
+void aead_bn_set_rng(aead_bn_rng_fn fn)
+{
+    g_bn_rng = fn;
+}
+
 int aead_bn_random(uint8_t *out, size_t len)
 {
+    if (g_bn_rng != NULL && len != 0u) {
+        if (out == NULL) {
+            return -1;
+        }
+        return g_bn_rng(out, len) == AEAD_OK ? 0 : -1;
+    }
     if (out == NULL && len != 0u) {
         return -1;
     }

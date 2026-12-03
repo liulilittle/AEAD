@@ -12,20 +12,10 @@
 # defect: the reader copies a command that exits non-zero.
 import io, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from docgate_common import documented_files  # noqa: E402
+
 ROOT = '/mnt/f/AEAD'
-
-
-def documented_files():
-    # The top-level README was split into docs/README.en.md and
-    # docs/README.zh.md (round 463: the four gates crashed with
-    # FileNotFoundError on the removed root file).  docs/ is walked
-    # recursively below, so both files are covered by the same scan.
-    out = []
-    d = os.path.join(ROOT, 'docs')
-    for f in sorted(os.listdir(d)):
-        if f.endswith('.md'):
-            out.append(os.path.join(d, f))
-    return out
 
 
 def strip_comments(txt):
@@ -95,10 +85,14 @@ def value_validations(script_path):
             if vals:
                 validators[flag] = ('enum', vals)
                 continue
-        # a numeric guard
-        if re.search(r'\$\{?%s\}?[^\n]*\-eq|\-le|\-ge|\-gt|\-lt' % re.escape(var), txt) or \
-           re.search(r'[ "\']?\$\{?%s\}?[ "\']?\s*!~\s*\^[0-9]' % re.escape(var), txt) or \
-           re.search(r'\$\{?%s\}?[^n]*\[0-9\]\+' % re.escape(var), txt):
+        # a numeric guard.  Every alternative must stay attached to the
+        # variable: an unparenthesised `|` made each of -le/-ge/-gt/-lt match
+        # anywhere in the file, so any flag whose value happened to be a path
+        # was validated as a positive integer.
+        m = re.escape(var)
+        if re.search(r'\$\{?%s\}?[^\n]*(?:-eq|-le|-ge|-gt|-lt)' % m, txt) or \
+           re.search(r'[ "\']?\$\{?%s\}?[ "\']?\s*!~\s*\^\[0-9\]' % m, txt) or \
+           re.search(r'\$\{?%s\}?\s*!~\s*\^\[0-9\]' % m, txt):
             validators[flag] = ('positive_int',)
             continue
         validators[flag] = None
@@ -147,6 +141,9 @@ def main():
     if failures:
         print('RESULT: FAIL -- %d documented value(s) rejected by their script'
               % failures)
+        return 1
+    if checked == 0:
+        print('RESULT: FAIL -- zero documented values checked; every invocation was skipped')
         return 1
     print('RESULT: PASS -- all %d documented value(s) legal' % checked)
     return 0

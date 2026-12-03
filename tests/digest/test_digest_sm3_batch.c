@@ -24,6 +24,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #define BATCH_MAX_MSG 8192u
@@ -80,7 +81,7 @@ AEAD_TEST(sm3_batch_kat_gbt32905)
 {
     static const char m0[1] = { '\0' };
     static const char mabc[3] = { 'a', 'b', 'c' };
-    static const char m64[64] =
+    static const char m64[65] =
         "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd";
     const uint8_t *msgs[3];
     size_t lens[3];
@@ -483,6 +484,73 @@ AEAD_TEST(sm3_batch_avx2_kernel_vs_scalar)
             }
             for (w = 0u; w < 8u; w++) {
                 AEAD_CHECK_EQ_U64(states[w * 8u + i], ref[w]);
+            }
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* AVX-512 16-lane kernel vs scalar                                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * aead_sm3_avx512_blocks() is not a private curiosity: sm3b_simd_lanes()
+ * returns 16 whenever the CPU advertises AVX512F|AVX512VL, so every
+ * aead_sm3_batch() call with two or more messages runs THIS kernel.  The
+ * AVX2 counterpart has had a parity test since the batch module landed; the
+ * AVX512 one had none, which meant a corrupted rotation constant in the
+ * 512-bit round macro kept the whole suite green.
+ *
+ * Contract checked here:
+ *   - lanes = 16, states layout states[word * 16 + lane]
+ *   - block counts 0..8 (0 must be a no-op, 8 crosses the tail boundary)
+ *   - every lane independently equal to the scalar aead_sm3_compress() chain
+ */
+AEAD_TEST(sm3_batch_avx512_kernel_vs_scalar)
+{
+    static const uint32_t iv[8] = {
+        0x7380166fu, 0x4914b2b9u, 0x172442d7u, 0xda8a0600u,
+        0xa96f30bcu, 0x163138aau, 0xe38dee4du, 0xb0fb0e4eu
+    };
+    enum { LANES = 16 };
+    uint32_t states[8 * LANES];
+    uint32_t ref[8];
+    const uint8_t *data[LANES];
+    size_t blocks;
+    size_t b;
+    unsigned w;
+    size_t i;
+
+    if (aead_cpu_has(AEAD_CPU_AVX512F | AEAD_CPU_AVX512VL) == 0) {
+        printf("  AVX512F+VL not advertised; 16-lane kernel skipped\n");
+        return;
+    }
+
+    for (i = 0u; i < LANES; i++) {
+        size_t k;
+
+        for (k = 0u; k < BATCH_MAX_MSG; k++) {
+            g_msgs[i][k] = (uint8_t)rng_next();
+        }
+        data[i] = g_msgs[i];
+    }
+
+    for (blocks = 0u; blocks <= 8u; blocks++) {
+        for (w = 0u; w < 8u; w++) {
+            for (i = 0u; i < LANES; i++) {
+                states[w * LANES + i] = iv[w];
+            }
+        }
+        aead_sm3_avx512_blocks(states, data, LANES, blocks);
+        for (i = 0u; i < LANES; i++) {
+            for (w = 0u; w < 8u; w++) {
+                ref[w] = iv[w];
+            }
+            for (b = 0u; b < blocks; b++) {
+                aead_sm3_compress(ref, g_msgs[i] + 64u * b);
+            }
+            for (w = 0u; w < 8u; w++) {
+                AEAD_CHECK_EQ_U64(states[w * LANES + i], ref[w]);
             }
         }
     }

@@ -543,4 +543,162 @@ void aead_ppc_chacha20_xor(uint8_t *out, const uint8_t *in, size_t len,
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* GHASH (vpmsumd, POWER8 carry-less multiply)                         */
+/* ------------------------------------------------------------------ */
+
+/*
+ * BIT ORDER
+ * ---------
+ * GHASH numbers bits the other way round from the integer registers: GCM
+ * element bit i (the coefficient of x^i) is bit 7-(i mod 8) of byte i/8.
+ * Reversing the bits *within each byte* and then reading the 16 bytes as a
+ * little-endian integer makes integer bit i equal x^i, which is the natural
+ * bit order vpmsumd's 64-bit elements use.  The bytes themselves are NOT
+ * reordered.  Deriving this wrong (full byte reversal, or nothing) produces a
+ * kernel that is internally consistent and matches no GCM vector at all.
+ *
+ * REDUCTION
+ * ---------
+ * In that standard form the GCM polynomial is x^128 + x^7 + x^2 + x + 1, so
+ * the high half of a product is folded back with the constant 0x87.
+ *
+ * VPMSUMD SEMANTICS (measured, not assumed)
+ * -----------------------------------------
+ * `__builtin_crypto_vpmsumd(a, b)` issues one `vpmsumd`.  Its result element k
+ * is the 64-bit low half of the carry-less product a[k] * b[k]; the two
+ * elements are independent (cross terms are not computed).  Therefore a
+ * 128x128 product needs four calls, and they are recombined as
+ *
+ *     p0 = t00.lo
+ *     p1 = t00.hi ^ t01.lo ^ t10.lo
+ *     p2 = t01.hi ^ t10.hi ^ t11.lo
+ *     p3 = t11.hi
+ *
+ * which is exact because carry-less arithmetic has no carries.
+ */
+
+/* Reverse the bits of one byte. */
+static uint8_t ppc_ghash_bitrev8(uint8_t x)
+{
+    x = (uint8_t)(((x & 0x55u) << 1) | ((x >> 1) & 0x55u));
+    x = (uint8_t)(((x & 0x33u) << 2) | ((x >> 2) & 0x33u));
+    return (uint8_t)((x << 4) | (x >> 4));
+}
+
+static void ppc_ghash_reflect(uint8_t out[16], const uint8_t in[16])
+{
+    unsigned i;
+
+    for (i = 0u; i < 16u; i++) {
+        out[i] = ppc_ghash_bitrev8(in[i]);
+    }
+}
+
+/*
+ * One 128x128 carry-less product, low halves of the four vpmsumd results.
+ * `a` and `b` are the 16-byte big-endian operands already in natural order.
+ */
+static void ppc_ghash_mulraw(const uint8_t a[16], const uint8_t b[16],
+                             uint64_t p[4])
+{
+    uint64_t av[2], bv[2];
+    uint64_t t00[2], t01[2], t10[2], t11[2];
+    vector unsigned long long va0, va1, vb0, vb1, r;
+    vector unsigned long long zero = vec_splats(0ULL);
+
+    __builtin_memcpy(av, a, 16u);
+    __builtin_memcpy(bv, b, 16u);
+
+    /* Element 0 of a register holds the numerically low doubleword. */
+    va0 = vec_insert(av[0], zero, 0);
+    va1 = vec_insert(av[1], zero, 0);
+    vb0 = vec_insert(bv[0], zero, 0);
+    vb1 = vec_insert(bv[1], zero, 0);
+
+    r = __builtin_crypto_vpmsumd(va0, vb0);
+    __builtin_memcpy(t00, &r, 16u);
+    r = __builtin_crypto_vpmsumd(va0, vb1);
+    __builtin_memcpy(t01, &r, 16u);
+    r = __builtin_crypto_vpmsumd(va1, vb0);
+    __builtin_memcpy(t10, &r, 16u);
+    r = __builtin_crypto_vpmsumd(va1, vb1);
+    __builtin_memcpy(t11, &r, 16u);
+
+    p[0] = t00[0];
+    p[1] = t00[1] ^ t01[0] ^ t10[0];
+    p[2] = t01[1] ^ t10[1] ^ t11[0];
+    p[3] = t11[1];
+}
+
+/* Reduce a 256-bit product (p[0] lowest) mod x^128 + x^7 + x^2 + x + 1. */
+static void ppc_ghash_reduce(const uint64_t p[4], uint64_t r[2])
+{
+    uint64_t lo = p[2];
+    uint64_t hi = p[3];
+    uint64_t f0, f1, f2;
+
+    /*
+     * Fold the high half down: r = pl ^ (ph * 0x87), where ph = {lo, hi}.
+     * 0x87 has degree 7, so each word's product spills into the next one.
+     * The spill out of `hi` lands in a third word f2 and must be folded once
+     * more; dropping it leaves the top bytes wrong while the middle bytes
+     * still match, which is exactly how this was found.
+     */
+    f0 = (lo << 7) ^ (lo << 2) ^ (lo << 1) ^ lo;
+    f1 = (hi << 7) ^ (hi << 2) ^ (hi << 1) ^ hi;
+    f1 ^= (lo >> 57) ^ (lo >> 62) ^ (lo >> 63);
+    f2 = (hi >> 57) ^ (hi >> 62) ^ (hi >> 63);
+
+    r[0] = p[0] ^ f0;
+    r[1] = p[1] ^ f1;
+
+    /* f2 is below 2^7, so this second fold cannot spill again. */
+    r[0] ^= (f2 << 7) ^ (f2 << 2) ^ (f2 << 1) ^ f2;
+    r[1] ^= (f2 >> 57) ^ (f2 >> 62) ^ (f2 >> 63);
+}
+
+/* acc = (acc ^ block) * h, all in GCM bit order. */
+static void ppc_ghash_block(uint8_t acc[16], const uint8_t h[16],
+                            const uint8_t block[16])
+{
+    uint8_t x[16], ra[16], rh[16], out[16];
+    uint64_t p[4], r[2];
+    unsigned i;
+
+    for (i = 0u; i < 16u; i++) {
+        x[i] = (uint8_t)(acc[i] ^ block[i]);
+    }
+    ppc_ghash_reflect(ra, x);
+    ppc_ghash_reflect(rh, h);
+    ppc_ghash_mulraw(ra, rh, p);
+    ppc_ghash_reduce(p, r);
+    __builtin_memcpy(out, r, 16u);
+    ppc_ghash_reflect(acc, out);
+}
+
+void aead_ppc_ghash(uint8_t acc[16], const uint8_t *h, const uint8_t *data,
+                    size_t len)
+{
+    size_t off = 0u;
+
+    while (off + 16u <= len) {
+        ppc_ghash_block(acc, h, data + off);
+        off += 16u;
+    }
+    if (off < len) {
+        uint8_t last[16];
+        size_t i;
+        size_t n = len - off;
+
+        for (i = 0u; i < 16u; i++) {
+            last[i] = 0u;
+        }
+        for (i = 0u; i < n; i++) {
+            last[i] = data[off + i];
+        }
+        ppc_ghash_block(acc, h, last);
+    }
+}
+
 #endif /* __powerpc64__ */

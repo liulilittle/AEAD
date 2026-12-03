@@ -26,9 +26,19 @@
  * Calling the one-shot slot from update() would mean buffering the entire
  * message (unbounded memory) or recomputing the MAC from scratch on every
  * fragment (quadratic).  The incremental radix-2^26 state therefore stays
- * here; `ops->poly1305` remains reachable for the one-shot Poly1305 API.
- * The bulk of the message is still handed to a vectorised block routine
- * (aead_poly1305_blocks_*) when the latched backend provides one.
+ * here.  `ops->poly1305` has no caller in a released build: the one-shot
+ * Poly1305 API (aead_poly1305 / aead_poly1305_verify) also runs this
+ * incremental state machine, and only the SP4 self-test (sp4_selftest.c)
+ * invokes the slot -- SP4 is not compiled on x86-64 or AArch64.  The slot is
+ * still wired so that an out-of-tree backend can supply a one-shot kernel.
+ *
+ * The bulk of the message can still leave the scalar path: on x86-64 the
+ * 8-lane AVX-512 IFMA kernel (aead_poly1305_absorb_ifma, src/x86 the
+ * poly1305_ifma.c TU) absorbs whole 8-block groups when it is available.  It is
+ * not reachable through aead_backend_ops either -- see ccp_mac_bulk() below,
+ * which is the only caller and gates on a per-context probe.  Other
+ * architectures have no equivalent bulk hook, so their Poly1305 runs entirely
+ * on the radix-2^26 loop in this file.
  *
  * Copyright waived (CC0-1.0).
  */

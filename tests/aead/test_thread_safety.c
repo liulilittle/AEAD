@@ -32,10 +32,133 @@
 #include "aead/aead_cpu.h"
 #include "aead/aead_digest.h"
 
-#include <pthread.h>
-#include <string.h>
+/*
+ * Threading and atomic primitives.
+ *
+ * The library's thread-safety claims are platform-independent, so this test has
+ * to run on every platform the library builds on.  MSVC has neither <pthread.h>
+ * nor the GCC __atomic_* builtins, so Windows gets the Win32 equivalents
+ * (CreateThread / WaitForSingleObject and the _Interlocked* intrinsics).  The
+ * barrier semantics are identical on both: a release store publishes the start
+ * flag, an acquire load observes it.
+ *
+ * On Windows the atomic fallback matters for coverage, not just portability:
+ * aead_backend_hooks.c uses _InterlockedIncrement64 there, and that code path
+ * is exercised only by this test.
+ */
+#if defined(_MSC_VER)
+#  include <windows.h>
+#  include <intrin.h>
+#  include <process.h>
+typedef HANDLE ts_thread;
+typedef unsigned __int32 ts_atomic;
+
+static ts_atomic ts_load_acq(ts_atomic *p)
+{
+    /* Volatile read + full fence == acquire load. On x86 this is what the
+     * compiler emits for an acquire anyway; the fence keeps it correct on
+     * other architectures MSVC targets. */
+    ts_atomic v = *(volatile ts_atomic *)p;
+    _ReadWriteBarrier();
+    return v;
+}
+
+static void ts_store_rel(ts_atomic *p, ts_atomic v)
+{
+    _ReadWriteBarrier();
+    *(volatile ts_atomic *)p = v;
+}
+
+static ts_atomic ts_add_acqrel(ts_atomic *p, ts_atomic v)
+{
+    return (ts_atomic)_InterlockedExchangeAdd((volatile long *)p, (long)v) + v;
+}
+
+/*
+ * _beginthreadex wants `unsigned (__stdcall *)(void *)`, but the worker bodies
+ * are written once as `void *f(void *)` so the same code compiles on both
+ * platforms.  A trampoline bridges the two: the context carries the real
+ * function and its argument, so several workers can be in flight at once and
+ * nothing is shared between them.
+ */
+typedef struct {
+    void *(*fn)(void *);
+    void *arg;
+} ts_ctx;
+
+static unsigned __stdcall ts_tramp(void *p)
+{
+    ts_ctx *c = (ts_ctx *)p;
+    void *(*fn)(void *) = c->fn;
+    void *arg = c->arg;
+
+    free(c);
+    (void)fn(arg);
+    return 0;
+}
+
+static int ts_spawn(ts_thread *t, void *(*fn)(void *), void *arg)
+{
+    ts_ctx *c = (ts_ctx *)malloc(sizeof(*c));
+    uintptr_t h;
+
+    if (c == NULL) {
+        return 1;
+    }
+    c->fn = fn;
+    c->arg = arg;
+    h = _beginthreadex(NULL, 0, ts_tramp, c, 0, NULL);
+    if (h == 0u) {
+        free(c);
+        return 1;
+    }
+    *t = (HANDLE)h;
+    return 0;
+}
+
+static void ts_join(ts_thread *t)
+{
+    (void)WaitForSingleObject(*t, INFINITE);
+    (void)CloseHandle(*t);
+    *t = NULL;
+}
+#else
+#  include <pthread.h>
+typedef pthread_t ts_thread;
+typedef int ts_atomic;
+
+static ts_atomic ts_load_acq(ts_atomic *p)
+{
+    return __atomic_load_n(p, __ATOMIC_ACQUIRE);
+}
+
+static void ts_store_rel(ts_atomic *p, ts_atomic v)
+{
+    __atomic_store_n(p, v, __ATOMIC_RELEASE);
+}
+
+static ts_atomic ts_add_acqrel(ts_atomic *p, ts_atomic v)
+{
+    return __atomic_add_fetch(p, v, __ATOMIC_ACQ_REL);
+}
+
+typedef void *(*ts_start_fn)(void *);
+
+static int ts_spawn(ts_thread *t, void *(*fn)(void *), void *arg)
+{
+    return pthread_create(t, NULL, (ts_start_fn)fn, arg) != 0;
+}
+
+static void ts_join(ts_thread *t)
+{
+    (void)pthread_join(*t, NULL);
+}
+#endif
 
 #define TS_THREADS 8
+
+#include <stdlib.h>
+#include <string.h>
 
 /* ------------------------------------------------------------------ */
 /* Start barrier                                                       */
@@ -58,33 +181,33 @@
  * and TSan would report it, masking the library races this test looks for.
  * TSan models __atomic_* correctly.
  */
-static int g_go;
-static int g_ready;
+static ts_atomic g_go;
+static ts_atomic g_ready;
 
 static void wait_for_go(void)
 {
-    (void)__atomic_add_fetch(&g_ready, 1, __ATOMIC_ACQ_REL);
-    while (__atomic_load_n(&g_go, __ATOMIC_ACQUIRE) == 0) {
+    (void)ts_add_acqrel(&g_ready, 1);
+    while (ts_load_acq(&g_go) == 0) {
         /* spin */
     }
 }
 
 static void release_go(void)
 {
-    __atomic_store_n(&g_go, 1, __ATOMIC_RELEASE);
+    ts_store_rel(&g_go, 1);
 }
 
 static void wait_all_ready(int n)
 {
-    while (__atomic_load_n(&g_ready, __ATOMIC_ACQUIRE) < n) {
+    while (ts_load_acq(&g_ready) < (ts_atomic)n) {
         /* spin */
     }
 }
 
 static void barrier_reset(void)
 {
-    __atomic_store_n(&g_ready, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&g_go, 0, __ATOMIC_RELEASE);
+    ts_store_rel(&g_ready, 0);
+    ts_store_rel(&g_go, 0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -152,22 +275,21 @@ static void *worker_digest_cold(void *arg)
 
 AEAD_TEST(concurrent_digest_cold_start)
 {
-    pthread_t th[TS_THREADS];
+    ts_thread th[TS_THREADS];
     size_t i;
 
     barrier_reset();
     memset(g_res, 0, sizeof(g_res));
 
     for (i = 0; i < TS_THREADS; i++) {
-        AEAD_CHECK_EQ_U64((uint64_t)pthread_create(&th[i], NULL,
-                                                   worker_digest_cold,
+        AEAD_CHECK_EQ_U64((uint64_t)ts_spawn(&th[i], worker_digest_cold,
                                                    (void *)(uintptr_t)i), 0u);
     }
     wait_all_ready((int)TS_THREADS);
     release_go();
 
     for (i = 0; i < TS_THREADS; i++) {
-        (void)pthread_join(th[i], NULL);
+        (void)ts_join(&th[i]);
         AEAD_CHECK_EQ_U64((uint64_t)g_res[i].st, (uint64_t)AEAD_OK);
         AEAD_CHECK_EQ_U64((uint64_t)g_res[i].out_len, 32u);
         AEAD_CHECK_EQ_MEM(g_res[i].digest, g_res[0].digest, 32u);
@@ -200,7 +322,7 @@ static void *worker_init(void *arg)
 
 AEAD_TEST(concurrent_init_agrees)
 {
-    pthread_t th[TS_THREADS];
+    ts_thread th[TS_THREADS];
     size_t i;
     uint32_t f0;
     aead_backend b0;
@@ -209,14 +331,14 @@ AEAD_TEST(concurrent_init_agrees)
     memset(g_res, 0, sizeof(g_res));
 
     for (i = 0; i < TS_THREADS; i++) {
-        AEAD_CHECK_EQ_U64((uint64_t)pthread_create(&th[i], NULL, worker_init,
+        AEAD_CHECK_EQ_U64((uint64_t)ts_spawn(&th[i], worker_init,
                                                    (void *)(uintptr_t)i), 0u);
     }
     wait_all_ready((int)TS_THREADS);
     release_go();
 
     for (i = 0; i < TS_THREADS; i++) {
-        (void)pthread_join(th[i], NULL);
+        (void)ts_join(&th[i]);
     }
 
     f0 = g_res[0].features_seen;
@@ -272,7 +394,7 @@ static void *worker_digest(void *arg)
 
 AEAD_TEST(concurrent_digest_matches_single_thread)
 {
-    pthread_t th[TS_THREADS];
+    ts_thread th[TS_THREADS];
     size_t i;
     size_t out_len = 0;
     static const uint8_t msg[] = "the quick brown fox jumps over the lazy dog";
@@ -288,14 +410,14 @@ AEAD_TEST(concurrent_digest_matches_single_thread)
     memset(g_res, 0, sizeof(g_res));
 
     for (i = 0; i < TS_THREADS; i++) {
-        AEAD_CHECK_EQ_U64((uint64_t)pthread_create(&th[i], NULL, worker_digest,
+        AEAD_CHECK_EQ_U64((uint64_t)ts_spawn(&th[i], worker_digest,
                                                    (void *)(uintptr_t)i), 0u);
     }
     wait_all_ready((int)TS_THREADS);
     release_go();
 
     for (i = 0; i < TS_THREADS; i++) {
-        (void)pthread_join(th[i], NULL);
+        (void)ts_join(&th[i]);
         AEAD_CHECK_EQ_U64((uint64_t)g_res[i].st, (uint64_t)AEAD_OK);
         AEAD_CHECK_EQ_U64((uint64_t)g_res[i].out_len, 32u);
         AEAD_CHECK_EQ_MEM(g_res[i].digest, g_ref_digest, 32u);
@@ -349,7 +471,7 @@ static void *worker_seal(void *arg)
 
 AEAD_TEST(concurrent_shared_const_key)
 {
-    pthread_t th[TS_THREADS];
+    ts_thread th[TS_THREADS];
     size_t i;
     uint8_t key[16];
     static const uint8_t pt[32] = { 0 };
@@ -380,14 +502,14 @@ AEAD_TEST(concurrent_shared_const_key)
     memset(g_seal, 0, sizeof(g_seal));
 
     for (i = 0; i < TS_THREADS; i++) {
-        AEAD_CHECK_EQ_U64((uint64_t)pthread_create(&th[i], NULL, worker_seal,
+        AEAD_CHECK_EQ_U64((uint64_t)ts_spawn(&th[i], worker_seal,
                                                    (void *)(uintptr_t)i), 0u);
     }
     wait_all_ready((int)TS_THREADS);
     release_go();
 
     for (i = 0; i < TS_THREADS; i++) {
-        (void)pthread_join(th[i], NULL);
+        (void)ts_join(&th[i]);
         AEAD_CHECK_EQ_U64((uint64_t)g_seal[i].st, (uint64_t)AEAD_OK);
         AEAD_CHECK_EQ_MEM(g_seal[i].ct, g_ref_ct[i], sizeof(g_ref_ct[i]));
         AEAD_CHECK_EQ_MEM(g_seal[i].tag, g_ref_tag[i], sizeof(g_ref_tag[i]));

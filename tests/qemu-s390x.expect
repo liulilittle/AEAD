@@ -154,6 +154,14 @@ test_digest_sm3_openssl   s390x  SKIP (needs target libcrypto; gated on OpenSSL_
 # Same for the SM3 batch differential test: it also links the host libcrypto and
 # hits the same missing opensslconf.h under the cross compiler.
 test_digest_sm3_batch_openssl s390x  SKIP (needs target libcrypto; gated on OpenSSL_FOUND)
+# x86-64 only: the BLAKE2b 4-lane AVX2 kernel symbol exists only in src/x86 and
+# only under -mavx2.  Unlike test_digest_sm3_batch.c, this file includes
+# "aead_x86_digest_internal.h" with no #if defined(AEAD_ARCH_X86_64) guard, so
+# the cross compiler cannot even preprocess it.  CMake registers the test only
+# under if(AEAD_ARCH_X86_64) (tests/digest/CMakeLists.txt), and
+# scripts/build-s390x-endian.sh now excludes it for the same reason.
+test_blake2b_avx2_bulk    s390x  SKIP (x86_64-only kernel; include not arch-gated)
+test_digest_sm3_batch     s390x  PASS
 
 # ---------------------------------------------------------------------------
 # Not applicable to this gate

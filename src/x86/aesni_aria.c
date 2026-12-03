@@ -17,7 +17,7 @@
  *
  * The two affine maps are evaluated with the two-nibble VPSHUFB split
  * (lo_t[low] ^ hi_t[high]); the tables below were derived from the RFC's
- * S-boxes and are pinned by tests/x86/test_aria_aesni.c against all 256
+ * S-boxes and are pinned by tests/x86/test_aesni_aria.c against all 256
  * inputs, not by inspection.
  *
  * LAYOUT
@@ -31,7 +31,7 @@
  *
  * The byteslice transpose is the four-stage unpack butterfly plus the output
  * register permutation {0,8,4,12,1,9,5,13,2,10,6,14,3,11,7,15}; it is checked
- * against a scalar reference in tests/x86/test_aria_aesni.c.
+ * against a scalar reference in tests/x86/test_aesni_aria.c.
  *
  * SECURITY: the AES-NI path is branch-free and touches no data-dependent
  * table, so it removes the cache-timing leakage the portable kernel documents

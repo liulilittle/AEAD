@@ -26,11 +26,17 @@ for dirpath, dirnames, filenames in os.walk(DOCS):
             doc_text.append(io.open(os.path.join(dirpath, fn), encoding='utf-8',
                                     errors='replace').read())
 all_doc = '\n'.join(doc_text)
+if not doc_text:
+    print('RESULT: FAIL -- no documentation text collected from %s; every coverage check would be vacuous' % DOCS)
+    sys.exit(1)
 
 uncovered = []
 detached = []
 decl_total = 0
 
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -174,5 +180,8 @@ bad = detached or undocumented
 print()
 if bad:
     print('RESULT: FAIL -- %d detached, %d undocumented' % (len(detached), len(undocumented)))
+    sys.exit(1)
+if decl_total == 0:
+    print('RESULT: FAIL -- zero AEAD_API declarations scanned; the scan is not working')
     sys.exit(1)
 print('RESULT: PASS -- every API declaration is documented')

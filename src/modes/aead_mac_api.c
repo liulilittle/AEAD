@@ -510,8 +510,23 @@ aead_status aead_ghash_init(aead_ghash_ctx *ctx, const uint8_t h[16])
      * still reachable via aead_ghash_mul(), which is bit-serial by
      * construction.  See src/api/CONTRACT_NOTES.md item 11.
      */
+    /*
+     * The poison test hook must be observable here too.  aead_backend_best()
+     * answers "which backend is fastest on this CPU" and deliberately ignores
+     * both the AEAD_FORCE_BACKEND override and the poison arm (see the KNOWN
+     * LIMITATION above), so a GHASH context built while the test hook is armed
+     * used to latch a perfectly usable backend and ghash_update() returned
+     * AEAD_OK (measured).  aead_cpu.h promises the opposite: while the hook is
+     * armed, every context created afterwards latches the poison id.  Read the
+     * arm state explicitly rather than widening aead_backend_best(), whose
+     * other callers (aead_init.c feature reporting) legitimately want the real
+     * CPU answer.
+     */
     aead_hdr_init(ctx, AEAD_CTX_KIND_GHASH, AEAD_CIPHER_NONE,
-                  aead_backend_best(), 0u, 0u, 0u);
+                  aead_backend_poison_armed()
+                      ? (aead_backend)AEAD_POISON_BACKEND_ID
+                      : aead_backend_best(),
+                  0u, 0u, 0u);
     return AEAD_OK;
 }
 
@@ -529,6 +544,10 @@ aead_status aead_ghash_update(aead_ghash_ctx *ctx, const uint8_t *data,
     s = mac_of(ctx->opaque);
     if ((AEAD_HDR_OF(ctx)->flags & AEAD_MAC_F_FINAL) != 0u) {
         return AEAD_ERR_STATE;
+    }
+    if (aead_backend_is_poison((aead_backend)AEAD_HDR_OF(ctx)->backend)) {
+        aead_backend_note_use((aead_backend)AEAD_HDR_OF(ctx)->backend);
+        return AEAD_ERR_INTERNAL;
     }
     if (len == 0u) {
         return AEAD_OK;
@@ -555,6 +574,10 @@ aead_status aead_ghash_update_strict(aead_ghash_ctx *ctx, const uint8_t *data,
     s = mac_of(ctx->opaque);
     if ((AEAD_HDR_OF(ctx)->flags & AEAD_MAC_F_FINAL) != 0u) {
         return AEAD_ERR_STATE;
+    }
+    if (aead_backend_is_poison((aead_backend)AEAD_HDR_OF(ctx)->backend)) {
+        aead_backend_note_use((aead_backend)AEAD_HDR_OF(ctx)->backend);
+        return AEAD_ERR_INTERNAL;
     }
     if ((len % 16u) != 0u) {
         /* Rejected before anything is absorbed, so the context is unchanged
@@ -592,6 +615,10 @@ aead_status aead_ghash_final(aead_ghash_ctx *ctx, uint8_t out[16])
     s = mac_of(ctx->opaque);
     if ((AEAD_HDR_OF(ctx)->flags & AEAD_MAC_F_FINAL) != 0u) {
         return AEAD_ERR_STATE;
+    }
+    if (aead_backend_is_poison((aead_backend)AEAD_HDR_OF(ctx)->backend)) {
+        aead_backend_note_use((aead_backend)AEAD_HDR_OF(ctx)->backend);
+        return AEAD_ERR_INTERNAL;
     }
     have = mac_buflen(s);
     if (have != 0u) {
@@ -640,7 +667,16 @@ aead_status aead_ghash(const uint8_t h[16], const uint8_t *aad,
          * AEAD_FORCE_BACKEND override, so the one-shot cannot be forced onto
          * the portable kernel either (src/api/CONTRACT_NOTES.md item 11). */
         aead_hdr_init((void *)&local, AEAD_CTX_KIND_GHASH, AEAD_CIPHER_NONE,
-                      aead_backend_best(), 0u, 0u, 0u);
+                      aead_backend_poison_armed()
+                          ? (aead_backend)AEAD_POISON_BACKEND_ID
+                          : aead_backend_best(),
+                      0u, 0u, 0u);
+        if (aead_backend_is_poison(
+                (aead_backend)AEAD_HDR_OF(&local)->backend)) {
+            aead_backend_note_use((aead_backend)AEAD_HDR_OF(&local)->backend);
+            aead_secure_zero(&local, sizeof(local));
+            return AEAD_ERR_INTERNAL;
+        }
         if (aad_len != 0u) {
             ghash_absorb(&local, aad, aad_len);
             /* GCM pads the AAD to a block boundary before the ciphertext

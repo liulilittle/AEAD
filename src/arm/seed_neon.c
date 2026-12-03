@@ -112,6 +112,9 @@ static inline uint8x16_t seed_aes_sbox(uint8x16_t x, uint8x16_t sinv)
              aead_arm_tbl1q((hi), vshrq_n_u8((x), 4)))
 
 /* S0(x) = POST1(AES(PRE(x))). */
+#if defined(__GNUC__)
+__attribute__((unused))
+#endif
 static inline uint8x16_t seed_s0(uint8x16_t x, uint8x16_t m15,
                                  uint8x16_t pre_lo, uint8x16_t pre_hi,
                                  uint8x16_t post1_lo, uint8x16_t post1_hi,
@@ -122,6 +125,9 @@ static inline uint8x16_t seed_s0(uint8x16_t x, uint8x16_t m15,
 }
 
 /* S1(x) = POST2(AES(PRE(x))). */
+#if defined(__GNUC__)
+__attribute__((unused))
+#endif
 static inline uint8x16_t seed_s1(uint8x16_t x, uint8x16_t m15,
                                  uint8x16_t pre_lo, uint8x16_t pre_hi,
                                  uint8x16_t post2_lo, uint8x16_t post2_hi,

@@ -128,10 +128,11 @@
 #if defined(__riscv) && (__riscv_xlen == 64)
 
 #if defined(AEAD_TESTING) || defined(AEAD_ENABLE_TEST_HOOKS)
-SP4_MAKE_SHIMS(RISCV64, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
-               aead_sp4_aes_ctr, aead_sp4_aes_cbc_encrypt,
-               aead_sp4_aes_cbc_decrypt, aead_ghash_soft,
-               aead_chacha20_xor, aead_poly1305_soft)
+SP4_MAKE_SHIMS(RISCV64, aead_riscv64_aes_encrypt_block,
+               aead_riscv64_aes_decrypt_block, aead_riscv64_aes_ctr,
+               aead_riscv64_aes_cbc_encrypt, aead_riscv64_aes_cbc_decrypt,
+               aead_riscv64_ghash, aead_riscv64_rvv_chacha20_xor,
+               aead_riscv64_poly1305)
 #define SP4_RISCV64_SHIMS                                                    \
     sp4_s_RISCV64_0, sp4_s_RISCV64_1, sp4_s_RISCV64_2, sp4_s_RISCV64_3,       \
     sp4_s_RISCV64_4, SP4_SM4_SLOTS, sp4_s_RISCV64_5, sp4_s_RISCV64_6,        \
@@ -139,13 +140,16 @@ SP4_MAKE_SHIMS(RISCV64, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #else
 #define SP4_RISCV64_SHIMS                                                    \
-    aead_sp4_aes_encrypt_block,                                              \
-    aead_sp4_aes_decrypt_block,                                              \
-    aead_sp4_aes_ctr,                                                        \
-    aead_sp4_aes_cbc_encrypt,                                                \
-    aead_sp4_aes_cbc_decrypt,                                                \
+    aead_riscv64_aes_encrypt_block,                                          \
+    aead_riscv64_aes_decrypt_block,                                          \
+    aead_riscv64_aes_ctr,                                                    \
+    aead_riscv64_aes_cbc_encrypt,                                            \
+    aead_riscv64_aes_cbc_decrypt,                                            \
     SP4_SM4_SLOTS,                                                           \
-    SP4_SOFT_TAIL
+    aead_riscv64_ghash,                                                      \
+    aead_riscv64_rvv_chacha20_xor,                                           \
+    aead_riscv64_poly1305,                                                   \
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #endif
 
 const aead_backend_ops aead_riscv64_ops = {
@@ -163,7 +167,7 @@ const aead_backend_ops aead_riscv64_ops = {
 #if defined(AEAD_TESTING) || defined(AEAD_ENABLE_TEST_HOOKS)
 SP4_MAKE_SHIMS(PPC64LE, aead_ppc_aes_encrypt_block, aead_ppc_aes_decrypt_block,
                aead_ppc_aes_ctr, aead_ppc_aes_cbc_encrypt,
-               aead_ppc_aes_cbc_decrypt, aead_ghash_soft,
+               aead_ppc_aes_cbc_decrypt, aead_ppc_ghash,
                aead_ppc_chacha20_xor, aead_poly1305_soft)
 #define SP4_PPC64LE_SHIMS                                                    \
     sp4_s_PPC64LE_0, sp4_s_PPC64LE_1, sp4_s_PPC64LE_2, sp4_s_PPC64LE_3,       \
@@ -178,7 +182,7 @@ SP4_MAKE_SHIMS(PPC64LE, aead_ppc_aes_encrypt_block, aead_ppc_aes_decrypt_block,
     aead_ppc_aes_cbc_encrypt,                                                \
     aead_ppc_aes_cbc_decrypt,                                                \
     SP4_SM4_SLOTS,                                                           \
-    aead_ghash_soft,                                                         \
+    aead_ppc_ghash,                                                          \
     aead_ppc_chacha20_xor,                                                   \
     aead_poly1305_soft,                                                      \
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
@@ -197,10 +201,11 @@ const aead_backend_ops aead_ppc64le_ops = {
 #if defined(__s390x__)
 
 #if defined(AEAD_TESTING) || defined(AEAD_ENABLE_TEST_HOOKS)
-SP4_MAKE_SHIMS(S390X, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
-               aead_sp4_aes_ctr, aead_sp4_aes_cbc_encrypt,
-               aead_sp4_aes_cbc_decrypt, aead_ghash_soft,
-               aead_chacha20_xor, aead_poly1305_soft)
+SP4_MAKE_SHIMS(S390X, aead_s390x_aes_encrypt_block,
+               aead_s390x_aes_decrypt_block, aead_s390x_aes_ctr,
+               aead_s390x_aes_cbc_encrypt, aead_s390x_aes_cbc_decrypt,
+               aead_s390x_ghash, aead_s390x_chacha20_xor,
+               aead_s390x_poly1305)
 #define SP4_S390X_SHIMS                                                      \
     sp4_s_S390X_0, sp4_s_S390X_1, sp4_s_S390X_2, sp4_s_S390X_3,               \
     sp4_s_S390X_4, SP4_SM4_SLOTS, sp4_s_S390X_5, sp4_s_S390X_6,              \
@@ -208,13 +213,16 @@ SP4_MAKE_SHIMS(S390X, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #else
 #define SP4_S390X_SHIMS                                                      \
-    aead_sp4_aes_encrypt_block,                                              \
-    aead_sp4_aes_decrypt_block,                                              \
-    aead_sp4_aes_ctr,                                                        \
-    aead_sp4_aes_cbc_encrypt,                                                \
-    aead_sp4_aes_cbc_decrypt,                                                \
-    SP4_SM4_SLOTS,                                                           \
-    SP4_SOFT_TAIL
+    aead_s390x_aes_encrypt_block,                                              \
+    aead_s390x_aes_decrypt_block,                                              \
+    aead_s390x_aes_ctr,                                                        \
+    aead_s390x_aes_cbc_encrypt,                                                \
+    aead_s390x_aes_cbc_decrypt,                                                \
+    SP4_SM4_SLOTS,                                                             \
+    aead_s390x_ghash,                                                          \
+    aead_s390x_chacha20_xor,                                                   \
+    aead_s390x_poly1305,                                                       \
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #endif
 
 const aead_backend_ops aead_s390x_ops = {
@@ -230,10 +238,11 @@ const aead_backend_ops aead_s390x_ops = {
 #if defined(__mips__) && (_MIPS_SIM == _ABI64 || _MIPS_SIM == _ABIN32)
 
 #if defined(AEAD_TESTING) || defined(AEAD_ENABLE_TEST_HOOKS)
-SP4_MAKE_SHIMS(MIPS64, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
-               aead_sp4_aes_ctr, aead_sp4_aes_cbc_encrypt,
-               aead_sp4_aes_cbc_decrypt, aead_ghash_soft,
-               aead_chacha20_xor, aead_poly1305_soft)
+SP4_MAKE_SHIMS(MIPS64, aead_mips64_aes_encrypt_block,
+               aead_mips64_aes_decrypt_block, aead_mips64_aes_ctr,
+               aead_mips64_aes_cbc_encrypt, aead_mips64_aes_cbc_decrypt,
+               aead_mips64_ghash, aead_mips64_chacha20_xor,
+               aead_mips64_poly1305)
 #define SP4_MIPS64_SHIMS                                                     \
     sp4_s_MIPS64_0, sp4_s_MIPS64_1, sp4_s_MIPS64_2, sp4_s_MIPS64_3,           \
     sp4_s_MIPS64_4, SP4_SM4_SLOTS, sp4_s_MIPS64_5, sp4_s_MIPS64_6,           \
@@ -241,13 +250,16 @@ SP4_MAKE_SHIMS(MIPS64, aead_sp4_aes_encrypt_block, aead_sp4_aes_decrypt_block,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #else
 #define SP4_MIPS64_SHIMS                                                     \
-    aead_sp4_aes_encrypt_block,                                              \
-    aead_sp4_aes_decrypt_block,                                              \
-    aead_sp4_aes_ctr,                                                        \
-    aead_sp4_aes_cbc_encrypt,                                                \
-    aead_sp4_aes_cbc_decrypt,                                                \
+    aead_mips64_aes_encrypt_block,                                           \
+    aead_mips64_aes_decrypt_block,                                           \
+    aead_mips64_aes_ctr,                                                     \
+    aead_mips64_aes_cbc_encrypt,                                             \
+    aead_mips64_aes_cbc_decrypt,                                             \
     SP4_SM4_SLOTS,                                                           \
-    SP4_SOFT_TAIL
+    aead_mips64_ghash,                                                       \
+    aead_mips64_chacha20_xor,                                                \
+    aead_mips64_poly1305,                                                    \
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #endif
 
 const aead_backend_ops aead_mips64_ops = {
@@ -263,10 +275,11 @@ const aead_backend_ops aead_mips64_ops = {
 #if defined(__loongarch__) && (__loongarch_grlen == 64)
 
 #if defined(AEAD_TESTING) || defined(AEAD_ENABLE_TEST_HOOKS)
-SP4_MAKE_SHIMS(LOONGARCH, aead_sp4_aes_encrypt_block,
-               aead_sp4_aes_decrypt_block, aead_sp4_aes_ctr,
-               aead_sp4_aes_cbc_encrypt, aead_sp4_aes_cbc_decrypt,
-               aead_ghash_soft, aead_chacha20_xor, aead_poly1305_soft)
+SP4_MAKE_SHIMS(LOONGARCH, aead_loongarch_aes_encrypt_block,
+               aead_loongarch_aes_decrypt_block, aead_loongarch_aes_ctr,
+               aead_loongarch_aes_cbc_encrypt, aead_loongarch_aes_cbc_decrypt,
+               aead_loongarch_ghash, aead_loongarch_chacha20_xor,
+               aead_loongarch_poly1305)
 #define SP4_LOONGARCH_SHIMS                                                  \
     sp4_s_LOONGARCH_0, sp4_s_LOONGARCH_1, sp4_s_LOONGARCH_2,                 \
     sp4_s_LOONGARCH_3, sp4_s_LOONGARCH_4, SP4_SM4_SLOTS,                     \
@@ -274,13 +287,16 @@ SP4_MAKE_SHIMS(LOONGARCH, aead_sp4_aes_encrypt_block,
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #else
 #define SP4_LOONGARCH_SHIMS                                                  \
-    aead_sp4_aes_encrypt_block,                                              \
-    aead_sp4_aes_decrypt_block,                                              \
-    aead_sp4_aes_ctr,                                                        \
-    aead_sp4_aes_cbc_encrypt,                                                \
-    aead_sp4_aes_cbc_decrypt,                                                \
+    aead_loongarch_aes_encrypt_block,                                        \
+    aead_loongarch_aes_decrypt_block,                                        \
+    aead_loongarch_aes_ctr,                                                  \
+    aead_loongarch_aes_cbc_encrypt,                                          \
+    aead_loongarch_aes_cbc_decrypt,                                          \
     SP4_SM4_SLOTS,                                                           \
-    SP4_SOFT_TAIL
+    aead_loongarch_ghash,                                                    \
+    aead_loongarch_chacha20_xor,                                             \
+    aead_loongarch_poly1305,                                                 \
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 #endif
 
 const aead_backend_ops aead_loongarch_ops = {

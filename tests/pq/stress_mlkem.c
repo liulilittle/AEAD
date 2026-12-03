@@ -9,7 +9,7 @@
  *
  * Build (from the repository root):
  *   gcc -std=c99 -O2 -Iinclude -Isrc/core -Itests/harness \
- *       -o stress_mlkem tests/pq/stress_mlkem.c tests/pq/bench_stubs.c \
+ *       -o stress_mlkem tests/pq/stress_mlkem.c tests/pq/pq_stubs.c \
  *       tests/harness/hexio.c src/soft/pq_keccak.c src/soft/pq_mlkem.c \
  *       src/core/aead_core.c
  */

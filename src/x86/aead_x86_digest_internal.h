@@ -50,6 +50,12 @@ void aead_sm3_avx2_blocks(uint32_t *states, const uint8_t *const *data,
 void aead_sm3_avx512_blocks(uint32_t *states, const uint8_t *const *data,
                             size_t lanes, size_t blocks);
 
+/* Multi-lane BLAKE2b batch (blake2b_avx2.c), -mavx2.  states is word-major:
+ * states[word * lanes + lane]; data[l] points at lane l's next 128-byte block.
+ * lanes must be 4.  Explicit BLAKE2B_AVX2 tier only; never auto-selected. */
+void aead_blake2b_avx2_blocks(uint64_t *states, const uint8_t *const *data,
+                              size_t lanes, size_t blocks);
+
 #ifdef __cplusplus
 }
 #endif

@@ -30,8 +30,14 @@
 
 ## 真实缺口（待办）
 
-1. **XTS 内核无真实测试**：`aead_xts_ce_bulk` 需按 `aead_xts_bulk_fn` 契约补测试
-   （KAT + 与 soft 差分 + 边界）。
+1. ~~**XTS 内核无真实测试**：`aead_xts_ce_bulk` 需按 `aead_xts_bulk_fn` 契约补测试
+   （KAT + 与 soft 差分 + 边界）。~~
+   **已关闭（轮次 742）**：`tests/api/test_xts_backend_parity.c` 的 `k_backends[]`
+   已含 `AEAD_BACKEND_NEON`（`:44`，SP157 加的），在 aarch64 上对 27 种长度做
+   逐字节差分。轮次 742 用 qemu-aarch64 实测并做毒化对照取证：
+   X1（改坏 `xts_ce_mul_alpha` 的 0x87 归约）**RED**、X3（kernel 直接 return）
+   **RED**、X4（只关尾部循环）**RED**；X2（只关 8-lane 主循环）**GREEN 是正确的**
+   —— 尾部循环仍逐块正确兜底，不是测试缺陷。本文件的「无真实测试」结论已过期。
 2. **SVE2 ChaCha20 内核无分发入口**：需决策「接入分发」或「明确不接」（同 SP90
    对 SVE2 SHA-256 的定案），若接入则补测试。
 

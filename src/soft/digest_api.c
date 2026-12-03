@@ -125,8 +125,9 @@ static int aead_digest_impl_supported(aead_digest_alg alg, unsigned impl)
         case AEAD_DIGEST_SHA512_256:
             return aead_arm_has_sha512();
         default:
-            /* SHA-1 CE is not wired up yet; MD5/SHA-3/BLAKE2/SM3 have no
-             * ARMv8 crypto extension at all. */
+            /* No ARMv8 crypto extension covers MD5, SHA-3, BLAKE2 or SM3.
+             * SHA-1 is handled above: it shares FEAT_SHA2 with SHA-224/256
+             * and aead_md_blocks() routes it to aead_sha1_ce_blocks(). */
             return 0;
         }
     }
@@ -175,6 +176,13 @@ static int aead_digest_impl_supported(aead_digest_alg alg, unsigned impl)
     if (impl == AEAD_DIGEST_IMPL_MD5_AVX2) {
         /* md5_avx2.c is compiled -mavx2 and uses only AVX2 (no BMI). */
         if (alg != AEAD_DIGEST_MD5) {
+            return 0;
+        }
+        return aead_cpu_has(AEAD_CPU_AVX2) != 0;
+    }
+    if (impl == AEAD_DIGEST_IMPL_BLAKE2B_AVX2) {
+        /* blake2b_avx2.c is compiled -mavx2 and uses only AVX2. */
+        if (alg != AEAD_DIGEST_BLAKE2B) {
             return 0;
         }
         return aead_cpu_has(AEAD_CPU_AVX2) != 0;
@@ -331,6 +339,24 @@ unsigned aead_digest_override(int *valid)
                 } else if (strcmp(env, "md5-avx2") == 0) {
                     want = AEAD_DIGEST_IMPL_MD5_AVX2;
                     known = 1;
+                } else if (strcmp(env, "blake2b-avx2") == 0) {
+                    /* Explicit tier only: never auto-selected.  BLAKE2b is a
+                     * serial chain per stream, so this 4-lane bulk kernel
+                     * compresses four independent messages in lockstep; it is
+                     * reachable here so a batch caller can select it, and
+                     * impl_supported() rejects it when the CPU lacks AVX2. */
+                    want = AEAD_DIGEST_IMPL_BLAKE2B_AVX2;
+                    known = 1;
+                } else if (strcmp(env, "armce") == 0
+                           || strcmp(env, "arm-ce") == 0
+                           || strcmp(env, "neon") == 0) {
+                    /* The ARMv8 crypto digest tier.  On a build without
+                     * AEAD_ARCH_ARM64 no kernel carries this id, so
+                     * aead_digest_impl_supported() rejects it and the request
+                     * degrades to the best safe kernel -- the same rule as the
+                     * x86 names below. */
+                    want = AEAD_DIGEST_IMPL_ARMCE;
+                    known = 1;
                 }
             }
             g_override_impl = want;
@@ -387,6 +413,7 @@ const char *aead_digest_impl_name(unsigned impl)
     case AEAD_DIGEST_IMPL_BMI:    return "bmi";
     case AEAD_DIGEST_IMPL_ARMCE:  return "armce";
     case AEAD_DIGEST_IMPL_MD5_AVX2:    return "md5-avx2";
+    case AEAD_DIGEST_IMPL_BLAKE2B_AVX2: return "blake2b-avx2";
     default:                      return "unknown";
     }
 }

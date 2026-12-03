@@ -140,6 +140,13 @@ AEAD_STATIC_ASSERT(AEAD_ASCON_HASH_END <= AEAD_DIGEST_CTX_BYTES,
  * kernel rather than trapping. */
 #define AEAD_DIGEST_IMPL_MD5_AVX2    7u
 
+/* BLAKE2B_AVX2 names the x86 AVX2 BLAKE2b tier (blake2b_avx2.c,
+ * aead_blake2b_avx2_blocks).  BLAKE2b is a serial chain per stream, so the
+ * tier only wins for batches of independent messages; single-stream callers
+ * keep the portable kernel, which already measures faster than OpenSSL.
+ * Explicit tier only: never auto-selected (see tier_probe.h). */
+#define AEAD_DIGEST_IMPL_BLAKE2B_AVX2 8u
+
 /* Resolve the implementation the next init() would latch (no context needed).
  * Honours AEAD_DIGEST_BACKEND; never returns an implementation the CPU cannot
  * run. */

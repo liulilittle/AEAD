@@ -19,6 +19,9 @@ INC = os.path.join(ROOT, 'include/aead')
 def header_defines():
     """macro name -> list of (value, header file)."""
     out = {}
+    if not os.path.isdir(INC):
+        print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % INC)
+        sys.exit(1)
     for f in sorted(os.listdir(INC)):
         if not f.endswith('.h'):
             continue
@@ -59,6 +62,9 @@ def main():
     failures = 0
     checked = 0
 
+    if not os.path.isdir(D):
+        print('RESULT: FAIL -- docs directory %s is missing; the scan is not working' % D)
+        return 1
     for f in sorted(os.listdir(D)):
         if not f.endswith('.md'):
             continue
@@ -80,6 +86,9 @@ def main():
     if failures:
         print('RESULT: FAIL -- %d of %d inlined macro(s) disagree with the header'
               % (failures, checked))
+        return 1
+    if checked == 0:
+        print('RESULT: FAIL -- zero inlined macros found in the docs; the scan is not working')
         return 1
     print('RESULT: PASS -- all %d inlined macro(s) match the header' % checked)
     return 0

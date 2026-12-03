@@ -9,11 +9,18 @@
 #
 # A gate that only checked names would be vacuous: the whole value is in the
 # fields, which is where a caller's layout assumptions live.
+#
+# The docs tree is walked recursively.  An earlier version used
+# os.listdir(docs), which only ever saw docs/README.en.md: the 16 struct
+# declarations under docs/api/ were never compared, and the gate still printed
+# PASS with "checked: 0".  A zero-item run is now a failure, so a future move
+# of the docs cannot silently switch this gate off again.
 import io, os, re, sys
 
 ROOT = '/mnt/f/AEAD'
 HDR = os.path.join(ROOT, 'include/aead')
 DOCS = os.path.join(ROOT, 'docs')
+MIN_STRUCTS = 1
 
 def strip_comments(t):
     return re.sub(r'/\*.*?\*/', '', t, flags=re.S)
@@ -39,6 +46,9 @@ def struct_decls(blk):
 
 
 hdr = {}
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -48,10 +58,12 @@ for fn in sorted(os.listdir(HDR)):
         hdr[m.group(3)] = fields_of(m.group(2))
 
 pairs = []
-for fn in sorted(os.listdir(DOCS)):
-    if fn.endswith('.en.md'):
-        pairs.append((os.path.join(DOCS, fn),
-                      os.path.join(DOCS, fn[:-6] + '.zh.md')))
+for dirpath, _dirs, files in os.walk(DOCS):
+    for fn in sorted(files):
+        if fn.endswith('.en.md'):
+            en = os.path.join(dirpath, fn)
+            pairs.append((en, os.path.join(dirpath, fn[:-6] + '.zh.md')))
+pairs.sort()
 
 missing = []
 field_diffs = []
@@ -93,11 +105,11 @@ for rel, a, b in asym:
     print('    en: %s' % a)
     print('    zh: %s' % b)
 
-bad = missing or field_diffs or asym
+bad = missing or field_diffs or asym or checked < MIN_STRUCTS
 print()
 if bad:
-    print('RESULT: FAIL -- %d missing, %d field, %d asymmetric'
-          % (len(missing), len(field_diffs), len(asym)))
+    print('RESULT: FAIL -- %d missing, %d field, %d asymmetric, %d checked'
+          % (len(missing), len(field_diffs), len(asym), checked))
     sys.exit(1)
 print('RESULT: PASS -- %d struct declaration(s) match the headers, en/zh identical'
       % checked)

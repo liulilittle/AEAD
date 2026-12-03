@@ -160,15 +160,32 @@ int aead_arm_sve_available(void);
 int aead_arm_sve2_available(void);
 
 /*
- * SVE2 ChaCha20 (sve2_kernels.c).  Same contract as the NEON kernel but the
- * key and nonce are pre-split into little-endian 32-bit words, and `counter`
- * is the block counter of the first 64-byte block this call produces.
+ * ChaCha20 reference entry in the SVE2 translation unit (sve2_kernels.c).
+ *
+ * This is the SCALAR reference, not a vectorised kernel: it runs
+ * chacha20_block_core() block by block on uint32_t and executes no SVE
+ * instruction (the name is historical -- the file is compiled with
+ * -march=armv8.2-a+sve2).  It is deliberately NOT wired into aead_neon_ops:
+ * a scalar routine cannot beat the 4-way NEON kernel, so dispatching to it
+ * would only select a slower path.  It exists as a differential reference for
+ * the NEON kernel and is exercised directly by tests/arm.
+ *
+ * Contract: key and nonce are pre-split into little-endian 32-bit words, and
+ * `counter` is the block counter of the first 64-byte block this call
+ * produces.
  */
 void aead_arm_sve2_chacha20(uint8_t *out, const uint8_t *in, size_t len,
                             const uint32_t key[8], const uint32_t nonce[3],
                             uint32_t counter);
 
-/* One SVE block group in bytes: svcntw() * 64. */
+/*
+ * The SVE vector width expressed in 64-byte block units: svcntw() * 64.
+ *
+ * This is NOT a grouping unit of aead_arm_sve2_chacha20(): that kernel is the
+ * scalar reference (see its definition) and has no group structure at all.  The
+ * function reports a property of the CPU, not of the kernel, and nothing in the
+ * library uses it.
+ */
 size_t aead_arm_sve2_chacha20_group_bytes(void);
 
 /*

@@ -238,10 +238,14 @@ if ($testSources.Count -eq 0) { Fail 'no test sources found' }
 # /permissive- is a C++ switch: it is deliberately absent from this C-only set.
 $cFlags = @('/nologo', '/W4', '/WX', '/std:c11', '/Zc:preprocessor')
 
+# /MDd is required alongside /D_DEBUG: the C++ standard library switches to its
+# checked allocators when _DEBUG is defined, and those reference _CrtDbgReport,
+# which only the debug CRT (ucrtd/msvcprtd) provides.  Linking a /D_DEBUG object
+# against the release CRT fails with LNK2019 on that symbol.
 $optFlags = if ($Config -eq 'Debug') {
-    @('/Od', '/Zi', '/RTC1', '/D_DEBUG', '/D_CRT_SECURE_NO_WARNINGS')
+    @('/Od', '/Zi', '/RTC1', '/MDd', '/D_DEBUG', '/D_CRT_SECURE_NO_WARNINGS')
 } else {
-    @('/O2', '/DNDEBUG', '/D_CRT_SECURE_NO_WARNINGS')
+    @('/O2', '/MD', '/DNDEBUG', '/D_CRT_SECURE_NO_WARNINGS')
 }
 
 # The library sources need the private headers under src/, and the algorithm

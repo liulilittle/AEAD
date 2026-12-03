@@ -60,19 +60,22 @@ static uint32_t aead_blake2s_rotr(uint32_t x, unsigned n)
     } while (0)
 
 /*
- * Fully unrolled BLAKE2b compression.  The message words are addressed with
- * compile-time offsets directly from the block, so a round has no dependent
- * table lookup and no 16-word temporary on the stack; the compiler can fold
- * the loads into the two ADDs of each G.  The chaining state stays in locals
- * across all blocks of a bulk call.
+ * Fully unrolled BLAKE2b compression.  The message words live in sixteen
+ * register-resident locals (w0..w15) addressed through the AEAD_B2B_W macro,
+ * so a round has no stack-temporary array, no per-word stack store, and no
+ * dependent table lookup; each G folds its two message loads straight into
+ * the ADDs.  The chaining state stays in locals across all blocks of a bulk
+ * call.
  */
+#define AEAD_B2B_W(n) w##n
+
 #define AEAD_B2B_G_M(a, b, c, d, sx, sy)                                  \
     do {                                                                  \
-        (a) = (a) + (b) + aead_load_le64(block + 8u * (sx));              \
+        (a) = (a) + (b) + AEAD_B2B_W(sx);                                 \
         (d) = aead_blake2b_rotr((d) ^ (a), 32u);                          \
         (c) = (c) + (d);                                                  \
         (b) = aead_blake2b_rotr((b) ^ (c), 24u);                          \
-        (a) = (a) + (b) + aead_load_le64(block + 8u * (sy));              \
+        (a) = (a) + (b) + AEAD_B2B_W(sy);                                 \
         (d) = aead_blake2b_rotr((d) ^ (a), 16u);                          \
         (c) = (c) + (d);                                                  \
         (b) = aead_blake2b_rotr((b) ^ (c), 63u);                          \
@@ -107,6 +110,22 @@ static void aead_blake2b_blocks(uint64_t h[8], const uint8_t *data,
 
     for (b = 0u; b < nblocks; b++) {
         const uint8_t *block = data + 128u * b;
+        uint64_t w0 = aead_load_le64(block + 0u * 8u);
+        uint64_t w1 = aead_load_le64(block + 1u * 8u);
+        uint64_t w2 = aead_load_le64(block + 2u * 8u);
+        uint64_t w3 = aead_load_le64(block + 3u * 8u);
+        uint64_t w4 = aead_load_le64(block + 4u * 8u);
+        uint64_t w5 = aead_load_le64(block + 5u * 8u);
+        uint64_t w6 = aead_load_le64(block + 6u * 8u);
+        uint64_t w7 = aead_load_le64(block + 7u * 8u);
+        uint64_t w8 = aead_load_le64(block + 8u * 8u);
+        uint64_t w9 = aead_load_le64(block + 9u * 8u);
+        uint64_t w10 = aead_load_le64(block + 10u * 8u);
+        uint64_t w11 = aead_load_le64(block + 11u * 8u);
+        uint64_t w12 = aead_load_le64(block + 12u * 8u);
+        uint64_t w13 = aead_load_le64(block + 13u * 8u);
+        uint64_t w14 = aead_load_le64(block + 14u * 8u);
+        uint64_t w15 = aead_load_le64(block + 15u * 8u);
         uint64_t v0 = h0;
         uint64_t v1 = h1;
         uint64_t v2 = h2;

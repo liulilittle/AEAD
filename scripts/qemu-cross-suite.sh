@@ -7,7 +7,8 @@
 # scripts/build-all.sh cross-builds aarch64 and runs its tests, and
 # scripts/build-s390x-endian.sh runs every s390x test binary under qemu-s390x.
 # The remaining targets -- riscv64, loongarch64, ppc64le, mips64 -- were only
-# ever *built* (scripts/maincross.sh), so their ISA-dispatched kernels had never
+# ever *built* (scripts/rebuild-known-trees.sh), so their ISA-dispatched
+# kernels had never
 # been executed anywhere: a wrong word size, a wrong big-endian byte order, a
 # broken LSX/MSA/VSX/Zkn path or a mis-gated dispatch could not fail any test.
 # This script closes that hole for any tree that already has an emulator wired

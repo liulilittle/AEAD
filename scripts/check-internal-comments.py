@@ -85,4 +85,7 @@ if uncovered:
     print('RESULT: FAIL -- %d internal function(s) have no comment' % len(uncovered))
     sys.exit(1)
 print()
+if total == 0:
+    print('RESULT: FAIL -- zero internal inline functions scanned; the scan is not working')
+    sys.exit(1)
 print('RESULT: PASS -- every internal inline function has a comment')

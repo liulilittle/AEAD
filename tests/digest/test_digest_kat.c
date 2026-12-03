@@ -245,6 +245,23 @@ AEAD_TEST(digest_million_a)
     AEAD_CHECK(aead_digest(AEAD_DIGEST_SHA1, buf, sizeof(million), out,
                            sizeof(out), &n) == AEAD_OK);
     AEAD_CHECK(n == 20u);
+    /*
+     * FIPS 180-2 / the classic "one million a" vector.  Without this the SHA-1
+     * branch asserted only the OUTPUT LENGTH, and this is the only SHA-1 case
+     * long enough to reach the bulk path: aead_md_blocks() runs only when
+     * len >= block (64), so every other SHA-1 vector here (max 56 bytes) is
+     * absorbed through the buffered path and never calls
+     * aead_sha1_ce_blocks().  Poisoning that kernel therefore left the whole
+     * suite green (process W745 H1b).
+     */
+    {
+        static const char *hex =
+            "34aa973cd4c4daa4f61eeb2bdbad27316534016f";
+        uint8_t want[20];
+        size_t wl = 0u;
+        AEAD_CHECK(aead_hex_decode(hex, want, sizeof(want), &wl) == 0);
+        AEAD_CHECK_EQ_MEM(out, want, 20u);
+    }
     AEAD_CHECK(aead_digest(AEAD_DIGEST_SHA256, buf, sizeof(million), out,
                            sizeof(out), &n) == AEAD_OK);
     {
@@ -313,6 +330,60 @@ AEAD_TEST(digest_metadata)
     AEAD_CHECK(strcmp(aead_digest_name(AEAD_DIGEST_SHA256), "SHA-256") == 0);
     AEAD_CHECK(strcmp(aead_digest_name(AEAD_DIGEST_NONE), "none") == 0);
     AEAD_CHECK(strcmp(aead_digest_name(AEAD_DIGEST_COUNT), "unknown") == 0);
+
+    /*
+     * The doc now promises the full spelling list, so every one of them must
+     * be compared.  Before this, `aead_digest_name` was checked for 3 of its
+     * 19 table rows: a wrong literal in any of the other sixteen would have
+     * shipped silently, and two of them ("SM3", "Ascon-Hash256") were not even
+     * listed in the doc although the table returns them -- the doc and the
+     * implementation were maintained independently and had already diverged.
+     */
+    {
+        static const struct {
+            aead_digest_alg alg;
+            const char *name;
+        } kn[] = {
+            { AEAD_DIGEST_NONE,         "none" },
+            { AEAD_DIGEST_MD5,          "MD5" },
+            { AEAD_DIGEST_SHA1,         "SHA-1" },
+            { AEAD_DIGEST_SHA224,       "SHA-224" },
+            { AEAD_DIGEST_SHA256,       "SHA-256" },
+            { AEAD_DIGEST_SHA384,       "SHA-384" },
+            { AEAD_DIGEST_SHA512,       "SHA-512" },
+            { AEAD_DIGEST_SHA512_224,   "SHA-512/224" },
+            { AEAD_DIGEST_SHA512_256,   "SHA-512/256" },
+            { AEAD_DIGEST_SHA3_224,     "SHA3-224" },
+            { AEAD_DIGEST_SHA3_256,     "SHA3-256" },
+            { AEAD_DIGEST_SHA3_384,     "SHA3-384" },
+            { AEAD_DIGEST_SHA3_512,     "SHA3-512" },
+            { AEAD_DIGEST_SHAKE128,     "SHAKE128" },
+            { AEAD_DIGEST_SHAKE256,     "SHAKE256" },
+            { AEAD_DIGEST_BLAKE2B,      "BLAKE2b" },
+            { AEAD_DIGEST_BLAKE2S,      "BLAKE2s" },
+            { AEAD_DIGEST_SM3,          "SM3" },
+            { AEAD_DIGEST_ASCON_HASH256, "Ascon-Hash256" }
+        };
+        size_t k;
+
+        /* Every real algorithm id must appear above: count and distinctness
+         * together make a forgotten row impossible to miss. */
+        AEAD_CHECK_EQ_U64((uint64_t)(sizeof(kn) / sizeof(kn[0])),
+                          (uint64_t)AEAD_DIGEST_COUNT);
+
+        for (k = 0u; k < sizeof(kn) / sizeof(kn[0]); k++) {
+            size_t m;
+
+            AEAD_CHECK_EQ_U64((uint64_t)kn[k].alg, (uint64_t)k);
+            AEAD_CHECK_MSG(strcmp(aead_digest_name(kn[k].alg),
+                                  kn[k].name) == 0, kn[k].name);
+            for (m = k + 1u; m < sizeof(kn) / sizeof(kn[0]); m++) {
+                AEAD_CHECK_MSG(strcmp(aead_digest_name(kn[k].alg),
+                                      aead_digest_name(kn[m].alg)) != 0,
+                               kn[k].name);
+            }
+        }
+    }
     AEAD_CHECK(aead_digest_is_legacy(AEAD_DIGEST_MD5) != 0);
     AEAD_CHECK(aead_digest_is_legacy(AEAD_DIGEST_SHA1) != 0);
     AEAD_CHECK(aead_digest_is_legacy(AEAD_DIGEST_SHA256) == 0);

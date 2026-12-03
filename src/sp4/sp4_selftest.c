@@ -203,6 +203,78 @@ static int sp4_check_chacha(const aead_backend_ops *ops)
     return memcmp(out, sp4_chacha_ks, sizeof(out)) == 0;
 }
 
+static int sp4_check_ghash(const aead_backend_ops *ops)
+{
+    static const uint8_t h[16] = {
+        0x66, 0xe9, 0x4b, 0xd4, 0xef, 0x8a, 0x2c, 0x3b,
+        0x88, 0x4c, 0xfa, 0x59, 0xca, 0x34, 0x2b, 0x2e
+    };
+    static const uint8_t data[16] = {
+        0x03, 0x88, 0xda, 0xce, 0x60, 0xb6, 0xa3, 0x92,
+        0xf3, 0x28, 0xc7, 0xb5, 0xa1, 0x82, 0x1d, 0x4f
+    };
+    uint8_t got[16];
+    uint8_t ref[16];
+
+    memset(got, 0, sizeof(got));
+    ops->ghash(got, h, data, sizeof(data));
+    memset(ref, 0, sizeof(ref));
+    aead_ghash_soft(ref, h, data, sizeof(data));
+    return memcmp(got, ref, sizeof(got)) == 0;
+}
+
+static int sp4_check_poly1305(const aead_backend_ops *ops)
+{
+    static const uint8_t key[32] = {
+        0x85, 0xd6, 0xbe, 0x78, 0x57, 0x55, 0x6d, 0x33,
+        0x7f, 0x44, 0x52, 0xfe, 0x42, 0xd5, 0x06, 0xa8,
+        0x01, 0x03, 0x80, 0x8a, 0xfb, 0x0d, 0xb2, 0xfd,
+        0x4a, 0xbf, 0xf6, 0xaf, 0x41, 0x49, 0xf5, 0x1b
+    };
+    static const uint8_t msg[16] = {
+        0x43, 0x72, 0x79, 0x70, 0x74, 0x6f, 0x67, 0x72,
+        0x61, 0x70, 0x68, 0x69, 0x63, 0x20, 0x46, 0x6f
+    };
+    uint8_t got[16];
+    uint8_t ref[16];
+
+    ops->poly1305(got, key, msg, sizeof(msg));
+    aead_poly1305_soft(ref, key, msg, sizeof(msg));
+    return memcmp(got, ref, sizeof(got)) == 0;
+}
+
+/* SM4: slots 5/6/7 of every SP4 table publish the portable SM4 kernels.  They
+ * are real function pointers, not NULL, so a table that wires them up in the
+ * wrong order (or to the wrong kernel) still passes every AES check above.
+ * The absolute vector is GB/T 32907-2016 Appendix A.1; the two directions are
+ * pinned separately because the failure mode here is exactly a swap. */
+static int sp4_check_sm4(const aead_backend_ops *ops)
+{
+    static const uint8_t key[16] = {
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+        0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10
+    };
+    static const uint8_t pt[16] = {
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+        0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10
+    };
+    static const uint8_t ct[16] = {
+        0x68, 0x1e, 0xdf, 0x34, 0xd2, 0x06, 0x96, 0x5e,
+        0x86, 0xb3, 0xe9, 0x4f, 0x53, 0x6e, 0x42, 0x46
+    };
+    uint8_t rk[AEAD_SM4_RK_BYTES];
+    uint8_t got[16];
+
+    aead_sm4_expand_key(rk, key);
+
+    ops->sm4_encrypt_block(got, pt, rk);
+    if (memcmp(got, ct, 16u) != 0) {
+        return 0;
+    }
+    ops->sm4_decrypt_block(got, ct, rk);
+    return memcmp(got, pt, 16u) == 0;
+}
+
 /* ------------------------------------------------------------------ */
 /* Entry point                                                         */
 /* ------------------------------------------------------------------ */
@@ -285,6 +357,20 @@ aead_status aead_sp4_selftest(aead_backend backend)
     }
 
     if (ops->chacha20_xor != NULL && !sp4_check_chacha(ops)) {
+        return AEAD_ERR_INTERNAL;
+    }
+
+    if (ops->ghash != NULL && !sp4_check_ghash(ops)) {
+        return AEAD_ERR_INTERNAL;
+    }
+
+    if (ops->poly1305 != NULL && !sp4_check_poly1305(ops)) {
+        return AEAD_ERR_INTERNAL;
+    }
+
+    /* SM4 slots are always non-NULL in the SP4 tables (they publish the
+     * portable kernels), so this check is unconditional. */
+    if (!sp4_check_sm4(ops)) {
         return AEAD_ERR_INTERNAL;
     }
 

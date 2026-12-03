@@ -12,8 +12,8 @@
  * page lists only AES, TDES and Skipjack, and the ACVP-Server
  * gen-val/json-files tree has no CAMELLIA directory (checked 2026-10-22).  The
  * gap is covered by the NTT set above plus a 600-case OpenSSL EVP differential
- * run in tests/soft/camellia_openssl_diff.c (built separately, not part of this
- * unit test, because it needs libcrypto).
+ * run in tests/oracle/verify_kats.c (built separately, not part of this unit
+ * test, because it needs libcrypto).
  *
  * What is exercised here:
  *   - every KAT vector, in both directions

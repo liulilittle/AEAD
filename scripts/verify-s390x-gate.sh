@@ -102,7 +102,7 @@ for d in core soft modes aead; do
     [ -d "${ROOT_DIR}/src/${d}" ] && cp -a "${ROOT_DIR}/src/${d}" "${COPY}/src/"
 done
 cp -a "${ROOT_DIR}/include/." "${COPY}/include/"
-for d in harness soft modes aead api smoke selftest; do
+for d in harness soft modes aead api smoke selftest digest; do
     [ -d "${ROOT_DIR}/tests/${d}" ] && cp -a "${ROOT_DIR}/tests/${d}" "${COPY}/tests/"
 done
 if [ -d "${ROOT_DIR}/tests/vectors" ]; then

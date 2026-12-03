@@ -107,26 +107,40 @@ if [ -f "$MSVC_LIB" ]; then
     echo
     echo "=== building the probe with MSVC (same architecture, different compiler) ==="
     if command -v cmd.exe > /dev/null 2>&1; then
-        cmd.exe /c "tests\\cross_arch_identity\\build-msvc-probe.bat" > "$MSVC_OUT" 2>&1
-        # The batch file echoes cl.exe progress; keep only the digest lines.
-        # MSVC writes CRLF, so `$` would not match; strip the CR first and keep
-        # only the "name <16 hex digits>" digest lines.
-        tr -d '\r' < "$MSVC_OUT" \
-            | grep -E '^[a-z_0-9]+ +[0-9a-f]{16}$' > "$TMP/out_msvc_clean.txt" \
-            2>/dev/null || true
-        if [ -s "$TMP/out_msvc_clean.txt" ]; then
-            mv "$TMP/out_msvc_clean.txt" "$MSVC_OUT"
-            if diff <(tr -d '\r' < "$TMP/out_x86.txt") <(tr -d '\r' < "$MSVC_OUT") \
-                    > /dev/null 2>&1; then
-                printf '  %-24s IDENTICAL\n' "msvc-x64"
+        # Capture the batch's own exit status.  Reading only "did it print digest
+        # lines" conflated three different states: a probe that failed to compile
+        # (build-msvc-probe.bat exits non-zero after echoing COMPILE FAILED), a
+        # probe that ran and printed nothing, and a genuine mismatch.  The first
+        # one was reported as SKIPPED while the gate still said RESULT: PASS, so a
+        # broken MSVC comparison passed silently.
+        bat_rc=0
+        cmd.exe /c "tests\\cross_arch_identity\\build-msvc-probe.bat" > "$MSVC_OUT" 2>&1 || bat_rc=$?
+        if [ "$bat_rc" -ne 0 ]; then
+            printf '  %-24s FAILED (probe exited %s)\n' "msvc-x64" "$bat_rc"
+            tr -d '\r' < "$MSVC_OUT" | grep -iE 'error|failed|not found|missing' | head -5
+            fail=$((fail+1))
+        else
+            # The batch file echoes cl.exe progress; keep only the digest lines.
+            # MSVC writes CRLF, so `$` would not match; strip the CR first and keep
+            # only the "name <16 hex digits>" digest lines.
+            tr -d '\r' < "$MSVC_OUT" \
+                | grep -E '^[a-z_0-9]+ +[0-9a-f]{16}$' > "$TMP/out_msvc_clean.txt" \
+                2>/dev/null || true
+            if [ -s "$TMP/out_msvc_clean.txt" ]; then
+                mv "$TMP/out_msvc_clean.txt" "$MSVC_OUT"
+                if diff <(tr -d '\r' < "$TMP/out_x86.txt") <(tr -d '\r' < "$MSVC_OUT") \
+                        > /dev/null 2>&1; then
+                    printf '  %-24s IDENTICAL\n' "msvc-x64"
+                else
+                    printf '  %-24s DIFFERS\n' "msvc-x64"
+                    diff <(tr -d '\r' < "$TMP/out_x86.txt") <(tr -d '\r' < "$MSVC_OUT") \
+                        | head -20
+                    fail=$((fail+1))
+                fi
             else
-                printf '  %-24s DIFFERS\n' "msvc-x64"
-                diff <(tr -d '\r' < "$TMP/out_x86.txt") <(tr -d '\r' < "$MSVC_OUT") \
-                    | head -20
+                printf '  %-24s FAILED (probe exited 0 but printed no digests)\n' "msvc-x64"
                 fail=$((fail+1))
             fi
-        else
-            echo "  msvc-x64                SKIPPED (probe build produced no output)"
         fi
     else
         echo "  msvc-x64                SKIPPED (cmd.exe not available)"

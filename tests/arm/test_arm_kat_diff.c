@@ -334,3 +334,88 @@ AEAD_TEST(arm_kat_diff_sm4)
     printf("  SM4 vectors compared: %d\n", checked);
     AEAD_CHECK(checked > 0);
 }
+
+/*
+ * Bulk differential: the published GCM vectors are at most 64 bytes long, and
+ * aead_gcm_fused_fn is only invoked for lengths that are a multiple of 512
+ * (aead_gcm.c: fused_len = nbytes & ~511u).  The KAT loops above therefore can
+ * never reach aead_gcm_ce_fused(): poisoning that kernel leaves every one of
+ * them GREEN.  This test supplies the missing sizes and compares NEON against
+ * SOFT byte for byte, which is what makes the fused kernel observable at all.
+ */
+AEAD_TEST(arm_kat_diff_gcm_bulk)
+{
+    static const size_t sizes[] = {
+        512u, 513u, 1023u, 1024u, 1025u, 4096u, 4097u, 8192u, 16384u, 16385u
+    };
+    enum { kN = (int)(sizeof(sizes) / sizeof(sizes[0])) };
+    uint8_t key[32];
+    uint8_t nonce[12];
+    uint8_t aad[32];
+    uint8_t pt[16385];
+    uint8_t out_n[16385];
+    uint8_t out_s[16385];
+    uint8_t tag_n[16];
+    uint8_t tag_s[16];
+    aead_key kn;
+    aead_key ks;
+    size_t i;
+    int checked = 0;
+
+    if (forced_somewhere()) {
+        printf("  AEAD_FORCE_BACKEND set; skipping the two-latch differential\n");
+        return;
+    }
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(0x40u + i);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(0xA0u + i);
+    }
+    for (i = 0u; i < sizeof(aad); i++) {
+        aad[i] = (uint8_t)(0x10u + i);
+    }
+    for (i = 0u; i < sizeof(pt); i++) {
+        pt[i] = (uint8_t)(i * 31u + 7u);
+    }
+
+    if (aead_key_init_ex(&kn, AEAD_CIPHER_AES_256, key, 32u,
+                         AEAD_BACKEND_NEON) != AEAD_OK ||
+        aead_key_init_ex(&ks, AEAD_CIPHER_AES_256, key, 32u,
+                         AEAD_BACKEND_SOFT) != AEAD_OK) {
+        AEAD_CHECK(0);
+        return;
+    }
+
+    for (i = 0u; i < (size_t)kN; i++) {
+        size_t n = sizes[i];
+
+        AEAD_CHECK_MSG(aead_gcm_seal(&kn, nonce, sizeof(nonce), aad,
+                                     sizeof(aad), pt, n, out_n, sizeof(out_n),
+                                     tag_n, sizeof(tag_n)) == AEAD_OK,
+                       "NEON seal failed");
+        AEAD_CHECK_MSG(aead_gcm_seal(&ks, nonce, sizeof(nonce), aad,
+                                     sizeof(aad), pt, n, out_s, sizeof(out_s),
+                                     tag_s, sizeof(tag_s)) == AEAD_OK,
+                       "SOFT seal failed");
+        AEAD_CHECK_MSG(memcmp(out_n, out_s, n) == 0,
+                       "bulk GCM ciphertext differs from portable");
+        AEAD_CHECK_MSG(memcmp(tag_n, tag_s, sizeof(tag_n)) == 0,
+                       "bulk GCM tag differs from portable");
+
+        AEAD_CHECK_MSG(aead_gcm_open(&kn, nonce, sizeof(nonce), aad,
+                                     sizeof(aad), out_s, n, out_n,
+                                     sizeof(out_n), tag_s,
+                                     sizeof(tag_s)) == AEAD_OK,
+                       "NEON open failed");
+        AEAD_CHECK_MSG(memcmp(out_n, pt, n) == 0,
+                       "bulk GCM roundtrip mismatch");
+        checked++;
+    }
+
+    aead_key_clear(&kn);
+    aead_key_clear(&ks);
+    printf("  bulk GCM sizes compared: %d\n", checked);
+    AEAD_CHECK(checked == kN);
+}

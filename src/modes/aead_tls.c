@@ -60,8 +60,9 @@ const aead_tls_suite_info *aead_tls_suite_at(size_t index)
 /*
  * The table is sorted by id (the generator sorts), so a binary search is both
  * correct and O(log n).  Verifying the sort order is a test, not a comment:
- * tests/modes/test_tls_suites.c walks the table and asserts strict ascending
- * order, so a regeneration that breaks the invariant fails the build.
+ * tests/modes/test_tls_record.c walks the table and asserts strict
+ * ascending order, so a regeneration that breaks the invariant fails the
+ * build.
  */
 const aead_tls_suite_info *aead_tls_suite_find(uint16_t id)
 {

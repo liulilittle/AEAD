@@ -106,25 +106,25 @@ static void aead_ce_sha512_block(uint64_t s[8], const uint64_t W[80])
         /* T1_0 in t[1], T1_1 in t[0].
          * w = { g + K1 + W1, h + K0 + W0 }, x = { f, g }, y = { d, e } */
         vst1q_u64(t, vsha512hq_u64(
-            vld1q_u64((uint64_t[2]){
+            vld1q_u64(((uint64_t[2]){
                 g + aead_ce_sha512_k[2u * r + 1u] + W[2u * r + 1u],
-                h + aead_ce_sha512_k[2u * r]      + W[2u * r] }),
-            vld1q_u64((uint64_t[2]){ f, g }),
-            vld1q_u64((uint64_t[2]){ d, e })));
+                h + aead_ce_sha512_k[2u * r]      + W[2u * r] })),
+            vld1q_u64(((uint64_t[2]){ f, g })),
+            vld1q_u64(((uint64_t[2]){ d, e }))));
 
         ep = d + t[1];
 
         /* a' = T1_0 + S0(a) + Maj(a,b,c) */
         ap = vgetq_lane_u64(vsha512h2q_u64(
-            vld1q_u64((uint64_t[2]){ 0, t[1] }),
-            vld1q_u64((uint64_t[2]){ c, 0 }),
-            vld1q_u64((uint64_t[2]){ a, b })), 1);
+            vld1q_u64(((uint64_t[2]){ 0, t[1] })),
+            vld1q_u64(((uint64_t[2]){ c, 0 })),
+            vld1q_u64(((uint64_t[2]){ a, b }))), 1);
 
         /* a'' = T1_1 + S0(a') + Maj(a',a,b) */
         app = vgetq_lane_u64(vsha512h2q_u64(
-            vld1q_u64((uint64_t[2]){ 0, t[0] }),
-            vld1q_u64((uint64_t[2]){ b, 0 }),
-            vld1q_u64((uint64_t[2]){ ap, a })), 1);
+            vld1q_u64(((uint64_t[2]){ 0, t[0] })),
+            vld1q_u64(((uint64_t[2]){ b, 0 })),
+            vld1q_u64(((uint64_t[2]){ ap, a }))), 1);
 
         epp = c + t[0];
 

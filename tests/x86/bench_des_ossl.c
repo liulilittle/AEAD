@@ -2,7 +2,7 @@
  * bench_des_ossl.c -- same-process, interleaved A/B/B/A DES-EDE3 comparison
  * against OpenSSL 3.0.13 EVP.
  *
- * Methodology (`.opencode/measurement.md`):
+ * Methodology (`docs/performance.md`):
  *   - TSC only.  The core clock on this host drifts, so a cpb derived from a
  *     separately measured frequency ratio is not comparable.
  *   - Same process, interleaved A/B/B/A, median of 9 rounds, min/median/max.

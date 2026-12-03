@@ -95,6 +95,37 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
 {
     const __m128i mask = _mm_set_epi64x((long long)0x0c0d0e0f08090a0bULL,
                                         (long long)0x0405060700010203ULL);
+    const __m128i k0 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[0]);
+    const __m128i k1 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[4]);    const __m128i k2 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[8]);
+    const __m128i k3 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[12]);
+    const __m128i k4 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[16]);
+    const __m128i k5 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[20]);
+    const __m128i k6 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[24]);
+    const __m128i k7 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[28]);
+    const __m128i k8 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[32]);
+    const __m128i k9 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[36]);
+    const __m128i k10 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[40]);
+    const __m128i k11 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[44]);
+    const __m128i k12 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[48]);
+    const __m128i k13 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[52]);
+    const __m128i k14 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[56]);
+    const __m128i k15 = _mm_load_si128(
+        (const __m128i *)(const void *)&aead_shani_kpad[60]);
     __m128i abef = *abef_io;
     __m128i cdgh = *cdgh_io;
     const __m128i abef_save = abef;
@@ -117,31 +148,27 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
 
 
     /* Rounds 0-3 */
-    msg = _mm_add_epi32(m0,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[0]));
+    msg = _mm_add_epi32(m0, k0);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
 
     /* Rounds 4-7 */
-    msg = _mm_add_epi32(m1,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[4]));
+    msg = _mm_add_epi32(m1, k1);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
     m0 = _mm_sha256msg1_epu32(m0, m1);
 
     /* Rounds 8-11 */
-    msg = _mm_add_epi32(m2,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[8]));
+    msg = _mm_add_epi32(m2, k2);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
     m1 = _mm_sha256msg1_epu32(m1, m2);
 
     /* Rounds 12-15 */
-    msg = _mm_add_epi32(m3,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[12]));
+    msg = _mm_add_epi32(m3, k3);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -150,8 +177,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m2 = _mm_sha256msg1_epu32(m2, m3);
 
     /* Rounds 16-19 */
-    msg = _mm_add_epi32(m0,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[16]));
+    msg = _mm_add_epi32(m0, k4);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -160,8 +186,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m3 = _mm_sha256msg1_epu32(m3, m0);
 
     /* Rounds 20-23 */
-    msg = _mm_add_epi32(m1,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[20]));
+    msg = _mm_add_epi32(m1, k5);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -170,8 +195,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m0 = _mm_sha256msg1_epu32(m0, m1);
 
     /* Rounds 24-27 */
-    msg = _mm_add_epi32(m2,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[24]));
+    msg = _mm_add_epi32(m2, k6);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -180,8 +204,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m1 = _mm_sha256msg1_epu32(m1, m2);
 
     /* Rounds 28-31 */
-    msg = _mm_add_epi32(m3,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[28]));
+    msg = _mm_add_epi32(m3, k7);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -190,8 +213,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m2 = _mm_sha256msg1_epu32(m2, m3);
 
     /* Rounds 32-35 */
-    msg = _mm_add_epi32(m0,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[32]));
+    msg = _mm_add_epi32(m0, k8);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -200,8 +222,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m3 = _mm_sha256msg1_epu32(m3, m0);
 
     /* Rounds 36-39 */
-    msg = _mm_add_epi32(m1,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[36]));
+    msg = _mm_add_epi32(m1, k9);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -210,8 +231,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m0 = _mm_sha256msg1_epu32(m0, m1);
 
     /* Rounds 40-43 */
-    msg = _mm_add_epi32(m2,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[40]));
+    msg = _mm_add_epi32(m2, k10);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -220,8 +240,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m1 = _mm_sha256msg1_epu32(m1, m2);
 
     /* Rounds 44-47 */
-    msg = _mm_add_epi32(m3,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[44]));
+    msg = _mm_add_epi32(m3, k11);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -230,8 +249,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m2 = _mm_sha256msg1_epu32(m2, m3);
 
     /* Rounds 48-51 */
-    msg = _mm_add_epi32(m0,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[48]));
+    msg = _mm_add_epi32(m0, k12);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -240,8 +258,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m3 = _mm_sha256msg1_epu32(m3, m0);
 
     /* Rounds 52-55 */
-    msg = _mm_add_epi32(m1,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[52]));
+    msg = _mm_add_epi32(m1, k13);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -250,8 +267,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m0 = _mm_sha256msg1_epu32(m0, m1);
 
     /* Rounds 56-59 */
-    msg = _mm_add_epi32(m2,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[56]));
+    msg = _mm_add_epi32(m2, k14);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);
@@ -260,8 +276,7 @@ aead_sha256_shani_block(__m128i *abef_io, __m128i *cdgh_io,
     m1 = _mm_sha256msg1_epu32(m1, m2);
 
     /* Rounds 60-63 */
-    msg = _mm_add_epi32(m3,
-                       _mm_load_si128((const __m128i *)(const void *)&aead_shani_kpad[60]));
+    msg = _mm_add_epi32(m3, k15);
     cdgh = _mm_sha256rnds2_epu32(cdgh, abef, msg);
     msg = _mm_shuffle_epi32(msg, 0x0E);
     abef = _mm_sha256rnds2_epu32(abef, cdgh, msg);

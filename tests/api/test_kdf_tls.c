@@ -26,8 +26,9 @@
  *
  * No libcrypto is linked: the s390x gate builds every tests/api/test_*.c and
  * the cross sysroot ships none, so the OpenSSL comparison is baked into the
- * vectors.  The generator that produced this file is recorded in
- * docs/kdf-vectors.md.
+ * vectors.  The TLS 1.0/1.1 half comes from scripts/gen_tls10_vectors.py;
+ * every other group is transcribed from the `openssl kdf` invocations
+ * quoted above.
  */
 #include "hexio.h"
 #include "runner.h"
@@ -926,6 +927,29 @@ AEAD_TEST(kdf_contract_errors)
                == AEAD_ERR_NULL_PTR);
     AEAD_CHECK(aead_tls10_prf(buf, 32u, "x", NULL, 0u, NULL, 16u)
                == AEAD_ERR_NULL_PTR);
+
+    /*
+     * Split boundaries.  The contract says S1 and S2 are both
+     * ceil(secret_len / 2) bytes and an odd secret repeats its middle byte,
+     * so the split index is secret_len - half.  Lengths 1 and 3 are the cases
+     * where that arithmetic is easiest to get wrong: for 1 both halves cover
+     * the same byte, for 3 S2 starts one byte in.  A 32-bit build wraps
+     * `secret_len + 1` only near SIZE_MAX, which is unreachable with a real
+     * buffer, so these lengths are about the split rule, not about overflow.
+     * A zero-length output must be a no-op (documented), not an error.
+     */
+    {
+        static const uint8_t one[1] = { 0x01u };
+        static const uint8_t three[3] = { 0x01u, 0x02u, 0x03u };
+        static const uint8_t seed4[4] = { 0x02u, 0x02u, 0x02u, 0x02u };
+
+        AEAD_CHECK(aead_tls10_prf(one, 1u, "test", seed4, sizeof(seed4),
+                                  buf, 16u) == AEAD_OK);
+        AEAD_CHECK(aead_tls10_prf(three, 3u, "test", seed4, sizeof(seed4),
+                                  buf, 16u) == AEAD_OK);
+        AEAD_CHECK(aead_tls10_prf(one, 1u, "test", seed4, sizeof(seed4),
+                                  buf, 0u) == AEAD_OK);
+    }
 
     /* TLS 1.3 Expand-Label: label 1..249, context <= 255, output <= 65535. */
     AEAD_CHECK(aead_tls13_hkdf_expand_label(AEAD_DIGEST_SHA256, buf, 32u, "",

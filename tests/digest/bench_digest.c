@@ -1,7 +1,7 @@
 /*
  * bench_digest.c -- TSC cycles/byte for every digest, interleaved with OpenSSL.
  *
- * Measurement rules (.opencode/measurement.md):
+ * Measurement rules (docs/performance.md):
  *   - TSC cpb only; the TSC on this host is constant-rate.
  *   - Same process, alternating A/B/B/A, median of N (N >= 9).
  *   - 64 KiB buffer, so per-call setup is amortised.

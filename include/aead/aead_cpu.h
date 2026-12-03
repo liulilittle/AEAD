@@ -168,8 +168,9 @@ AEAD_API aead_status aead_backend_force_poison(void);
 /*
  * Runs `backend`'s built-in known-answer self-test.  Returns AEAD_OK when every
  * vector matches, AEAD_ERR_INTERNAL on a mismatch (broken CPU or miscompiled
- * backend), AEAD_ERR_BACKEND_UNAVAILABLE when the CPU cannot run it, and
- * AEAD_ERR_NOT_SUPPORTED when it is not compiled in.
+ * backend), AEAD_ERR_INVALID_ARG for AEAD_BACKEND_AUTO or an id outside the
+ * enum (there is nothing to test), AEAD_ERR_BACKEND_UNAVAILABLE when the CPU
+ * cannot run it, and AEAD_ERR_NOT_SUPPORTED when it is not compiled in.
  *
  * This is the only mechanism in either plan that lets a FIELD deployment prove
  * at startup that the accelerated path executes correctly, which is the exact

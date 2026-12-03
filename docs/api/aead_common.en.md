@@ -19,7 +19,7 @@ These ten invariants are **testable contract**, not implementation detail:
 
 | # | Statement |
 | --- | --- |
-| I1 | No allocation anywhere. Every context is a fixed published size. |
+| I1 | No allocation in the cryptographic core. Every context is a fixed published size. The optional transport layer (`src/net`, enabled by `AEAD_BUILD_ASIO`, not part of these headers) allocates its reactor objects and is outside this invariant. |
 | I2 | No pointer inside a public context; a context may be `memcpy`'d and used at the new address. |
 | I3 | Context sizes are identical on ILP32, LP64 and LLP64. |
 | I4 | No `restrict`; exact in-place (`out == in`) is supported; partial overlap is `AEAD_ERR_OVERLAP`. |

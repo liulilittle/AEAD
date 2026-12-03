@@ -5,7 +5,10 @@
  * CROSS_AUDIT_B_vs_A.md; the decision table is MERGE_PROPOSAL_B.md section 3.
  *
  * Design invariants (merged, testable):
- *   I1  No allocation anywhere.  Every context is a fixed published size.
+ *   I1  No allocation in the cryptographic core.  Every context is a fixed
+ *       published size.  The optional transport layer (src/net, built only
+ *       with AEAD_BUILD_ASIO and not part of these headers) does allocate its
+ *       reactor objects; that layer is not covered by this invariant.
  *   I2  No pointer inside a public context; a context may be memcpy'd and
  *       used at the new address.
  *   I3  Context sizes are identical on ILP32, LP64 and LLP64 (only uint8_t[N]

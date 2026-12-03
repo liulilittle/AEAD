@@ -638,6 +638,68 @@ AEAD_TEST(mldsa_deterministic_and_prehash)
     }
 }
 
+/* The randomised wrapper draws its own 32-byte seed; the only things it may be
+ * asserted to do are (a) produce a signature the matching verifier accepts,
+ * (b) actually randomise (two calls differ), and (c) stay in the pre-hash
+ * domain, i.e. not verify as a pure signature.  Anything stronger would pin an
+ * implementation detail the header does not promise. */
+AEAD_TEST(mldsa_hash_sign_randomised_wrapper)
+{
+    static uint8_t pk[MAX_PK];
+    static uint8_t sk[MAX_SK];
+    static uint8_t sig1[MAX_SIG];
+    static uint8_t sig2[MAX_SIG];
+    static uint8_t msg[64];
+    size_t len1 = 0u;
+    size_t len2 = 0u;
+    int i;
+
+    memset(msg, 0x3d, sizeof(msg));
+
+    for (i = 0; i < 3; i++) {
+        AEAD_CHECK(aead_pq_mldsa_keygen_derand(ALGS[i], kat_mldsa_44_det[0].xi,
+                                               pk, sizeof(pk), sk,
+                                               sizeof(sk)) == AEAD_OK);
+
+        AEAD_CHECK(aead_pq_mldsa_hash_sign(ALGS[i], sk, SK_SZ[i], msg,
+                                           sizeof(msg), NULL, 0u, sig1,
+                                           sizeof(sig1), &len1) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(len1, SIG_SZ[i]);
+        AEAD_CHECK(aead_pq_mldsa_hash_verify(ALGS[i], pk, PK_SZ[i], msg,
+                                             sizeof(msg), NULL, 0u, sig1,
+                                             len1) == AEAD_OK);
+        AEAD_CHECK(aead_pq_mldsa_verify(ALGS[i], pk, PK_SZ[i], msg,
+                                        sizeof(msg), NULL, 0u, sig1,
+                                        len1) == AEAD_ERR_AUTH_FAILED);
+
+        /* Hedged signing must not be deterministic across two calls. */
+        AEAD_CHECK(aead_pq_mldsa_hash_sign(ALGS[i], sk, SK_SZ[i], msg,
+                                           sizeof(msg), NULL, 0u, sig2,
+                                           sizeof(sig2), &len2) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(len2, SIG_SZ[i]);
+        AEAD_CHECK_MSG(memcmp(sig1, sig2, len1) != 0,
+                       "hash_sign produced identical signatures twice");
+        AEAD_CHECK(aead_pq_mldsa_hash_verify(ALGS[i], pk, PK_SZ[i], msg,
+                                             sizeof(msg), NULL, 0u, sig2,
+                                             len2) == AEAD_OK);
+
+        /* Signature buffer one byte short must be refused, and sig_len must
+         * not be written on the failure path. */
+        {
+            size_t short_len = 0x5a5a5a5au;
+
+            AEAD_CHECK(aead_pq_mldsa_hash_sign(ALGS[i], sk, SK_SZ[i], msg,
+                                               sizeof(msg), NULL, 0u, sig1,
+                                               SIG_SZ[i] - 1u,
+                                               &short_len)
+                       == AEAD_ERR_BUFFER_TOO_SMALL);
+            AEAD_CHECK_EQ_U64(short_len, 0x5a5a5a5au);
+        }
+
+        aead_secure_zero(sk, sizeof(sk));
+    }
+}
+
 /* The local SHA-2 used by HashML-DSA must agree with the public digest API. */
 AEAD_TEST(mldsa_internal_sha2_matches_digest_api)
 {

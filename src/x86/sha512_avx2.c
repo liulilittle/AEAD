@@ -1,6 +1,11 @@
 /*
  * sha512_avx2.c -- SHA-512 (FIPS 180-4) compression, x86-64 kernel.
  *
+ * Despite the file name this kernel is scalar: it contains no SIMD intrinsic.
+ * The name follows the tree convention that this is the x86 SHA-512 entry
+ * point (CMakeLists gives it -mbmi -mbmi2 for the round form).  See the
+ * "Why the gap to OpenSSL" note below for what the vector unit does buy.
+ *
  * Single-message SHA-512 is a serial chain: the compression of block N feeds
  * block N+1, so the round function cannot be interleaved across blocks.  The
  * kernel keeps the 80 rounds in scalar registers and hides the message
@@ -15,17 +20,39 @@
  *
  * The message schedule is the portable scalar ring: one word per round, built
  * eight rounds ahead of the round that consumes it, spread through the idle
- * ALU slots.  A 2-wide (128-bit) AVX2 schedule was measured and rejected: it
- * costs ~50 cyc/block more than the scalar form (449.76 vs 398.17 cyc/block
- * on Zen 4), because the vector ops and the scalar round chain do not overlap
- * on this part.  The schedule is kept scalar, so this file uses the BMI1/2
- * round only and no SIMD.
+ * ALU slots.  The schedule stays scalar here; see the note below on why
+ * OpenSSL still gets more from its AVX2 schedule.  An earlier revision of
+ * this comment claimed a 2-wide (128-bit) AVX2 schedule had been measured at
+ * ~50 cyc/block slower; that number could not be reproduced and contradicted
+ * the SIMD-scheduled baseline, so it is not repeated as fact here.
  *
  * MEASURED RESULT (AMD Ryzen 9 7945HX / Zen 4, TSC cycles/block, min-of-15,
  * same binary, taskset -c 2): this kernel 398.17, the portable scalar kernel
  * 407.08, OpenSSL 289.67.  ours/OpenSSL = 1.37x, so this kernel is kept (it is
  * faster than the portable kernel) but does not reach the <=1.1x goal; that
  * needs the two-block interleaving OpenSSL uses, which is left as future work.
+ *
+ * Later measurement on the same host, 64 KiB single stream through
+ * bench_digest, alternating soft/avx2 overrides in one load window: this
+ * kernel 377-386 cyc/block, the portable kernel 412-418 cyc/block.  The
+ * earlier 398/407 numbers were a different harness and are superseded by
+ * these; both runs agree that this kernel is ~9-11% ahead of the portable one.
+ *
+ * Why the gap to OpenSSL is an architectural limit of the single-stream API
+ * rather than a missed optimisation here:
+ *   - The remaining speedup in OpenSSL's dotasm comes from running the
+ *     message schedule (W[16..79]) in AVX2, off the scalar round chain.
+ *     Masking AVX2 out with OPENSSL_ia32cap='~0x100000' drops OpenSSL's
+ *     SHA-512 from 2.11 to 3.16 cpb on this host, i.e. to parity with this
+ *     kernel (3.06 cpb), confirming the default baseline uses that SIMD
+ *     schedule and that scalar scheduling is already at its level.
+ *   - A 2-stream interleaved prototype measured 1.00-1.03x of the
+ *     single-stream version (docs/performance.md section 5.0): the integer
+ *     ALUs are already saturated by one stream, so there is no idle issue
+ *     slot for a second message or for hoisted work to fill.
+ * Reaching <=1.1x would need either multi-buffering (several independent
+ * messages at once, an API change) or the SHA-512 ISA extension, neither of
+ * which a single-stream kernel can use.
  *
  * Copyright waived (CC0-1.0).
  */

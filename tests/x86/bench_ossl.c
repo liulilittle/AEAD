@@ -4,7 +4,7 @@
  *
  * This is a *measurement harness*, not part of the library: it is the only
  * place in the tree that links libcrypto, and it exists so the TSC cpb numbers
- * in the report are comparable under the rules in `.opencode/measurement.md`
+ * in the report are comparable under the rules in `docs/performance.md`
  * (same process, interleaved A/B/B/A, median of 9, 8 KiB and 64 KiB only).
  *
  * Build:

@@ -557,34 +557,60 @@ static int aead_cpu_supports(uint32_t features, aead_backend backend)
                (AEAD_CPU_NEON | AEAD_CPU_ARM_AES | AEAD_CPU_ARM_PMULL);
 
     case AEAD_BACKEND_RISCV64:
-        return (features & AEAD_CPU_RISCV_RVV) == AEAD_CPU_RISCV_RVV;
+        /*
+         * The SP4 RISC-V table publishes Zkne/Zknd (scalar crypto) kernels, not
+         * RVV kernels, so RVV is the wrong gate: a CPU with Zkn but without V
+         * would lose the accelerated path.  The Linux UAPI HWCAP only has
+         * single-letter ISA bits (I/M/A/F/D/C/B/V) and no bit for Zkn, so the
+         * extension cannot be detected there at all.  Availability is therefore
+         * the compiled table; riscv64.c probes Zkne/Zknd itself at first use
+         * (sigsetjmp + SIGILL) and falls back to the portable kernel when the
+         * instructions fault.  aead_backend_has_table() keeps compiled=0 and
+         * avail=1 from disagreeing on non-RISC-V builds.
+         */
+        return aead_backend_has_table(AEAD_BACKEND_RISCV64);
 
     case AEAD_BACKEND_PPC64LE:
         return (features & (AEAD_CPU_PPC_VSX | AEAD_CPU_PPC_CRYPTO)) ==
                (AEAD_CPU_PPC_VSX | AEAD_CPU_PPC_CRYPTO);
 
     case AEAD_BACKEND_S390X:
-        return (features & AEAD_CPU_S390X_VX) == AEAD_CPU_S390X_VX;
+        /*
+         * The SP4 s390x table publishes CPACF (KM/KMC/KMCTR) kernels, which are
+         * facility-17 instructions, not vector (VX) instructions.  VX is a
+         * separate facility: a zEC12-class machine has CPACF but no VX, and
+         * gating on VX would silently disable the accelerated path there.
+         * Linux's HWCAP_S390_VX also says nothing about CPACF.  Availability is
+         * therefore the compiled table; s390x.c probes CPACF itself at first
+         * use (sigsetjmp + SIGILL/SIGSEGV) and falls back to portable when the
+         * instruction faults.  aead_backend_has_table() keeps compiled=0 and
+         * avail=1 from disagreeing on non-s390x builds.
+         */
+        return aead_backend_has_table(AEAD_BACKEND_S390X);
 
     case AEAD_BACKEND_MIPS64:
         /*
-         * The SP4 MIPS64 table publishes portable (scalar interleaved) kernels,
-         * not MSA instructions, so it needs no runtime capability beyond being
-         * compiled for MIPS64.  qemu-mips64 does not report HWCAP_MIPS_MSA even
-         * when MSA executes, so gating on the bit would make the table
-         * permanently unavailable under the emulator.  A future MSA kernel
-         * would add the bit to this mask.
-         *
-         * The only requirement is therefore that the table is compiled for this
-         * target.  aead_backend_has_table() is the authoritative check: on a
-         * non-MIPS build the MIPS64 slot is NULL, so avail must be 0, not 1
-         * (otherwise compiled=0 and avail=1 disagree).
+         * The SP4 MIPS64 table publishes MSA AES kernels for the five AES
+         * slots and portable kernels for GHASH/ChaCha20/Poly1305.  MSA is
+         * gated inside mips64.c by a one-time result-checking probe, not here:
+         * on several MIPS64R2 cores (and on qemu's MIPS64R2-generic model) the
+         * MSA encoding does not raise SIGILL, it is silently ignored, so "does
+         * it fault" is not a usable test and neither is a HWCAP bit that qemu
+         * does not report.  Availability therefore follows the compiled table,
+         * exactly like RISCV64, S390X and LOONGARCH above.
          */
         return aead_backend_has_table(AEAD_BACKEND_MIPS64);
 
     case AEAD_BACKEND_LOONGARCH:
-        /* LSX is the baseline; LASX is a superset, so LSX alone is enough. */
-        return (features & AEAD_CPU_LOONG_LSX) == AEAD_CPU_LOONG_LSX;
+        /*
+         * The kernel in src/sp4/loongarch64.c uses LSX for its AES slots and
+         * falls back to portable kernels when LSX is absent: availability is
+         * decided by a one-time SIGILL probe inside that file, not here.  A
+         * HWCAP bit cannot replace it, because the probe also covers kernels
+         * that report LSX but fail the instruction.  Availability therefore
+         * follows the compiled table.
+         */
+        return aead_backend_has_table(AEAD_BACKEND_LOONGARCH);
 
     default:
         return 0;
@@ -688,7 +714,15 @@ static aead_status aead_parse_backend(const char *name, aead_backend *out)
             return AEAD_OK;
         }
     }
-    return AEAD_ERR_INVALID_ARG;
+    /*
+     * An unrecognised name is NOT_SUPPORTED, matching both published tables
+     * (docs/api/aead_cpu.en.md:168, .zh.md:166) and the sibling lookup
+     * aead_alg_find() (aead_init.c:313), which answers the same question the
+     * same way.  INVALID_ARG would say "your argument is malformed"; the
+     * argument is a well-formed string, it simply names nothing this build
+     * knows.  *out stays untouched on every failure path.
+     */
+    return AEAD_ERR_NOT_SUPPORTED;
 }
 
 /* ------------------------------------------------------------------ */
@@ -858,6 +892,18 @@ aead_status aead_backend_force(aead_backend backend)
 {
     if (aead_cpu_init() != AEAD_OK) {
         return AEAD_ERR_INTERNAL;
+    }
+    /*
+     * An id outside the enum is a programming error, not a hardware
+     * limitation.  The published tables (docs/api/aead_cpu.en.md:190,
+     * .zh.md:184) promise AEAD_ERR_INVALID_ARG here, and the distinction is
+     * actionable: BACKEND_UNAVAILABLE tells a caller "try another machine",
+     * which is useless advice for a value that is not a backend at all.
+     * Checked before the switch so every out-of-range id takes this arm, not
+     * the default arm's compiled/available question.
+     */
+    if ((unsigned)backend >= (unsigned)AEAD_BACKEND_COUNT) {
+        return AEAD_ERR_INVALID_ARG;
     }
     switch (backend) {
     case AEAD_BACKEND_AUTO:

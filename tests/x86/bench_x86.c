@@ -1,7 +1,7 @@
 /*
  * bench_x86.c -- TSC cycles/byte for every x86 backend against SOFT.
  *
- * Methodology (`.opencode/measurement.md`):
+ * Methodology (`docs/performance.md`):
  *   - TSC only.  The core clock on this host drifts between 2.9 and 4.2 GHz, so
  *     any "core cpb" derived from a separately measured ratio is an artefact.
  *   - Same process, interleaved A/B/B/A, median of 9 rounds, min/median/max.

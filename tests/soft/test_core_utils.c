@@ -96,6 +96,69 @@ AEAD_TEST(core_status_str_covers_every_code)
         AEAD_CHECK(strcmp(s, "unknown status") != 0);
     }
 
+    /*
+     * Every code must map to a DISTINCT string.
+     *
+     * The loop above only checks "non-empty and not the fallback", which is
+     * satisfied by a table that answers "error" for all twenty codes -- the
+     * diagnostic value of the function is exactly that a caller can tell the
+     * codes apart, so collapsing any two onto the same text is a regression
+     * this file previously could not see (process W723 M1: replacing
+     * AUTH_FAILED's text with "error" left all 15 tests green).
+     */
+    for (i = 0u; i < n; i++) {
+        size_t j;
+
+        for (j = i + 1u; j < n; j++) {
+            AEAD_CHECK_MSG(strcmp(aead_status_str(codes[i]),
+                                  aead_status_str(codes[j])) != 0,
+                           aead_status_str(codes[i]));
+        }
+    }
+
+    /*
+     * Pin the texts the documentation calls "stable English descriptions".
+     * They are part of the observable surface (callers log them and tests in
+     * tests/cxx compare against two of them), so a wording change is a
+     * deliberate act rather than something that can happen by accident.
+     */
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_OK), "ok") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_INVALID_ARG),
+                      "invalid argument") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_NULL_PTR), "null pointer") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_BUFFER_TOO_SMALL),
+                      "buffer too small") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_STATE), "invalid state") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_OVERLAP),
+                      "overlapping buffers") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_NOT_SUPPORTED),
+                      "not supported") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_BACKEND_UNAVAILABLE),
+                      "backend unavailable") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_KEY_LEN),
+                      "invalid key length") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_NONCE_LEN),
+                      "invalid nonce length") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_TAG_LEN),
+                      "invalid tag length") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_LENGTH_LIMIT),
+                      "length limit exceeded") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_INCOMPLETE_BLOCK),
+                      "incomplete block") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_DATA_UNIT_LEN),
+                      "invalid data unit length") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_COUNTER_EXHAUSTED),
+                      "counter exhausted") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_AUTH_FAILED),
+                      "authentication failed") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_INTERNAL), "internal error") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_CTX_CORRUPT),
+                      "context corrupt") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_ABI_MISMATCH),
+                      "abi mismatch") == 0);
+    AEAD_CHECK(strcmp(aead_status_str(AEAD_ERR_AD_COUNT),
+                      "too many ad components") == 0);
+
     /* The contract in the header says "unknown status" for anything else. */
     AEAD_CHECK(strcmp(aead_status_str((aead_status)-1000), "unknown status") == 0);
     AEAD_CHECK(strcmp(aead_status_str((aead_status)12345), "unknown status") == 0);
@@ -104,6 +167,113 @@ AEAD_TEST(core_status_str_covers_every_code)
     /* The numeric value must not leak into the string. */
     AEAD_CHECK(strstr(aead_status_str(AEAD_ERR_AUTH_FAILED), "15") == NULL);
     AEAD_CHECK(strstr(aead_status_str(AEAD_ERR_AUTH_FAILED), "-") == NULL);
+}
+
+/*
+ * Byte-order helpers and counter increments (aead_internal.h:154-216).
+ *
+ * These are the arithmetic core of GCM's J0 counter and CTR's keystream index.
+ * Nothing in any suite called them directly, so the carry return value -- the
+ * value that decides whether the HIGH word of a 64-bit counter is bumped --
+ * could be forced to 0 and every test still passed (process W728 M1/M2).  A
+ * missed carry silently repeats the low-word keystream, which is the one bug
+ * class this library exists to prevent.
+ */
+AEAD_TEST(core_byteorder_and_counters)
+{
+    uint8_t buf[16];
+    size_t i;
+
+    /* --- load/store round-trip, big endian --- */
+    for (i = 0u; i < sizeof(buf); i++) {
+        buf[i] = (uint8_t)(i + 1u);
+    }
+    AEAD_CHECK_EQ_U64(aead_load_be32(buf), 0x01020304u);
+    AEAD_CHECK_EQ_U64(aead_load_be64(buf), 0x0102030405060708ull);
+
+    aead_store_be32(buf, 0xAABBCCDDu);
+    AEAD_CHECK_EQ_U64(buf[0], 0xAAu);
+    AEAD_CHECK_EQ_U64(buf[1], 0xBBu);
+    AEAD_CHECK_EQ_U64(buf[2], 0xCCu);
+    AEAD_CHECK_EQ_U64(buf[3], 0xDDu);
+
+    aead_store_be64(buf, 0x1122334455667788ull);
+    AEAD_CHECK_EQ_U64(aead_load_be64(buf), 0x1122334455667788ull);
+    AEAD_CHECK_EQ_U64(buf[0], 0x11u);
+    AEAD_CHECK_EQ_U64(buf[7], 0x88u);
+
+    /* --- little endian --- */
+    aead_store_le32(buf, 0xAABBCCDDu);
+    AEAD_CHECK_EQ_U64(buf[0], 0xDDu);
+    AEAD_CHECK_EQ_U64(buf[3], 0xAAu);
+    AEAD_CHECK_EQ_U64(aead_load_le32(buf), 0xAABBCCDDu);
+
+    aead_store_le64(buf, 0x0102030405060708ull);
+    AEAD_CHECK_EQ_U64(buf[0], 0x08u);
+    AEAD_CHECK_EQ_U64(buf[7], 0x01u);
+    AEAD_CHECK_EQ_U64(aead_load_le64(buf), 0x0102030405060708ull);
+
+    /* --- aead_inc_be32: value and carry --- */
+    aead_store_be32(buf, 0x00000000u);
+    AEAD_CHECK_EQ_U64(aead_inc_be32(buf), 0);        /* 0 -> 1, no wrap */
+    AEAD_CHECK_EQ_U64(aead_load_be32(buf), 1u);
+
+    aead_store_be32(buf, 0x000000FEu);
+    AEAD_CHECK_EQ_U64(aead_inc_be32(buf), 0);        /* FE -> FF */
+    AEAD_CHECK_EQ_U64(aead_load_be32(buf), 0xFFu);
+
+    /* The wrap is the whole point: FF..FF -> 00..00 AND report 1. */
+    aead_store_be32(buf, 0xFFFFFFFFu);
+    AEAD_CHECK_EQ_U64(aead_inc_be32(buf), 1);
+    AEAD_CHECK_EQ_U64(aead_load_be32(buf), 0u);
+
+    /* --- aead_inc_be64: value and carry, including the two-word boundary --- */
+    aead_store_be64(buf, 0x0000000000000000ull);
+    AEAD_CHECK_EQ_U64(aead_inc_be64(buf), 0);
+    AEAD_CHECK_EQ_U64(aead_load_be64(buf), 1ull);
+
+    /* The end of the low 32-bit word must NOT be a 64-bit wrap. */
+    aead_store_be64(buf, 0x00000000FFFFFFFFull);
+    AEAD_CHECK_EQ_U64(aead_inc_be64(buf), 0);
+    AEAD_CHECK_EQ_U64(aead_load_be64(buf), 0x0000000100000000ull);
+
+    aead_store_be64(buf, 0xFFFFFFFFFFFFFFFFull);
+    AEAD_CHECK_EQ_U64(aead_inc_be64(buf), 1);
+    AEAD_CHECK_EQ_U64(aead_load_be64(buf), 0ull);
+}
+
+/*
+ * Constant-time predicates must return the right BOOLEAN across the whole
+ * input range, not merely at the sampled points.
+ */
+AEAD_TEST(core_ct_predicates_are_correct)
+{
+    uint32_t v;
+
+    AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(0u), 1u);
+    AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(1u), 0u);
+    AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(0x80000000u), 0u);
+    AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(0xFFFFFFFFu), 0u);
+
+    /* Every non-zero value in a spread of magnitudes must answer 0. */
+    for (v = 1u; v != 0u; v <<= 1) {
+        AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(v), 0u);
+        AEAD_CHECK_EQ_U64(aead_ct_is_zero_u32(~v), 0u);
+    }
+
+    /* aead_ct_eq_u8: 0xFF on equality, 0x00 otherwise, both directions. */
+    {
+        unsigned a;
+        unsigned b;
+
+        for (a = 0u; a < 256u; a++) {
+            for (b = 0u; b < 256u; b++) {
+                uint8_t want = (a == b) ? 0xFFu : 0x00u;
+
+                AEAD_CHECK_EQ_U64(aead_ct_eq_u8((uint8_t)a, (uint8_t)b), want);
+            }
+        }
+    }
 }
 
 AEAD_TEST(core_secure_zero)
@@ -278,11 +448,29 @@ AEAD_TEST(core_identity_tables)
     AEAD_CHECK(strcmp(aead_cipher_name(AEAD_CIPHER_CHACHA20), "ChaCha20") == 0);
     AEAD_CHECK(strcmp(aead_cipher_name(AEAD_CIPHER_NONE), "none") == 0);
     AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CFB128), "CFB128") == 0);
-    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_GCM_SIV), "GCM-SIV") == 0);
-    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CHACHA20_POLY1305),
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_GCM_SIV), "GCM-SIV") == 0);    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CHACHA20_POLY1305),
                       "ChaCha20-Poly1305") == 0);
     AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_XCHACHA20_POLY1305),
                       "XChaCha20-Poly1305") == 0);
+    /*
+     * The remaining spellings.  The list above covered 4 of the 16 mode ids,
+     * so a wrong literal in any of the other twelve was invisible: the
+     * "non-NULL / not fallback" loop earlier in this test accepts it.  These
+     * names are printed by callers and are the only thing that distinguishes
+     * one mode from another in a log.
+     */
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_NONE), "none") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_ECB), "ECB") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CBC), "CBC") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_OFB), "OFB") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CTR), "CTR") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_XTS), "XTS") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CMAC), "CMAC") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_GCM), "GCM") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_CCM), "CCM") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_EAX), "EAX") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_OCB), "OCB") == 0);
+    AEAD_CHECK(strcmp(aead_mode_name(AEAD_MODE_SIV), "SIV") == 0);
 }
 
 AEAD_TEST(core_cipher_sizes)
@@ -484,14 +672,27 @@ AEAD_TEST(core_key_clear)
 AEAD_TEST(core_backend_names_and_parse)
 {
     static const char *names[] = {
-        "auto", "soft", "aesni", "avx2", "vaes", "avx512", "gfni", "arm-ce"
+        "auto", "soft", "aesni", "avx2", "vaes", "avx512", "gfni", "arm-ce",
+        "riscv64", "ppc64le", "s390x", "mips64", "loongarch"
     };
     static const aead_backend ids[] = {
         AEAD_BACKEND_AUTO, AEAD_BACKEND_SOFT, AEAD_BACKEND_AESNI,
         AEAD_BACKEND_AVX2, AEAD_BACKEND_VAES, AEAD_BACKEND_AVX512,
-        AEAD_BACKEND_GFNI, AEAD_BACKEND_NEON
+        AEAD_BACKEND_GFNI, AEAD_BACKEND_NEON,
+        AEAD_BACKEND_RISCV64, AEAD_BACKEND_PPC64LE, AEAD_BACKEND_S390X,
+        AEAD_BACKEND_MIPS64, AEAD_BACKEND_LOONGARCH
     };
     size_t i;
+
+    /*
+     * Every id the enum reserves must round-trip name -> id.  The list used to
+     * stop at "arm-ce", so the five SP4 backends (ids 8..12) had no name
+     * coverage at all: a wrong spelling or a missing case in
+     * aead_backend_name() would have gone unnoticed, and a caller reading the
+     * name for a log line would have silently logged "unknown".
+     */
+    AEAD_CHECK_EQ_U64((uint64_t)(sizeof(names) / sizeof(names[0])),
+                      (uint64_t)AEAD_BACKEND_COUNT);
 
     for (i = 0u; i < sizeof(names) / sizeof(names[0]); i++) {
         aead_backend parsed = AEAD_BACKEND_AUTO;
@@ -500,6 +701,45 @@ AEAD_TEST(core_backend_names_and_parse)
         AEAD_CHECK(strcmp(aead_backend_name(ids[i]), names[i]) == 0);
         AEAD_CHECK_EQ_U64(aead_backend_from_name(names[i], &parsed), AEAD_OK);
         AEAD_CHECK_EQ_U64(parsed, ids[i]);
+    }
+
+    /*
+     * Distinct ids must have distinct names: a copy-paste in the switch would
+     * otherwise make two backends indistinguishable by the string the library
+     * prints and accepts.
+     */
+    for (i = 0u; i < sizeof(names) / sizeof(names[0]); i++) {
+        size_t j;
+
+        for (j = i + 1u; j < sizeof(names) / sizeof(names[0]); j++) {
+            AEAD_CHECK(strcmp(aead_backend_name(ids[i]),
+                              aead_backend_name(ids[j])) != 0);
+        }
+    }
+    /* No name is "unknown": that spelling is reserved for out-of-range ids. */
+    for (i = 0u; i < sizeof(names) / sizeof(names[0]); i++) {
+        AEAD_CHECK(strcmp(aead_backend_name(ids[i]), "unknown") != 0);
+    }
+
+    /* The documented aliases for the SP4 ids must resolve to their ids. */
+    {
+        static const char *alias[] = { "rvv", "riscv", "ppc", "vsx",
+                                       "kvx", "msa", "lsx", "lasx" };
+        static const aead_backend want[] = {
+            AEAD_BACKEND_RISCV64, AEAD_BACKEND_RISCV64,
+            AEAD_BACKEND_PPC64LE, AEAD_BACKEND_PPC64LE,
+            AEAD_BACKEND_S390X, AEAD_BACKEND_MIPS64,
+            AEAD_BACKEND_LOONGARCH, AEAD_BACKEND_LOONGARCH
+        };
+        size_t k;
+
+        for (k = 0u; k < sizeof(alias) / sizeof(alias[0]); k++) {
+            aead_backend parsed = AEAD_BACKEND_AUTO;
+
+            AEAD_CHECK_EQ_U64(aead_backend_from_name(alias[k], &parsed),
+                              AEAD_OK);
+            AEAD_CHECK_EQ_U64(parsed, want[k]);
+        }
     }
 
     /* case-insensitive, per the header */
@@ -519,10 +759,56 @@ AEAD_TEST(core_backend_names_and_parse)
     {
         aead_backend parsed = AEAD_BACKEND_AUTO;
 
+        /*
+         * An unrecognised NAME is the same class of answer as
+         * aead_alg_find() gives for an unknown algorithm (aead_init.c:313:
+         * AEAD_ERR_NOT_SUPPORTED), and it is what both published tables
+         * promise (docs/api/aead_cpu.en.md:168, .zh.md:166).  The old
+         * assertion here pinned AEAD_ERR_INVALID_ARG, which encoded the
+         * implementation's behaviour instead of the contract: a caller
+         * distinguishing "you passed a bad pointer" (NULL_PTR) from "that
+         * name does not exist" (NOT_SUPPORTED) was told the argument was
+         * malformed, when the argument was fine and only the string was
+         * unknown.
+         */
         AEAD_CHECK_EQ_U64(aead_backend_from_name("nope", &parsed),
-                          AEAD_ERR_INVALID_ARG);
+                          AEAD_ERR_NOT_SUPPORTED);
+        AEAD_CHECK_EQ_U64(aead_backend_from_name("", &parsed),
+                          AEAD_ERR_NOT_SUPPORTED);
+        AEAD_CHECK_EQ_U64(aead_backend_from_name("no such backend", &parsed),
+                          AEAD_ERR_NOT_SUPPORTED);
         AEAD_CHECK_EQ_U64(aead_backend_from_name(NULL, &parsed),
                           AEAD_ERR_NULL_PTR);
+        /*
+         * A failed parse must leave the output untouched.  The sentinel must
+         * be a value the implementation would NOT write on failure, otherwise
+         * the assertion cannot see the violation: seeding with
+         * AEAD_BACKEND_AUTO and having the implementation write AUTO on the
+         * error path is indistinguishable (mutant N3 passed until this was
+         * changed).  Seed with a value that a successful "nope" parse could
+         * never produce instead.
+         */
+        {
+            aead_backend held = AEAD_BACKEND_NEON;
+            int k = 0;
+
+            for (k = 0; k <= (int)AEAD_BACKEND_COUNT; k++) {
+                if ((aead_backend)k == AEAD_BACKEND_AUTO ||
+                    (aead_backend)k == AEAD_BACKEND_SOFT) {
+                    continue;
+                }
+                held = (aead_backend)k;
+            }
+            parsed = held;
+            AEAD_CHECK_EQ_U64(aead_backend_from_name("nope", &parsed),
+                              AEAD_ERR_NOT_SUPPORTED);
+            AEAD_CHECK_EQ_U64(parsed, held);
+            parsed = AEAD_BACKEND_SOFT;
+            AEAD_CHECK_EQ_U64(aead_backend_from_name("no such backend",
+                                                     &parsed),
+                              AEAD_ERR_NOT_SUPPORTED);
+            AEAD_CHECK_EQ_U64(parsed, AEAD_BACKEND_SOFT);
+        }
     }
 
     AEAD_CHECK(strcmp(aead_backend_name((aead_backend)99), "unknown") == 0);
@@ -595,6 +881,25 @@ AEAD_TEST(core_cpu_and_backend_selection)
         AEAD_CHECK_EQ_U64(aead_backend_force(AEAD_BACKEND_AUTO), AEAD_OK);
     }
 
+    /*
+     * An id outside the enum is a PROGRAMMING ERROR, not a hardware
+     * limitation.  Both published tables (docs/api/aead_cpu.en.md:190 and
+     * .zh.md:184) promise AEAD_ERR_INVALID_ARG for an out-of-range id, and
+     * the distinction matters to a caller: BACKEND_UNAVAILABLE says "try
+     * another machine", which is nonsense advice for a value that is not a
+     * backend at all.  Before this assertion the implementation returned
+     * BACKEND_UNAVAILABLE for every such id, because the switch's default
+     * arm only asked "is it compiled and available".
+     */
+    AEAD_CHECK_EQ_U64(aead_backend_force((aead_backend)AEAD_BACKEND_COUNT),
+                      AEAD_ERR_INVALID_ARG);
+    AEAD_CHECK_EQ_U64(aead_backend_force((aead_backend)99),
+                      AEAD_ERR_INVALID_ARG);
+    AEAD_CHECK_EQ_U64(aead_backend_force((aead_backend)255),
+                      AEAD_ERR_INVALID_ARG);
+    /* A rejected id must not disturb the current override. */
+    AEAD_CHECK_EQ_U64(aead_backend_forced(), AEAD_BACKEND_AUTO);
+
     /* SOFT is always forceable, and AUTO clears the override. */
     AEAD_CHECK_EQ_U64(aead_backend_force(AEAD_BACKEND_SOFT), AEAD_OK);
     AEAD_CHECK_EQ_U64(aead_backend_forced(), AEAD_BACKEND_SOFT);
@@ -648,13 +953,61 @@ AEAD_TEST(core_cpu_and_backend_selection)
 
 AEAD_TEST(core_backend_selftest)
 {
-    /* SOFT has a real self-test in this wave; AUTO is a request, not a
-     * backend, and every other id is not compiled in yet. */
+    /*
+     * aead_cpu.h:171 and both published tables docs/api/aead_cpu.{en,zh}.md
+     * promise four outcomes and name the case for each:
+     *
+     *   AEAD_OK                     every vector matched
+     *   AEAD_ERR_INTERNAL           a vector mismatched
+     *   AEAD_ERR_BACKEND_UNAVAILABLE this CPU cannot run it
+     *   AEAD_ERR_NOT_SUPPORTED      it is not compiled into this build
+     *
+     * The last two are distinguishable on purpose: UNAVAILABLE tells a caller
+     * "this machine will never do it" while NOT_SUPPORTED says "this build
+     * lacks it", and only the latter is worth retrying elsewhere.  The old
+     * assertion here pinned `(aead_backend)99 == BACKEND_UNAVAILABLE`, which
+     * encoded the defect instead of the contract: anything this build did not
+     * compile was reported as a CPU limitation (measured: ids 7..12, every one
+     * of them compiled=0, all returned -7).
+     */
     AEAD_CHECK_EQ_U64(aead_backend_selftest(AEAD_BACKEND_SOFT), AEAD_OK);
     AEAD_CHECK_EQ_U64(aead_backend_selftest(AEAD_BACKEND_AUTO),
                       AEAD_ERR_INVALID_ARG);
+
+    /*
+     * Sweep every id the enum reserves.  The expected answer is derived from
+     * aead_backend_compiled()/aead_backend_available(), not hardcoded, because
+     * which backends are compiled depends on the target: the point being
+     * pinned is the RULE, not this machine's particular answer.
+     */
+    {
+        int id;
+
+        for (id = 0; id <= (int)AEAD_BACKEND_COUNT + 2; id++) {
+            aead_backend be = (aead_backend)id;
+            aead_status got = aead_backend_selftest(be);
+
+            if (be == AEAD_BACKEND_AUTO) {
+                AEAD_CHECK_EQ_U64(got, AEAD_ERR_INVALID_ARG);
+            } else if (!aead_backend_compiled(be)) {
+                /* Not in this build: the reason must not be a CPU claim. */
+                AEAD_CHECK_EQ_U64(got, AEAD_ERR_NOT_SUPPORTED);
+            } else if (!aead_backend_available(be)) {
+                AEAD_CHECK_EQ_U64(got, AEAD_ERR_BACKEND_UNAVAILABLE);
+            } else {
+                /* Compiled and runnable: the self-test must actually pass.
+                 * A failure here is a real finding (broken CPU, miscompiled
+                 * backend), not a test bug. */
+                AEAD_CHECK_EQ_U64(got, AEAD_OK);
+            }
+        }
+    }
+
+    /* A wild id beyond the enum is not compiled in either. */
     AEAD_CHECK_EQ_U64(aead_backend_selftest((aead_backend)99),
-                      AEAD_ERR_BACKEND_UNAVAILABLE);
+                      AEAD_ERR_NOT_SUPPORTED);
+    AEAD_CHECK_EQ_U64(aead_backend_selftest((aead_backend)255),
+                      AEAD_ERR_NOT_SUPPORTED);
 }
 
 AEAD_TEST(core_ct_memcmp_is_length_only_timed)
@@ -687,4 +1040,140 @@ AEAD_TEST(core_ct_memcmp_is_length_only_timed)
     AEAD_CHECK_EQ_U64(aead_ct_memcmp(a, b, sizeof(a) - 1u), 0);
     b[sizeof(b) - 1u] = a[sizeof(a) - 1u];
     AEAD_CHECK_EQ_U64(aead_ct_memcmp(a, b, sizeof(a)), 0);
+}
+
+/*
+ * Context header: aead_hdr_init fills it, aead_hdr_valid gates every API entry.
+ *
+ * aead_hdr_valid is called at 44 sites -- every public entry point, on every
+ * mode -- and had ZERO direct tests.  Its whole job is to refuse a pointer that
+ * belongs to a different context kind or a different ABI, i.e. to stop a caller
+ * that passes an aead_key where an aead_stream is expected from reading the
+ * wrong fields.  The three conjuncts (magic, abi, kind) are independent
+ * defences and each one alone must reject: dropping any single one leaves the
+ * other two intact and is invisible unless the rejection is asserted directly.
+ */
+AEAD_TEST(core_ctx_header_init_and_valid)
+{
+    uint8_t storage[64];
+    aead_ctx_kind kind;
+
+    /* --- aead_hdr_init writes exactly the documented header --- */
+    memset(storage, 0xA5, sizeof(storage));
+    aead_hdr_init(storage, AEAD_CTX_KIND_STREAM, AEAD_CIPHER_AES_128,
+                  AEAD_BACKEND_SOFT, 10u, 16u, 0x5Au);
+
+    {
+        const aead_hdr *h = (const aead_hdr *)(const void *)storage;
+
+        AEAD_CHECK_EQ_U64(h->magic, AEAD_HDR_MAGIC_BASE
+                                         ^ (uint32_t)AEAD_CTX_KIND_STREAM);
+        AEAD_CHECK_EQ_U64(h->abi, AEAD_ABI_VERSION);
+        AEAD_CHECK_EQ_U64(h->kind, AEAD_CTX_KIND_STREAM);
+        AEAD_CHECK_EQ_U64(h->state, AEAD_STATE_READY);
+        AEAD_CHECK_EQ_U64(h->flags, 0x5Au);
+        AEAD_CHECK_EQ_U64(h->cipher, AEAD_CIPHER_AES_128);
+        AEAD_CHECK_EQ_U64(h->backend, AEAD_BACKEND_SOFT);
+        AEAD_CHECK_EQ_U64(h->rounds, 10u);
+        AEAD_CHECK_EQ_U64(h->key_len, 16u);
+        AEAD_CHECK_EQ_U64(h->reserved, 0u);
+    }
+
+    /* A freshly initialised header validates for its own kind and no other. */
+    AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 1);
+    for (kind = AEAD_CTX_KIND_FREE; kind < AEAD_CTX_KIND_COUNT; kind++) {
+        if (kind == AEAD_CTX_KIND_STREAM) {
+            continue;
+        }
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, kind), 0);
+    }
+
+    /* --- NULL is not a context --- */
+    AEAD_CHECK_EQ_U64(aead_hdr_valid(NULL, AEAD_CTX_KIND_STREAM), 0);
+    AEAD_CHECK_EQ_U64(aead_hdr_valid(NULL, AEAD_CTX_KIND_KEY), 0);
+
+    /* --- every conjunct must independently reject --- */
+    {
+        aead_hdr *h = (aead_hdr *)(void *)storage;
+
+        /* magic: off by one bit. */
+        aead_hdr_init(storage, AEAD_CTX_KIND_STREAM, AEAD_CIPHER_AES_128,
+                      AEAD_BACKEND_SOFT, 10u, 16u, 0u);
+        h->magic ^= 1u;
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+
+        /* magic: a different kind's magic must not pass. */
+        aead_hdr_init(storage, AEAD_CTX_KIND_STREAM, AEAD_CIPHER_AES_128,
+                      AEAD_BACKEND_SOFT, 10u, 16u, 0u);
+        h->magic = AEAD_HDR_MAGIC_BASE ^ (uint32_t)AEAD_CTX_KIND_KEY;
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+
+        /* abi: any other version must be refused, including +1 and -1. */
+        aead_hdr_init(storage, AEAD_CTX_KIND_STREAM, AEAD_CIPHER_AES_128,
+                      AEAD_BACKEND_SOFT, 10u, 16u, 0u);
+        h->abi = (uint8_t)(AEAD_ABI_VERSION + 1u);
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+        h->abi = (uint8_t)(AEAD_ABI_VERSION - 1u);
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+        h->abi = 0xFFu;
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+
+        /* kind byte: a mismatched kind must be refused even with good magic. */
+        aead_hdr_init(storage, AEAD_CTX_KIND_STREAM, AEAD_CIPHER_AES_128,
+                      AEAD_BACKEND_SOFT, 10u, 16u, 0u);
+        h->kind = (uint8_t)AEAD_CTX_KIND_KEY;
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_STREAM), 0);
+    }
+
+    /*
+     * A zero-filled context is exactly what an uninitialised public struct
+     * looks like, and it must never validate for any kind.  This is the
+     * property the magic's "AEAD" prefix exists for.
+     */
+    memset(storage, 0, sizeof(storage));
+    for (kind = AEAD_CTX_KIND_FREE; kind < AEAD_CTX_KIND_COUNT; kind++) {
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, kind), 0);
+    }
+
+    /* Same for all-ones storage. */
+    memset(storage, 0xFF, sizeof(storage));
+    for (kind = AEAD_CTX_KIND_FREE; kind < AEAD_CTX_KIND_COUNT; kind++) {
+        AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, kind), 0);
+    }
+
+    /*
+     * The state byte is deliberately NOT part of validity: a context in any
+     * lifecycle phase is still the right context, and final_* must be able to
+     * report "wrong phase" rather than "corrupt".  Lock that in so a future
+     * tightening cannot silently turn a phase error into a corrupt-context
+     * error.
+     */
+    {
+        uint8_t st;
+
+        aead_hdr_init(storage, AEAD_CTX_KIND_KEY, AEAD_CIPHER_AES_256,
+                      AEAD_BACKEND_SOFT, 14u, 32u, 0u);
+        for (st = 0u; st < 8u; st++) {
+            ((aead_hdr *)(void *)storage)->state = st;
+            AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, AEAD_CTX_KIND_KEY), 1);
+        }
+    }
+
+    /*
+     * Every kind must round-trip through init/valid: the magic is kind-derived,
+     * so an off-by-one in the XOR or a truncated cast would alias two kinds
+     * together.  Check the full cross product for aliasing.
+     */
+    {
+        aead_ctx_kind a;
+        aead_ctx_kind b;
+
+        for (a = AEAD_CTX_KIND_FREE; a < AEAD_CTX_KIND_COUNT; a++) {
+            aead_hdr_init(storage, a, AEAD_CIPHER_NONE,
+                          AEAD_BACKEND_SOFT, 0u, 0u, 0u);
+            for (b = AEAD_CTX_KIND_FREE; b < AEAD_CTX_KIND_COUNT; b++) {
+                AEAD_CHECK_EQ_U64(aead_hdr_valid(storage, b), a == b ? 1 : 0);
+            }
+        }
+    }
 }

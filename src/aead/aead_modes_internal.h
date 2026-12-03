@@ -27,6 +27,24 @@
 extern "C" {
 #endif
 
+/*
+ * Tail padding of aead_ccp_state, in bytes.  The published context size
+ * (AEAD_CCP_STREAM_BYTES) is fixed, and everything before `pad` occupies 224
+ * bytes plus one function pointer.  A 64-bit ABI leaves 24 bytes of slack; a
+ * 32-bit one leaves 28, because the pointer is 4 bytes.  Writing the literal 24
+ * compiled on 64-bit and produced a negative array length on i686.
+ */
+#define AEAD_CCP_TAIL_BYTES (224u + (unsigned)(sizeof(void *)))
+
+/*
+ * Padding that absorbs the rest of the published context.  It is a constant
+ * expression, so a static assertion on it still runs at compile time on both
+ * 32- and 64-bit ABIs; the assertion below then proves the arithmetic.
+ */
+#define AEAD_CCP_PAD \
+    (AEAD_CCP_STREAM_BYTES - AEAD_CCP_TAIL_BYTES)
+
+
 /* ------------------------------------------------------------------ */
 /* Direction / phase packing                                           */
 /* ------------------------------------------------------------------ */
@@ -223,7 +241,12 @@ typedef struct aead_ccp_state {
      * context size is unchanged; the pointer is only ever read, never stored
      * through, and points at one of the static tables. */
     const aead_backend_ops *ops;  /* 224 */
-    uint8_t  pad[24];             /* 232 */
+    /* The pad must cover the difference between AEAD_CCP_STREAM_BYTES and the
+     * real tail, and that difference depends on sizeof(void *): 24 on a 64-bit
+     * ABI and 28 on a 32-bit one.  Fixing the count at 24 made the static
+     * assertion below fail to compile on i686 ("size of array is negative"),
+     * which is the only way the 32-bit ABI ever surfaced this. */
+    uint8_t  pad[AEAD_CCP_PAD];   /* 232 */
 } aead_ccp_state;
 
 AEAD_STATIC_ASSERT(sizeof(aead_ccp_state) == AEAD_CCP_STREAM_BYTES, ccp_state_size);

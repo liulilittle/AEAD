@@ -33,6 +33,9 @@ KNOWN = {
 }
 
 hdr = {}
+if not os.path.isdir(HDR):
+    print('RESULT: FAIL -- header directory %s is missing; the scan is not working' % HDR)
+    sys.exit(1)
 for fn in sorted(os.listdir(HDR)):
     if not fn.endswith('.h'):
         continue
@@ -94,5 +97,8 @@ for n in new:
 if new:
     print()
     print('RESULT: FAIL -- %d new orphan(s) need a reason or removal' % len(new))
+    sys.exit(1)
+if not hdr:
+    print('RESULT: FAIL -- zero macros examined; the macro scan is not working')
     sys.exit(1)
 print('RESULT: PASS -- every orphan is justified in the SP260 whitelist')

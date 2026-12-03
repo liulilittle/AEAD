@@ -19,6 +19,7 @@ GATES=(
     check-doc-orphans.py
     check-doc-typedefs.py
     check-doc-enums.py
+    check-doc-enum-tables.py
     check-doc-structs.py
     check-doc-signatures.py
     check-doc-pair-consistency.py
@@ -28,6 +29,8 @@ GATES=(
     check-doc-macro-values.py
     check-doc-macro-usage.py
     check-header-self-containment.sh
+    check-no-allocation.py
+    check-doc-snippets.sh
 )
 
 fail=0
@@ -35,6 +38,13 @@ for g in "${GATES[@]}"; do
     printf '\n=== gate: %s ===\n' "$g"
     if [ "${g##*.}" = "py" ]; then
         python3 "scripts/$g" || fail=1
+    elif [ "$g" = "check-doc-snippets.sh" ]; then
+        # --run executes the snippets that have a main(), so a documented
+        # example that compiles but crashes (or returns non-zero) also fails
+        # the gate.  Round 751: the gate was compile-only, which let a broken
+        # example through as long as it still linked.  The per-snippet timeout
+        # keeps a documented infinite loop from wedging build-all's stage.
+        bash "scripts/$g" --run --run-timeout 60 || fail=1
     else
         bash "scripts/$g" || fail=1
     fi

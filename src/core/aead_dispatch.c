@@ -39,9 +39,14 @@
 
 /*
  * The test harness supplies a strong definition, so the weak one below is only
- * used when the library is linked into something else.  MSVC has no weak
- * symbols: there the declaration alone is correct, because a test executable
- * always links the harness definition (see tests/harness/backend_log.h).
+ * used when the library is linked into something else.
+ *
+ * GCC/Clang express that with __attribute__((weak)).  MSVC has no weak symbols,
+ * so it uses the documented /alternatename emulation: the reference is mapped
+ * to a private stub at link time, and a real definition anywhere in the link
+ * (the harness) wins over the mapping.  Without this, any MSVC executable that
+ * links the library but not the harness -- benchmarks, examples, consumers --
+ * would fail with LNK2019 as soon as AEAD_TESTING is on for the library.
  */
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) void aead_backend_report(const char *name);
@@ -49,7 +54,15 @@ __attribute__((weak)) void aead_backend_report(const char *name)
 {
     (void)name;
 }
-#elif !defined(AEAD_TESTING)
+#elif defined(_MSC_VER)
+void aead_backend_report(const char *name);
+void aead_backend_report_msvc_stub(const char *name);
+#pragma comment(linker, "/alternatename:aead_backend_report=aead_backend_report_msvc_stub")
+void aead_backend_report_msvc_stub(const char *name)
+{
+    (void)name;
+}
+#else
 void aead_backend_report(const char *name);
 void aead_backend_report(const char *name)
 {

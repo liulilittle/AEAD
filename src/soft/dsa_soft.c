@@ -424,7 +424,16 @@ aead_status aead_dsa_params_generate(unsigned l_bits, unsigned n_bits,
     aead_bn two;
     uint32_t n;
     uint32_t b;
-    uint32_t outlen = 32u;
+    /* Two distinct quantities, kept apart after a bug that conflated them:
+     *   outlen_bits  -- FIPS 186-5 A.2.1 step 3 uses the hash size IN BITS,
+     *                   so n = ceil(L / outlen_bits) - 1 (7 for L=2048).
+     *   outlen_bytes -- the SHA-256 digest size, used for the u[]/v[] XOR
+     *                   length and for aead_bn_from_be().
+     * The original code had a single `outlen = 32` used for both: n became
+     * 63 instead of 7, so the W loop wrote 32 * 64 = 2048 bytes into a
+     * 512-byte stack buffer. */
+    uint32_t outlen_bits = 256u;
+    uint32_t outlen_bytes = 32u;
     uint32_t seedlen = 32u;
     unsigned attempt;
 
@@ -436,8 +445,8 @@ aead_status aead_dsa_params_generate(unsigned l_bits, unsigned n_bits,
         return AEAD_ERR_INVALID_ARG;
     }
     /* n and b as in FIPS 186-5 A.2.1 step 3. */
-    n = (l_bits + outlen - 1u) / outlen - 1u;
-    b = l_bits - 1u - n * outlen;
+    n = (l_bits + outlen_bits - 1u) / outlen_bits - 1u;
+    b = l_bits - 1u - n * outlen_bits;
     aead_bn_set_u64(&two, 2u);
 
     /* --- q --- */
@@ -455,11 +464,11 @@ aead_status aead_dsa_params_generate(unsigned l_bits, unsigned n_bits,
         {
             uint32_t i;
 
-            for (i = 0u; i < outlen; i++) {
+            for (i = 0u; i < outlen_bytes; i++) {
                 u[i] ^= v[i];
             }
         }
-        aead_bn_from_be(&q, u, outlen);
+        aead_bn_from_be(&q, u, outlen_bytes);
         aead_bn_set_bit(&q, n_bits - 1u);
         aead_bn_set_bit(&q, 0u);
         if ((n_bits % 8u) != 0u) {
@@ -490,11 +499,11 @@ aead_status aead_dsa_params_generate(unsigned l_bits, unsigned n_bits,
         {
             uint32_t i;
 
-            for (i = 0u; i < outlen; i++) {
+            for (i = 0u; i < outlen_bytes; i++) {
                 u[i] ^= v[i];
             }
         }
-        aead_bn_from_be(&q, u, outlen);
+        aead_bn_from_be(&q, u, outlen_bytes);
         aead_bn_set_bit(&q, n_bits - 1u);
         aead_bn_set_bit(&q, 0u);
         if (!aead_bn_is_probable_prime(&q, 32u)) {
@@ -696,6 +705,7 @@ aead_status aead_dsa_k_rfc6979(const aead_dsa_priv *priv,
         return AEAD_ERR_BUFFER_TOO_SMALL;
     }
     aead_bn_from_be(&q, priv->pub.params.q, AEAD_DSA_MAX_Q_BYTES);
+    aead_bn_from_be(&x, priv->x, AEAD_DSA_MAX_Q_BYTES);
     (void)aead_bn_to_be_fixed(xo, n_bytes, &x);
     bits2octets(digest, digest_len, priv->pub.params.n_bits, &q, ho, n_bytes);
     st = rfc6979_k(xo, n_bytes, ho, n_bytes, hash, &q, &kk);
@@ -988,7 +998,7 @@ aead_status aead_dsa_pub_to_der(const aead_dsa_pub *pub,
 {
     aead_der d;
     size_t seq;
-    uint8_t bits[AEAD_DSA_MAX_P_BYTES + 4u];
+    uint8_t bits[AEAD_DSA_MAX_P_BYTES + 5u];
     size_t ylen;
 
     if (pub == NULL || out == NULL || out_len == NULL) {
@@ -1006,12 +1016,13 @@ aead_status aead_dsa_pub_to_der(const aead_dsa_pub *pub,
     {
         aead_der tmp;
 
-        aead_der_init(&tmp, bits, sizeof(bits));
+        bits[0] = 0x00u;
+        aead_der_init(&tmp, bits + 1u, sizeof(bits) - 1u);
         aead_der_int(&tmp, pub->y, AEAD_DSA_MAX_P_BYTES);
         if (tmp.err != 0) {
             return AEAD_ERR_INTERNAL;
         }
-        ylen = tmp.len;
+        ylen = tmp.len + 1u;
         aead_der_tlv(&d, 0x03u, bits, ylen);
     }
     aead_der_wrap(&d, seq, 0x30u);
@@ -1212,6 +1223,17 @@ aead_status aead_dsa_pub_from_der(aead_dsa_pub *pub, aead_dsa_format format,
     return st;
 }
 
+/* Exact PEM size for a DER blob: the two armour lines, one CRLF per body line
+ * (short last line included) and the terminating NUL.  aead_pem_body() returns
+ * its content length, which is this value minus head, tail and the NUL. */
+static size_t dsa_pem_need(size_t head_len, size_t tail_len, size_t der_len)
+{
+    size_t b64 = ((der_len + 2u) / 3u) * 4u;
+    size_t lines = (b64 + 63u) / 64u;
+
+    return head_len + b64 + lines * 2u + tail_len + 1u;
+}
+
 aead_status aead_dsa_priv_to_pem(const aead_dsa_priv *priv,
                                  aead_dsa_format format, char *out,
                                  size_t out_cap, size_t *out_len)
@@ -1236,7 +1258,10 @@ aead_status aead_dsa_priv_to_pem(const aead_dsa_priv *priv,
         if (out == NULL || out_len == NULL) {
             return AEAD_ERR_NULL_PTR;
         }
-        if (out_cap < sizeof(head) + sizeof(tail)) {
+        /* Refuse before touching the caller's buffer: the failure
+         * path must leave it exactly as it was. */
+        if (out_cap < dsa_pem_need(sizeof(head) - 1u,
+                                   sizeof(tail) - 1u, der_len)) {
             return AEAD_ERR_BUFFER_TOO_SMALL;
         }
         memcpy(out, head, sizeof(head) - 1u);
@@ -1295,7 +1320,10 @@ aead_status aead_dsa_pub_to_pem(const aead_dsa_pub *pub,
         if (out == NULL || out_len == NULL) {
             return AEAD_ERR_NULL_PTR;
         }
-        if (out_cap < sizeof(head) + sizeof(tail)) {
+        /* Refuse before touching the caller's buffer: the failure
+         * path must leave it exactly as it was. */
+        if (out_cap < dsa_pem_need(sizeof(head) - 1u,
+                                   sizeof(tail) - 1u, der_len)) {
             return AEAD_ERR_BUFFER_TOO_SMALL;
         }
         memcpy(out, head, sizeof(head) - 1u);

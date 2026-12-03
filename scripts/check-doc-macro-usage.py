@@ -20,6 +20,8 @@ SOURCE_DIRS = ['src', 'tests', 'bench']
 
 def macro_defs():
     defs = {}
+    if not os.path.isdir(INC):
+        return defs
     for f in sorted(os.listdir(INC)):
         if not f.endswith('.h'):
             continue
@@ -54,6 +56,22 @@ def main():
     defs = macro_defs()
     texts = list(all_text())
 
+    # A missing or empty source root shrinks the corpus silently: every macro
+    # then looks "unused" or "used" depending on what survived, and the report
+    # still prints happily.  os.path.isdir alone also accepts an empty
+    # directory, which is what a truncated checkout leaves behind (measured:
+    # src/ present but empty gave rc=0 PASS).  bench/ is an optional tree that
+    # is empty in this repository, so only the required roots are checked;
+    # include/ is not walked by all_text() at all (macro_defs() uses HDR).
+    covered = {t[0].split(os.sep)[0] for t in texts}
+    required = ['src', 'tests', 'docs', 'scripts']
+    empty = [b for b in required if b not in covered]
+    if empty or not texts or not defs:
+        print('RESULT: FAIL -- required corpus root(s) contributed no files: '
+              '%s (%d files scanned, %d macros)'
+              % (','.join(empty) or 'none', len(texts), len(defs)))
+        return 1
+
     unused = []
     for name, where in sorted(defs.items()):
         hdr = where[0][0]
@@ -67,6 +85,9 @@ def main():
         if not used:
             unused.append((name, hdr, where[0][1]))
 
+    if not macro_defs():
+        print('RESULT: FAIL -- zero public macros scanned; the macro scan is not working')
+        return 1
     print('=== public macros used nowhere outside their own header: %d ==='
           % len(unused))
     for name, hdr, val in unused:
@@ -74,6 +95,8 @@ def main():
     print()
     print('NOTE: this is a report, not a failure. An unused public macro may be')
     print('intentional API surface; remove it only with a reason.')
+    print('RESULT: PASS -- %d macro(s) scanned, %d unused (report only)'
+          % (len(defs), len(unused)))
     return 0
 
 

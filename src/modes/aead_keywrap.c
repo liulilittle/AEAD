@@ -165,7 +165,14 @@ size_t aead_aes_kwp_wrapped_len(size_t in_len)
     if (in_len == 0u || in_len > 0xFFFFFFFFu) {
         return 0u;
     }
-    blocks = (in_len + 7u) / 8u;
+    /* Compute the block count without `in_len + 7`, which wraps on a 32-bit
+     * size_t for in_len above 0xFFFFFFF8 and would report a tiny wrapped
+     * length for an input the caller believes is nearly 4 GiB.  The extra
+     * byte is folded into the ceiling division instead. */
+    blocks = in_len / 8u;
+    if ((in_len % 8u) != 0u) {
+        blocks++;
+    }
     if (blocks > (SIZE_MAX / 8u) - 1u) {
         return 0u;
     }

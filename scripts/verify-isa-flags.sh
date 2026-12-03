@@ -53,11 +53,21 @@ check() {
 
 contains() {
     local label="$1" needle="$2" haystack="$3"
-    case " ${haystack} " in
-        *" ${needle} "*) printf '  OK    %-22s contains %s\n' "${label}" "${needle}" ;;
-        *) printf '  FAIL  %-22s missing %s in "%s"\n' "${label}" "${needle}" "${haystack}"
-           FAILURES=$((FAILURES + 1)) ;;
-    esac
+    local tok ok=0
+    # A flag may carry a value: -march=armv8-a+crypto still "contains" -march,
+    # and -mcpu=power8 still "contains" -mcpu.  Match either the bare token or
+    # the token followed by '='.
+    for tok in ${haystack}; do
+        case "${tok}" in
+            "${needle}"|"${needle}="*) ok=1; break ;;
+        esac
+    done
+    if [ "${ok}" -eq 1 ]; then
+        printf '  OK    %-22s contains %s\n' "${label}" "${needle}"
+    else
+        printf '  FAIL  %-22s missing %s in "%s"\n' "${label}" "${needle}" "${haystack}"
+        FAILURES=$((FAILURES + 1))
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -101,15 +111,27 @@ out = subprocess.run(['ninja', '-C', build, '-t', 'commands'],
                      capture_output=True, text=True).stdout
 found = {}
 for line in out.splitlines():
-    m = re.search(r' -c (\S+\.c)$', line)
+    # One ninja command compiles exactly one source: it ends in
+    # `-c <path>.c`.  Take the first `-c` that is followed by a path, not the
+    # last `-c` in the line -- a later `-c` can belong to a nested subcommand.
+    m = re.search(r'(?:^|\s)-c\s+(\S+\.c)(?:\s|$)', line)
     if not m or pattern not in m.group(1):
         continue
     if 'aead_shared.dir' in line and 'aead.dir' in line:
         continue
-    flags = re.findall(r'(-m[a-z0-9][a-z0-9.]*)', line)
-    found[m.group(1)] = ' '.join(flags) if flags else '(none)'
+    src = m.group(1)
+    # Only the flags that appear BEFORE the source-carrying `-c`, so options of
+    # a trailing subcommand cannot leak in.
+    head = line[:m.start()]
+    # `-mcpu=power8` must survive as one token; a bare `-m[a-z0-9.]+` regex
+    # truncates it at the `=`.  The character class must also include `_`:
+    # RISC-V multi-letter extensions are written `rv64imafdc_zkn_zknd`, and
+    # without it the captured flag stops at the first underscore, which made
+    # this gate compare a truncated string.
+    flags = re.findall(r'-m[a-z0-9][a-z0-9._=+\-]*', head)
+    found[src] = ' '.join(flags) if flags else '(none)'
 for src in sorted(found):
-    print(f'{src}\t{found[src]}')
+    print('%s\t%s' % (src, found[src]))
 PY
 }
 
@@ -178,6 +200,139 @@ echo "  build rc=${build_rc}"
 # x86 sources must NOT be compiled in the ARM build.
 arm_sources=$(grep -E 'aead: [0-9]+ source' "${WORK}/configure-arm.log" || true)
 echo "  ${arm_sources#-- }"
+
+# ---------------------------------------------------------------------------
+# SP4 new-ISA backends
+#
+# CMakeLists.txt applies a per-file ISA flag to exactly three SP4 sources
+# (loongarch64.c -> -mlsx, mips64.c -> -mmsa, ppc64le.c -> -mcpu=power8
+# -maltivec -mvsx).  Every other SP4 source must stay at the base ISA: the
+# backends that publish portable kernels only (riscv64, s390x) have no
+# per-file switch, and the dispatch/shared files must not pick one up.
+#
+# This section exists because nothing checked it: the SP4 gates that do run in
+# build-all.sh check instruction encodings and MSA behaviour, but never that
+# the flag reached the compiler.  A silent loss of -mmsa turns the MSA kernel
+# into an assembler error, but a silent loss of -mlsx or of the ppc64le vector
+# options is invisible -- the portable fallback still passes every test.
+# ---------------------------------------------------------------------------
+sp4_case() {
+    local arch="$1" toolchain="$2"
+    shift 2
+    local bdir="${WORK}/build-sp4-${arch}"
+    local cfg="${WORK}/configure-sp4-${arch}.log"
+
+    echo
+    echo "== ${arch} (cross, SP4 per-file ISA flags)"
+    cmake -S "${WORK}" -B "${bdir}" -G Ninja \
+          -DCMAKE_BUILD_TYPE=Release -DAEAD_BUILD_TESTS=OFF \
+          -DCMAKE_TOOLCHAIN_FILE="${ROOT_DIR}/cmake/${toolchain}" \
+          > "${cfg}" 2>&1
+    local rc=$?
+    echo "  configure rc=${rc}"
+    if [ "${rc}" -ne 0 ]; then
+        echo "  FAIL  ${arch} configure failed"; tail -20 "${cfg}"
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+
+    local failed=0
+    while [ "$#" -gt 0 ]; do
+        local file="$1" needle="$2"
+        shift 2
+        local flags
+        flags=$(flags_for "${bdir}" "src/sp4/${file}" | \
+                awk -F'\t' -v f="${file}" '$1 ~ f { print $2 }')
+        if [ -z "${flags}" ]; then
+            echo "  FAIL  ${file} not found in the ${arch} build"
+            failed=1
+            continue
+        fi
+        case " ${flags} " in
+            *" ${needle} "*|*" ${needle}") printf '  OK    %-22s contains %s\n' "${file}" "${needle}" ;;
+            " (none) ")  printf '  FAIL  %-22s expected %s, got none\n' "${file}" "${needle}"; failed=1 ;;
+            *)  printf '  FAIL  %-22s expected %s, got "%s"\n' "${file}" "${needle}" "${flags}"; failed=1 ;;
+        esac
+    done
+    [ "${failed}" -eq 0 ] || FAILURES=$((FAILURES + 1))
+
+    echo "  building..."
+    cmake --build "${bdir}" --parallel > "${bdir}.log" 2>&1
+    local brc=$?
+    echo "  build rc=${brc}"
+    [ "${brc}" -eq 0 ] || { tail -20 "${bdir}.log"; FAILURES=$((FAILURES + 1)); }
+}
+
+# Negative half of the per-file check: the named flag must NOT appear on that
+# file.  `sp4_case` only asserts presence, so a rule that leaked its option
+# onto the wrong sources would pass it.  This reuses the configured build
+# directory that the matching `sp4_case` call already created, so it must run
+# after it.
+sp4_case_absent() {
+    local arch="$1" file="$2" needle="$3"
+    local bdir="${WORK}/build-sp4-${arch}"
+    local flags
+
+    flags=$(flags_for "${bdir}" "src/sp4/${file}" | \
+            awk -F'\t' -v f="${file}" '$1 ~ f { print $2 }')
+    if [ -z "${flags}" ]; then
+        echo "  FAIL  ${file} not found in the ${arch} build"
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+    case " ${flags} " in
+        *" ${needle} "*|*" ${needle}"*)
+            printf '  FAIL  %-22s must NOT contain %s, got "%s"\n' \
+                   "${file}" "${needle}" "${flags}"
+            FAILURES=$((FAILURES + 1)) ;;
+        *)
+            printf '  OK    %-22s does not contain %s\n' "${file}" "${needle}" ;;
+    esac
+}
+
+# The dummy translation units above live in src/x86 and src/arm; the SP4
+# sources need their real names for the per-file rules to match, so create
+# trivial stubs with those exact names.  Each stub declares its own symbol
+# first: the project builds with -Wmissing-prototypes -Werror.
+mkdir -p "${WORK}/src/sp4"
+for f in loongarch64.c mips64.c ppc64le.c riscv64.c riscv64_rvv.c s390x.c \
+         sp4_ops.c sp4_selftest.c aes_ilp.c; do
+    sym="aead_sp4_stub_$(echo "${f%.c}" | tr '.' '_')"
+    {
+        printf 'void %s(void);\n' "${sym}"
+        printf 'void %s(void) {}\n' "${sym}"
+    } > "${WORK}/src/sp4/${f}"
+done
+
+sp4_case loongarch64 toolchain-loongarch64-linux-gnu.cmake \
+         loongarch64.c -mlsx \
+         riscv64.c "(none)" \
+         s390x.c "(none)"
+sp4_case mips64 toolchain-mips64-linux-gnuabi64.cmake \
+         mips64.c -mmsa \
+         loongarch64.c "(none)"
+
+# riscv64_rvv.c is the only SP4 file that gets a vector -march.  Every file
+# under this toolchain already carries the base `-march=rv64imafdc_zkn_zknd`
+# from CMAKE_C_FLAGS_INIT, so the assertion is that riscv64_rvv.c gets the
+# vector march ON TOP and that riscv64.c (the AES/Zkn file) does not.
+sp4_case riscv64 toolchain-riscv64-linux-gnu.cmake \
+         riscv64_rvv.c "-march=rv64imafdcv_zkn_zknd" \
+         riscv64.c "-march=rv64imafdc_zkn_zknd"
+# The per-file rule must not leak the vector march onto the base-ISA file.
+sp4_case_absent riscv64 riscv64.c "-march=rv64imafdcv_zkn_zknd"
+
+# ppc64le is different: its toolchain sets -mcpu=power8 -maltivec -mvsx in
+# CMAKE_C_FLAGS_INIT, so EVERY source gets them and the per-file property in
+# CMakeLists.txt is redundant.  Asserting "(none)" for the other files here
+# would be wrong -- the honest assertions are that the three options reach
+# ppc64le.c (so the encoding is legal) and that the OTHER SP4 files were not
+# given an extra -mmsa/-mlsx by a mis-scoped rule.
+sp4_case ppc64le toolchain-ppc64le-linux-gnu.cmake \
+         ppc64le.c -mcpu=power8 \
+         ppc64le.c -maltivec \
+         ppc64le.c -mvsx \
+         riscv64.c -mcpu=power8
 
 # ---------------------------------------------------------------------------
 # Empty src/ must not break configuration

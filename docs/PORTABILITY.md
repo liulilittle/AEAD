@@ -10,16 +10,24 @@ Summary in Chinese at the end. Main text in English.
 
 | Platform | Compiler | Status | How verified |
 | --- | --- | --- | --- |
-| x86-64 Linux | GCC 13.3 | tested | native `ctest`, 37/37 |
-| x86-64 Linux | Clang 18.1 | tested | native build + `check-cxx-matrix.sh` |
-| x86-64 Windows | MSVC 19.51 | tested | `/W4 /WX`, `scripts/build-msvc.ps1` |
+| x86-64 Linux | GCC 13.3 | tested | native `ctest`, 82/82 |
+| x86-64 Linux | Clang 18.1 | tested | native `ctest`, 82/82 + `check-cxx-matrix.sh` |
+| x86-64 Windows | MSVC 19.51 | tested | `/W4 /WX`, `scripts/build-msvc.ps1`, 82/82 |
 | AArch64 Linux | GCC (cross) | tested | `qemu-aarch64` via `CMAKE_CROSSCOMPILING_EMULATOR` |
-| AArch64 Linux | Clang (cross) | built | `cmake/toolchain-aarch64-clang.cmake` |
-| s390x (big-endian) | GCC | built + endian-verified | `scripts/build-s390x-endian.sh`, `tests/api/test_be_kat.c` |
+| AArch64 Linux | Clang (cross) | tested | cross build + `qemu-aarch64`, 80/80 |
 | x86-64 under QEMU | GCC | tested | 7 CPU models x forced backends |
+| s390x (big-endian) | GCC | tested (gate) | `scripts/build-s390x-endian.sh`, 59-test gate |
+| ARMv7 (arm-linux-gnueabihf) | GCC | tested | cross build + `qemu-arm`, 75/75 |
+| RISC-V 64 | GCC | tested | cross build + `qemu-riscv64`, 72/72 |
+| i686 (32-bit x86) | GCC | tested | cross build + `qemu-i386`, 71/71 |
+| MIPS64 (big-endian, n64 ABI) | GCC | tested | cross build + `qemu-mips64`, 72/72 |
 
-Not tested: 32-bit x86, ARMv7, RISC-V, macOS, other big-endian targets. The design
+Not tested: macOS, and other big-endian targets beyond s390x/MIPS64. The design
 does not preclude them, but no claim is made.
+
+Toolchains exist for loongarch64 and ppc64le, but **their cross compilers are
+not installed in the CI image**; they are build-only-unverified until a
+compiler is available.
 
 ---
 
@@ -271,14 +279,22 @@ verified), so those families can only be proven by the **static** scan in
 
 1. **`CHAR_BIT != 8` targets are not supported.** The API is byte-oriented
    throughout.
-2. **No 32-bit x86, ARMv7, RISC-V or macOS testing.** The design does not preclude
-   them (no `long`, no pointer in a context, no unaligned-access assumption), but no
-   claim is made.
+2. **No macOS testing.** The design does not preclude it (no `long`, no pointer
+   in a context, no unaligned-access assumption), but no claim is made.
+   32-bit x86, ARMv7, RISC-V and MIPS64 **are** tested (see the matrix above).
+   `loongarch64` and `ppc64le` toolchains exist but their cross compilers are
+   not installed in the CI image, so they remain build-unverified.
+   (AArch64 Clang is tested: the ARM CE kernels build and pass under clang 18,
+   see the matrix above.)
 3. **The `aead_cpu_info` struct is x86-specific.** On other platforms
    `aead_cpu_get_info()` returns `AEAD_ERR_NOT_SUPPORTED`. It is diagnostics only
    and never used for dispatch.
-4. **s390x is built and endian-verified but not performance-tuned.** It runs through
-   the portable path.
+4. **s390x is tested by a dedicated gate but not performance-tuned.** It runs
+   through the portable path; `scripts/build-s390x-endian.sh` builds the whole
+   suite with `s390x-linux-gnu-gcc` and executes every binary under
+   `qemu-s390x`, with an expected-outcome manifest (`tests/qemu-s390x.expect`)
+   because some cases (OpenSSL comparisons, C++ link, SLH-DSA) cannot run
+   there. Last run: 41 passed, 7 skipped, 0 failed.
 5. **QEMU cannot execute AVX-512/VAES/GFNI code**, so those kernels are proven
    correct by static ISA scanning plus native testing, not by QEMU execution.
 6. **MSVC C mode is `/std:c11`,** the closest available to C99. No C99-only
@@ -296,8 +312,9 @@ verified), so those families can only be proven by the **static** scan in
 ### 支持平台
 
 x86-64 Linux（GCC/Clang）、x86-64 Windows（MSVC `/W4 /WX`）、AArch64 Linux
-（交叉编译 + QEMU）、s390x 大端（构建并端序验证）。未测试：32 位 x86、ARMv7、
-RISC-V、macOS。
+（交叉编译 + QEMU）、32 位 x86、ARMv7、RISC-V 64、MIPS64（均交叉 + QEMU）、
+s390x 大端（构建并端序验证）。未测试：macOS 与其他大端目标；
+loongarch64 / ppc64le 工具链已就绪但 CI 镜像未装交叉编译器。
 
 ### 语言要求
 
@@ -344,9 +361,11 @@ RISC-V、macOS。
 ### 已知限制
 
 1. 不支持 `CHAR_BIT != 8`。
-2. 未测试 32 位 x86、ARMv7、RISC-V、macOS。
+2. 未测试 macOS 与其他大端目标（s390x / MIPS64 已测）；
+   loongarch64 / ppc64le 工具链存在但 CI 镜像未装编译器。
 3. `aead_cpu_info` 是 x86 专用的诊断结构。
-4. s390x 已构建并验证端序，但未做性能调优。
+4. s390x 由专用门测试（`scripts/build-s390x-endian.sh`，59 项预期清单），
+   走便携路径，未做性能调优；上次 41 通过 / 7 跳过 / 0 失败。
 5. QEMU 无法执行 AVX-512/VAES/GFNI，这些内核靠静态 ISA 扫描 + 原生测试证明。
 6. MSVC 的 C 模式是 `/std:c11`（最接近 C99 的可用选项）。
 7. `-fno-exceptions` 翻译单元里 `AEAD_CPP_THROW` 被**静默忽略**（而不是编译错误），

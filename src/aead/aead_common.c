@@ -10,6 +10,7 @@
  * Copyright waived (CC0-1.0).
  */
 #include "aead_modes_internal.h"
+#include "../core/aead_api_internal.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -180,6 +181,29 @@ aead_status aead_cipher_ref_init_raw(aead_cipher_ref *ref, const uint8_t *rk,
 
     if (ref == NULL || rk == NULL) {
         return AEAD_ERR_NULL_PTR;
+    }
+    /*
+     * The poison test backend must never reach a cipher table.
+     *
+     * This function is the single place GCM, CCM, EAX and OCB reach their
+     * kernels (aead_gcm.c:139, aead_ccm.c:48, aead_eax.c:31, aead_ocb.c:52),
+     * so the check belongs here rather than in each mode: a guard repeated four
+     * times is four chances to forget one, and before this guard existed all
+     * four one-shot seals returned AEAD_OK with the poison backend latched
+     * (measured).  The block layer keeps its own guard because it does not come
+     * through here.
+     *
+     * The poison id is outside [0, AEAD_BACKEND_COUNT), so aead_ops_for()
+     * would silently hand back the SOFT table -- a real, usable table, which is
+     * exactly why the failure was invisible instead of a crash.
+     */
+    if (aead_backend_is_poison(backend)) {
+        /* aead_cpu.h: the poison backend's "every kernel increments its
+         * counter".  The counters are how a test proves the refusal came from
+         * the dispatch path rather than from an earlier argument check, so the
+         * hit is recorded here before the call is refused. */
+        aead_backend_note_use(backend);
+        return AEAD_ERR_INTERNAL;
     }
     ops = aead_ops_for(backend);
     if (ops == NULL) {

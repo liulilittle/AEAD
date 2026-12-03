@@ -9,8 +9,28 @@ if(AEAD_ARCH_ARM64 OR AEAD_ARCH_ARM32)
     aead_add_test(arm_backend test_arm_backend.c)
     aead_add_test(arm_kat_diff test_arm_kat_diff.c)
     aead_add_test(arm_neon_blocks test_arm_neon_blocks.c)
+    # Digest tier selection on ARM: SHA1/224/256 gate on HWCAP_SHA2,
+    # SHA384/512 on HWCAP_SHA512.  A core with SHA2 but no SHA512 must keep the
+    # 512 family on the portable path; that fallback was only checked by hand
+    # (cortex-a53) before this file existed.
+    aead_add_test(arm_digest_tiers test_arm_digest_tiers.c)
 
-    foreach(_t test_arm_backend test_arm_kat_diff test_arm_neon_blocks)
+    # The no-SHA512 branch only exists on a core without FEAT_SHA512, so the
+    # default entry (qemu -cpu max) skips it.  A second entry pins a CPU that
+    # has SHA2 but not SHA512 (cortex-a53) so the portable fallback is executed
+    # in CI instead of being asserted only by hand.
+    if(AEAD_ARCH_ARM64 AND NOT AEAD_ARCH_ARM32)
+        add_test(NAME arm_digest_tiers_no_sha512
+                 COMMAND test_arm_digest_tiers)
+        set_tests_properties(arm_digest_tiers_no_sha512 PROPERTIES
+            ENVIRONMENT "QEMU_CPU=cortex-a53"
+            LABELS "unit"
+            TIMEOUT 300
+            FAIL_REGULAR_EXPRESSION "FAILED")
+    endif()
+
+    foreach(_t test_arm_backend test_arm_kat_diff test_arm_neon_blocks
+               test_arm_digest_tiers)
         target_include_directories(${_t} PRIVATE
             "${CMAKE_SOURCE_DIR}/src/core"
             "${CMAKE_SOURCE_DIR}/src/arm"
@@ -56,6 +76,22 @@ if(AEAD_ARCH_ARM64 OR AEAD_ARCH_ARM32)
         add_test(NAME arm_sve2_sha256_gate_closed
                  COMMAND test_arm_sve2_sha256)
         set_tests_properties(arm_sve2_sha256_gate_closed PROPERTIES
+            ENVIRONMENT "AEAD_SVE2_TEST_HIDE=1"
+            LABELS "unit"
+            TIMEOUT 300
+            FAIL_REGULAR_EXPRESSION "FAILED")
+
+        # ChaCha20 scalar reference in the same TU (sve2_kernels.c).  It has no
+        # dispatch slot by design, so this file pins the RFC 8439 vector and
+        # NEON parity only.
+        aead_add_test(arm_sve2_chacha20 test_arm_sve2_chacha20.c)
+        target_include_directories(test_arm_sve2_chacha20 PRIVATE
+            "${CMAKE_SOURCE_DIR}/src/core"
+            "${CMAKE_SOURCE_DIR}/src/arm"
+            "${CMAKE_SOURCE_DIR}/tests")
+        add_test(NAME arm_sve2_chacha20_hidden_gate
+                 COMMAND test_arm_sve2_chacha20)
+        set_tests_properties(arm_sve2_chacha20_hidden_gate PROPERTIES
             ENVIRONMENT "AEAD_SVE2_TEST_HIDE=1"
             LABELS "unit"
             TIMEOUT 300

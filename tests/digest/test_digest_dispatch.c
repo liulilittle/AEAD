@@ -157,9 +157,20 @@ AEAD_TEST(digest_dispatch_forced_safe)
 
         AEAD_CHECK_MSG(st == AEAD_OK, aead_digest_name(alg));
         if (st == AEAD_OK) {
-            AEAD_CHECK(n == (aead_digest_out_bytes(alg) != 0u
-                                 ? aead_digest_out_bytes(alg)
-                                 : n));
+            /*
+             * A fixed-output algorithm must report exactly its digest size; an
+             * XOF squeezes as many bytes as `out_cap` allows, so it reports
+             * out_cap.  The previous form compared `n == n` whenever
+             * out_bytes()==0 (SHAKE128/SHAKE256), which is a tautology: a
+             * digest that reported the wrong length for a XOF, or any length
+             * at all for a fixed algorithm, went unnoticed.
+             */
+            size_t want = aead_digest_out_bytes(alg);
+
+            if (want == 0u) {
+                want = sizeof(out);   /* XOF: squeezes out_cap bytes */
+            }
+            AEAD_CHECK_MSG(n == want, aead_digest_name(alg));
         }
     }
 }

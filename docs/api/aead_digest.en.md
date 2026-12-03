@@ -33,10 +33,11 @@ instruction the CPU does not advertise. Selection can be pinned with the
 | `AEAD_DIGEST_SHAKE256` | 0 (XOF) | any length |
 | `AEAD_DIGEST_BLAKE2B` | 64 | |
 | `AEAD_DIGEST_BLAKE2S` | 32 | |
+| `AEAD_DIGEST_SM3` | 32 | GB/T 32905-2016 |
 | `AEAD_DIGEST_ASCON_HASH256` | 32 | NIST SP 800-232 |
 | `AEAD_DIGEST_COUNT` | — | sentinel |
 
-**17 algorithms** in total (excluding sentinels).
+**18 algorithms** in total (excluding sentinels).
 
 ---
 
@@ -79,7 +80,7 @@ const char *aead_digest_name(aead_digest_alg alg);
 
 | Item | Description |
 | --- | --- |
-| Returns | **Never NULL**: `"MD5"`, `"SHA-1"`, `"SHA-224"`, `"SHA-256"`, `"SHA-384"`, `"SHA-512"`, `"SHA-512/224"`, `"SHA-512/256"`, `"SHA3-224"`, `"SHA3-256"`, `"SHA3-384"`, `"SHA3-512"`, `"SHAKE128"`, `"SHAKE256"`, `"BLAKE2b"`, `"BLAKE2s"`, `"none"`, `"unknown"` |
+| Returns | **Never NULL**: `"MD5"`, `"SHA-1"`, `"SHA-224"`, `"SHA-256"`, `"SHA-384"`, `"SHA-512"`, `"SHA-512/224"`, `"SHA-512/256"`, `"SHA3-224"`, `"SHA3-256"`, `"SHA3-384"`, `"SHA3-512"`, `"SHAKE128"`, `"SHAKE256"`, `"BLAKE2b"`, `"BLAKE2s"`, `"SM3"`, `"Ascon-Hash256"`, `"none"`, `"unknown"` |
 | Errors | none |
 | Thread safety | yes. Static storage |
 | Constant time | not applicable |

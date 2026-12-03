@@ -119,7 +119,12 @@ static inline uint8x16_t cam_s1(uint8x16_t x, uint8x16_t m15,
  */
 static inline uint8x16_t cam_rotl8(uint8x16_t x, unsigned n)
 {
-    return vorrq_u8(vshlq_n_u8(x, (int)n), vshrq_n_u8(x, (int)(8u - n)));
+    /* VSHL by a register amount (vshlq_u8), not the _n_ form: the _n_
+     * intrinsics require a compile-time constant and clang enforces that even
+     * when every caller passes a literal.  A negative shift amount means a
+     * right shift in VSHL, so n - 8 is the rotate's low half. */
+    return vorrq_u8(vshlq_u8(x, vdupq_n_s8((int8_t)n)),
+                    vshlq_u8(x, vdupq_n_s8((int8_t)(n - 8u))));
 }
 
 /* FL/FL^-1 rotate a 32-bit half left by one.  The four bytes of the half live

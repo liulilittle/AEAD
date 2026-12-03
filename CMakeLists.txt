@@ -23,7 +23,11 @@ find_package(Threads REQUIRED)
 option(AEAD_BUILD_SHARED   "Build the shared library (aead_shared)"      OFF)
 option(AEAD_BUILD_TESTS    "Build the test suite"                        ON)
 option(AEAD_BUILD_BENCH    "Build the benchmark executables"             ON)
-option(AEAD_SANITIZE       "Build with ASan+UBSan (GCC/Clang only)"      OFF)
+option(AEAD_SANITIZE       "Build with ASan (MSVC) or ASan+UBSan (GCC/Clang)" OFF)
+# MSVC + AEAD_SANITIZE builds the portable backends only; see the AEAD_SANITIZE
+# note below for the isolation matrix that motivates it.
+option(AEAD_MSVC_ASAN_PORTABLE_ONLY
+       "MSVC + AEAD_SANITIZE: build portable backends only (ASan miscompiles AVX-512/GFNI)" ON)
 option(AEAD_STRICT_CT      "Enable constant-time hardening flags"        OFF)
 option(AEAD_STRICT_WARNINGS "Enable the strict warning set"              ON)
 # L3: the Boost.Asio TLS integration (aead::tls::stream) and the optional
@@ -133,6 +137,13 @@ endif()
 # ---------------------------------------------------------------------------
 set(AEAD_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
+# MSVC + ASan: build the portable backends only (see the AEAD_SANITIZE note).
+if(MSVC AND AEAD_SANITIZE AND AEAD_MSVC_ASAN_PORTABLE_ONLY)
+    set(AEAD_ARCH_X86_64 OFF CACHE BOOL "" FORCE)
+    message(STATUS "aead: MSVC + AEAD_SANITIZE -> x86 backends disabled "
+                   "(ASan miscompiles AVX-512/GFNI here; see CMakeLists.txt)")
+endif()
+
 file(GLOB AEAD_CORE_SOURCES  CONFIGURE_DEPENDS "${AEAD_SRC_DIR}/core/*.c")
 file(GLOB AEAD_SOFT_SOURCES  CONFIGURE_DEPENDS "${AEAD_SRC_DIR}/soft/*.c")
 file(GLOB AEAD_MODES_SOURCES CONFIGURE_DEPENDS "${AEAD_SRC_DIR}/modes/*.c")
@@ -203,8 +214,11 @@ set(AEAD_CXX_WARNINGS "")
 if(AEAD_STRICT_WARNINGS)
     if(MSVC)
         # /permissive- is C++-only: it must never be applied to C sources.
-        set(AEAD_C_WARNINGS   /W4)
-        set(AEAD_CXX_WARNINGS /W4 /permissive-)
+        # _CRT_SECURE_NO_WARNINGS matches scripts/build-msvc.ps1: the portable C
+        # code calls getenv()/strcpy() deliberately, and C4996 is not a defect
+        # here.  Without it the CMake path warns where the script path does not.
+        set(AEAD_C_WARNINGS   /W4 /D_CRT_SECURE_NO_WARNINGS)
+        set(AEAD_CXX_WARNINGS /W4 /permissive- /D_CRT_SECURE_NO_WARNINGS)
     else()
         set(AEAD_C_WARNINGS
             -Wall -Wextra -Wpedantic -Werror
@@ -219,7 +233,38 @@ endif()
 set(AEAD_SANITIZE_FLAGS "")
 if(AEAD_SANITIZE)
     if(MSVC)
-        message(WARNING "aead: AEAD_SANITIZE is not supported with MSVC, ignoring")
+        # MSVC has shipped AddressSanitizer since VS 2019 16.9 (/fsanitize=address,
+        # x64 and x86 only).  UBSan has no MSVC equivalent, so the MSVC build gets
+        # ASan alone; the GCC/Clang builds keep ASan+UBSan below.  Verified on
+        # MSVC 19.44: a one-past-the-end stack write is reported as
+        # "stack-buffer-overflow" and the process aborts with exit 1.
+        set(AEAD_SANITIZE_FLAGS /fsanitize=address /Zi)
+
+        # MSVC 19.44 MISCOMPILES the AVX-512 and GFNI translation units when
+        # /fsanitize=address is combined with /arch:AVX512 or /arch:AVX2.  The
+        # symptom is silent wrong output, not an ASan report: test_aead_gcm's
+        # fused-bulk case produces different ciphertext on every run for the
+        # AVX512 and GFNI backends (AEAD_BACKEND_AVX512=5, AEAD_BACKEND_GFNI=6)
+        # while backends 1-4 stay correct.
+        #
+        # Isolation (same machine and CPU):
+        #   MSVC ASan  + x86 backends          -> fused-bulk fails
+        #   MSVC ASan  + AEAD_ARCH_X86_64=OFF  -> 8 of 8 pass
+        #   MSVC no ASan + x86 backends        -> 8 of 8 pass
+        #   GCC  ASan  + x86 backends          -> 8 of 8 pass
+        # A standalone 64-byte zmm round trip survives MSVC ASan intact, so this
+        # is specific to how those kernels are compiled, not a general AVX-512
+        # or ASan limitation, and it is not the known sanitizer
+        # known sanitizer stack-misalignment bug (ASAN_OPTIONS=
+        # detect_stack_use_after_return=0 does not help).
+        #
+        # Mitigation lives at the source-collection block above: an MSVC+ASan
+        # build sets AEAD_ARCH_X86_64=OFF, so only the portable backends are
+        # compiled.  Dropping whole x86 symbols is not an option (aead_dispatch.c
+        # refers to them unconditionally), and per-file sanitizer removal does
+        # not work either because CMake's target-level COMPILE_OPTIONS are
+        # additive.  The accelerated kernels keep their coverage from the
+        # non-ASan MSVC build and from the GCC/Clang ASan builds.
     else()
         set(AEAD_SANITIZE_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
     endif()
@@ -277,6 +322,9 @@ function(aead_apply_isa_flags target)
             # needed for it, but the file is named _avx2.c and the kernel is
             # the x86 SHA-512 entry point.
             set(_opts -mavx2 -maes -mpclmul -mbmi -mbmi2)
+        elseif(_name STREQUAL "blake2b_avx2.c")
+            # 4-lane BLAKE2b AVX2 bulk kernel: pure AVX2, no AES-NI/PCLMUL.
+            set(_opts -mavx2)
         elseif(_name MATCHES "_avx2\.c$")
             set(_opts -mavx2 -maes -mpclmul)
         elseif(_name MATCHES "_gfni\\.c$")
@@ -328,6 +376,13 @@ function(aead_apply_isa_flags target)
                 # assembler encode AESE/AESD/AESMC/VMULL.P64 while the same
                 # binary still runs on a plain ARMv7-A core -- the runtime
                 # HWCAP2 check decides whether the kernel may be called.
+                #
+                # NOTE: clang 18 cannot build this set.  It rejects +aes/+sha2
+                # on armv7-a ("extension not supported"), and its arm_neon.h
+                # defines poly128_t only under __aarch64__, so every
+                # vmull_p64 caller (ghash_pmull.c, gcm_ce.c, xts_ce.c) fails.
+                # GCC is therefore the only supported ARM32 compiler; the
+                # clang AArch64 tree covers the shared kernels.
                 set(_opts -march=armv7-a -mfpu=crypto-neon-fp-armv8)
             elseif(_name STREQUAL "sha512_ce.c")
                 set(_opts -march=armv8.2-a+sha3)
@@ -345,16 +400,34 @@ function(aead_apply_isa_flags target)
             else()
                 set(_opts "")
             endif()
+        elseif(AEAD_ARCH_LOONGARCH64 AND _name MATCHES "^loongarch64\\.c$")
+            # LSX AES uses the vector extension in a single-block kernel; keep
+            # the rest of SP4 and the backend dispatch code at the base ISA.
+            set(_opts -mlsx)
+        elseif(AEAD_ARCH_MIPS64 AND _name MATCHES "^mips64\\.c$")
+            # MSA AES.  The base ISA stays mips64r2 (the toolchain default) so
+            # the object still runs on cores without MSA: the file's own
+            # runtime probe decides at first use, exactly like the LSX branch
+            # above.  -mmsa only permits the encodings; it does not raise the
+            # -march level.
+            set(_opts -mmsa)
         elseif(AEAD_ARCH_PPC64LE AND _name MATCHES "^ppc64le\\.c$")
             # POWER8 vector crypto: vcipher/vncipher/vpmsumd.  The table and
             # the shared kernels are compiled without ISA flags on purpose.
             set(_opts -mcpu=power8 -maltivec -mvsx)
+        elseif(AEAD_ARCH_RISCV64 AND _name MATCHES "^riscv64_rvv\\.c$")
+            # RVV ChaCha20 only.  -march is per translation unit, so the vector
+            # extension is granted to this file alone: riscv64.c keeps the base
+            # ISA and a CPU with Zkn but no V still loads the AES kernels.
+            # The file's own SIGILL probe decides at first use.
+            set(_opts -march=rv64imafdcv_zkn_zknd)
         endif()
-        # The other four SP4 backends (RISC-V 64, s390x, MIPS64, LoongArch64)
-        # publish portable kernels only (scalar interleaved AES + portable
-        # ChaCha20), so there is no riscv64.c/s390x.c/mips64.c/loongarch64.c
-        # to compile with an ISA flag and no per-file option is needed.  Their
-        # backend ids are gated at runtime instead (aead_cpu.c).
+        # (s390x publishes VX ChaCha20 through inline assembly inside the
+        # base-ISA riscv64-style file, so it needs no per-file option: measured
+        # that plain -O2 accepts the vector mnemonics.)
+        # The other SP4 backends (RISC-V 64, s390x) publish portable kernels
+        # only, so there is no per-file ISA option. Their backend ids are gated
+        # at runtime instead (aead_cpu.c).
 
         if(_opts)
             # Source-file properties are directory scoped: both aead and
@@ -414,8 +487,13 @@ function(aead_configure_target target)
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-    # The backend reporting hook needs weak symbols, which MSVC lacks.
-    if(AEAD_BUILD_TESTS AND NOT MSVC)
+    # The backend reporting hook is supplied by the test harness as a strong
+    # symbol.  GCC/Clang additionally get a weak fallback inside the library;
+    # MSVC has no weak symbols, so there the library must not define it at all
+    # and AEAD_TESTING has to be defined for the test build -- otherwise
+    # aead_dispatch.c emits a strong definition that collides with the harness
+    # one and the link fails with LNK2005 (verified on MSVC 19.44).
+    if(AEAD_BUILD_TESTS)
         target_compile_definitions(${target} PRIVATE AEAD_TESTING=1)
         target_include_directories(${target} PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/harness")

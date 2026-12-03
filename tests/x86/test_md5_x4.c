@@ -263,7 +263,17 @@ AEAD_TEST(md5_x4_multi_and_zero_blocks)
  */
 AEAD_TEST(md5_x4_calls_count_real_invocations)
 {
-    uint8_t in[MD5_X4_LANES * 64u];
+    /*
+     * Four blocks, not one: aead_md5_compress4_bulk() advances by
+     * MD5_X4_LANES * 64 bytes per block (see aead_md5x4_block4()'s
+     * `data + 256u * b`), so the 4-block call below reads 4 * 256 = 1024
+     * bytes.  With the buffer sized for a single block this test read 768
+     * bytes past the end of `in`; on MSVC that surfaced as an intermittent
+     * crash inside md5_x4_calls_count_real_invocations (measured: 2 of 12
+     * runs exited 5 with no FAIL line, the log stopping right after this
+     * test's RUN banner) while GCC and Clang happened not to fault.
+     */
+    uint8_t in[4u * (MD5_X4_LANES * 64u)];
     uint32_t st[MD5_X4_LANES * 4u];
     unsigned r;
     uint64_t before;

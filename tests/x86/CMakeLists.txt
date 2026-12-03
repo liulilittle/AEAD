@@ -71,15 +71,23 @@ if(AEAD_ARCH_X86_64)
 
     # TSC cycles/byte for every backend.  Not registered with CTest: it takes
     # seconds and its numbers are only meaningful on an idle machine.
-    add_executable(bench_x86 bench_x86.c)
-    set_target_properties(bench_x86 PROPERTIES
-        C_STANDARD 99
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF)
-    target_link_libraries(bench_x86 PRIVATE aead)
-    target_compile_options(bench_x86 PRIVATE ${AEAD_C_WARNINGS} ${AEAD_SANITIZE_FLAGS})
-    target_link_options(bench_x86 PRIVATE ${AEAD_SANITIZE_FLAGS})
-    target_include_directories(bench_x86 PRIVATE
-        "${CMAKE_SOURCE_DIR}/src/core"
-        "${CMAKE_SOURCE_DIR}/src/x86")
+    #
+    # MSVC is excluded: the timing loop is written with GCC inline asm
+    # (`__asm__ __volatile__("rdtsc" ...)`), which cl.exe does not parse.  The
+    # benchmark is a developer tool, not a correctness check, so the port is not
+    # worth a second implementation -- the same measurements stay available on
+    # the GCC/Clang builds, which are what the perf numbers are quoted from.
+    if(NOT MSVC)
+        add_executable(bench_x86 bench_x86.c)
+        set_target_properties(bench_x86 PROPERTIES
+            C_STANDARD 99
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF)
+        target_link_libraries(bench_x86 PRIVATE aead)
+        target_compile_options(bench_x86 PRIVATE ${AEAD_C_WARNINGS} ${AEAD_SANITIZE_FLAGS})
+        target_link_options(bench_x86 PRIVATE ${AEAD_SANITIZE_FLAGS})
+        target_include_directories(bench_x86 PRIVATE
+            "${CMAKE_SOURCE_DIR}/src/core"
+            "${CMAKE_SOURCE_DIR}/src/x86")
+    endif()
 endif()

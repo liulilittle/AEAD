@@ -26,7 +26,7 @@
  * ----
  * Fewer than sixteen blocks are handed to the portable kernel.  That keeps the
  * vector loop branch-free and matters only for messages below 1 KiB, which the
- * measurement rules in .opencode/measurement.md exclude anyway.
+ * measurement rules in docs/performance.md exclude anyway.
  *
  * GATING
  * ------

@@ -78,9 +78,10 @@ aead_status aead_check_abi(void)
     if (aead_abi_version() != (uint32_t)AEAD_ABI_VERSION) {
         return AEAD_ERR_ABI_MISMATCH;
     }
-    if (sizeof(aead_hdr) != AEAD_HDR_BYTES) {
-        return AEAD_ERR_ABI_MISMATCH;
-    }
+    /* The aead_hdr size is asserted at compile time in aead_internal.h
+     * (hdr_is_16).  Re-checking sizeof() against the same constant here makes
+     * the condition constant, which MSVC /W4 reports as C4127 and /WX turns
+     * into an error on the CMake path. */
     if (!aead_size_table_ok()) {
         return AEAD_ERR_ABI_MISMATCH;
     }

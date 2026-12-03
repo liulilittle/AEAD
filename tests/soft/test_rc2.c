@@ -8,8 +8,8 @@
  *   - Effective-key-bit boundary vectors for 8, 16 and 40 bits generated
  *     with the OpenSSL 3.0.13 legacy provider (RC2-ECB with
  *     EVP_CTRL_SET_RC2_KEY_BITS); 63/64/128 are covered by the RFC set.
- *     The same OpenSSL provider is the differential oracle used separately
- *     by tests/soft/rc2_openssl_diff.c.
+ *     No OpenSSL RC2 differential oracle exists in this tree, so those
+ *     boundary values rest on the legacy-provider transcription alone.
  *
  * What is exercised here:
  *   - every RFC KAT, both directions, plus the effective-bit boundaries

@@ -258,7 +258,7 @@ aead_status aead_backend_selftest(aead_backend backend);
 | --- | --- |
 | 参数 | `backend` — 待测试的后端 |
 | 返回 | 每个向量都匹配时返回 `AEAD_OK` |
-| 错误码 | `AEAD_ERR_INTERNAL`（不匹配：CPU 损坏或后端被错误编译）、`AEAD_ERR_BACKEND_UNAVAILABLE`（CPU 跑不了）、`AEAD_ERR_NOT_SUPPORTED`（未编入） |
+| 错误码 | `AEAD_ERR_INTERNAL`（不匹配：CPU 损坏或后端被错误编译）、`AEAD_ERR_INVALID_ARG`（`AEAD_BACKEND_AUTO`，或枚举外的 id：没有可测的东西）、`AEAD_ERR_BACKEND_UNAVAILABLE`（CPU 跑不了）、`AEAD_ERR_NOT_SUPPORTED`（未编入） |
 | 线程安全 | 是 |
 | 常数时间 | 不适用 |
 

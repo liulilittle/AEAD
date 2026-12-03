@@ -11,8 +11,7 @@
  * SCOPE OF M73: M73 requires the PORTABLE AES path to be table-free.  It does
  * not cover SM4 -- the decision text says "Portable AES table-freeness ...
  * bitsliced or composite-field, table-driven forbidden".  This S-box is
- * therefore permitted here, and the architecture owner has confirmed that
- * ruling (see .opencode/wave2/soft/CONTRACT_ISSUES.md section 6).  The
+ * therefore permitted here: the table-freeness rule governs AES only.  The
  * constant-time guarantee for SM4 is delivered by the GFNI and NEON backends,
  * not by this file.
  *

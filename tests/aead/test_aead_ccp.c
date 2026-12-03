@@ -215,6 +215,274 @@ static const size_t frag_schedules[][16] = {
 };
 #define FRAG_COUNT ((int)(sizeof(frag_schedules) / sizeof(frag_schedules[0])))
 
+/*
+ * I7 on the ChaCha20-Poly1305 stream: a zero-length call is a pure no-op and
+ * must not advance the phase.
+ *
+ * ccp_update() closes the AAD phase lazily -- the first call that actually
+ * carries message bytes runs ccp_close_aad(), which zero-pads and flushes the
+ * pending AAD tail into Poly1305.  Nothing exercised a zero-length update
+ * here: this suite has no update(..., 0) call at all, and CCP is not reachable
+ * through aead_any_stream_* (it has its own entry points), so the generic test
+ * cannot cover it either.  Measured (round 717): making the zero-length update
+ * run ccp_close_aad() left all seven tests green.
+ *
+ * The assertion is differential: the same AAD and message are run twice, once
+ * with update(NULL, 0) interleaved before any message byte and once without,
+ * and the ciphertext plus tag must agree.  A handler that flushed the AAD tail
+ * early would produce a different Poly1305 input and therefore a different tag.
+ */
+AEAD_TEST(aead_ccp_zero_length_calls_are_noops)
+{
+    static const size_t splits[] = { 0u, 1u, 15u, 16u, 17u, 33u };
+    static uint8_t aad[48];
+    static uint8_t pt[37];
+    uint8_t key[32];
+    uint8_t nonce[12];
+    uint8_t ref_ct[37];
+    uint8_t ref_tag[16];
+    uint8_t got_ct[37];
+    uint8_t got_tag[16];
+    uint8_t back[37];
+    size_t i;
+    size_t si;
+    int cases = 0;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i * 17u + 0x39u);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(i * 11u + 0x5Fu);
+    }
+    for (i = 0u; i < sizeof(aad); i++) {
+        aad[i] = (uint8_t)(i * 7u + 0x23u);
+    }
+    for (i = 0u; i < sizeof(pt); i++) {
+        pt[i] = (uint8_t)(i * 3u + 0x47u);
+    }
+
+    /* Reference: no zero-length call anywhere. */
+    {
+        aead_ccp_stream s1;
+        size_t out_len = 0u;
+        aead_status st;
+
+        memset(ref_ct, 0, sizeof(ref_ct));
+        memset(ref_tag, 0, sizeof(ref_tag));
+        st = aead_chacha20_poly1305_stream_init(&s1, key, nonce, sizeof(nonce),
+                                                sizeof(aad), 1, sizeof(pt), 1);
+        AEAD_CHECK(st == AEAD_OK);
+        if (st != AEAD_OK) {
+            return;
+        }
+        AEAD_CHECK(aead_chacha20_poly1305_stream_aad(&s1, aad, sizeof(aad))
+                   == AEAD_OK);
+        AEAD_CHECK(aead_chacha20_poly1305_stream_update(&s1, pt, sizeof(pt),
+                                                        ref_ct, sizeof(ref_ct),
+                                                        &out_len) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(out_len, sizeof(pt));
+        AEAD_CHECK(aead_chacha20_poly1305_stream_final_encrypt(
+                       &s1, ref_ct + out_len, 0u, &out_len, ref_tag, 16u)
+                   == AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s1);
+    }
+
+    for (si = 0u; si < sizeof(splits) / sizeof(splits[0]); si++) {
+        size_t at = splits[si];
+        aead_ccp_stream s2;
+        size_t out_len = 0u;
+        aead_status st;
+
+        memset(got_ct, 0, sizeof(got_ct));
+        memset(got_tag, 0, sizeof(got_tag));
+        st = aead_chacha20_poly1305_stream_init(&s2, key, nonce, sizeof(nonce),
+                                                sizeof(aad), 1, sizeof(pt), 1);
+        AEAD_CHECK(st == AEAD_OK);
+        if (st != AEAD_OK) {
+            break;
+        }
+
+        /* Zero-length message update while the AAD phase is still open: it
+         * must be accepted and must not flush the pending AAD tail. */
+        AEAD_CHECK_MSG(aead_chacha20_poly1305_stream_update(
+                           &s2, NULL, 0u, NULL, 0u, &out_len) == AEAD_OK,
+                       "I7: update(NULL, 0) must be accepted");
+        AEAD_CHECK_EQ_U64(out_len, 0u);
+
+        if (at != 0u) {
+            AEAD_CHECK_MSG(aead_chacha20_poly1305_stream_aad(&s2, aad, at)
+                               == AEAD_OK,
+                           "I7: update(0) must not close the AAD phase");
+        }
+        AEAD_CHECK(aead_chacha20_poly1305_stream_aad(&s2, NULL, 0u) == AEAD_OK);
+        if (sizeof(aad) - at > 0u) {
+            AEAD_CHECK(aead_chacha20_poly1305_stream_aad(&s2, aad + at,
+                                                         sizeof(aad) - at)
+                       == AEAD_OK);
+        }
+        AEAD_CHECK(aead_chacha20_poly1305_stream_aad(&s2, NULL, 0u) == AEAD_OK);
+
+        /* Zero-length message update between the two halves. */
+        AEAD_CHECK(aead_chacha20_poly1305_stream_update(&s2, NULL, 0u, NULL, 0u,
+                                                        &out_len) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(out_len, 0u);
+        AEAD_CHECK(aead_chacha20_poly1305_stream_update(&s2, pt, sizeof(pt),
+                                                        got_ct, sizeof(got_ct),
+                                                        &out_len) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(out_len, sizeof(pt));
+        AEAD_CHECK(aead_chacha20_poly1305_stream_update(&s2, NULL, 0u, NULL, 0u,
+                                                        &out_len) == AEAD_OK);
+        AEAD_CHECK_EQ_U64(out_len, 0u);
+        AEAD_CHECK(aead_chacha20_poly1305_stream_final_encrypt(
+                       &s2, got_ct + sizeof(pt), 0u, &out_len, got_tag, 16u)
+                   == AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s2);
+
+        AEAD_CHECK_EQ_MEM(got_ct, ref_ct, sizeof(pt));
+        AEAD_CHECK_EQ_MEM(got_tag, ref_tag, 16u);
+
+        /* And the result must still open. */
+        memset(back, 0, sizeof(back));
+        AEAD_CHECK(aead_chacha20_poly1305_open(key, nonce, sizeof(nonce), aad,
+                                               sizeof(aad), got_ct, sizeof(pt),
+                                               back, sizeof(back), got_tag,
+                                               16u) == AEAD_OK);
+        AEAD_CHECK_EQ_MEM(back, pt, sizeof(pt));
+        cases++;
+    }
+    AEAD_CHECK(cases >= 6);
+}
+
+/*
+ * AAD that arrives in pieces must authenticate exactly like AAD that arrives
+ * at once.
+ *
+ * aead_ccp_segmentation_invariance fragments the *message* but calls
+ * aead_chacha20_poly1305_stream_aad() exactly once per context, so the AAD
+ * carry-in path (p1305_absorb()'s `*buflen != 0` branch, entered from
+ * ccp_aad() with `s->aad_len % 16`) was never executed by the suite.  On a
+ * first all-at-once call `aad_len` is 0, so forcing the carry to zero is
+ * invisible; it only corrupts a second AAD call.  Measured (round 715):
+ * `buflen = 0u;` at that site left all six tests green.
+ *
+ * The reference is the one-shot aead_chacha20_poly1305_seal() of the same AAD,
+ * already pinned by the RFC 8439 vectors in aead_ccp_kat, so this asserts
+ * equivalence with a KAT-covered path rather than a second hand-written vector.
+ */
+AEAD_TEST(aead_ccp_aad_segmented)
+{
+    static const size_t aad_lens[] = { 1u, 15u, 16u, 17u, 31u, 32u, 33u, 64u, 65u };
+    static const size_t sched_a[] = { 1u };
+    static const size_t sched_b[] = { 15u };
+    static const size_t sched_c[] = { 16u };
+    static const size_t sched_d[] = { 17u };
+    static const size_t sched_e[] = { 1u, 15u };
+    static const size_t sched_f[] = { 7u, 9u, 3u, 13u };
+    static const struct {
+        const size_t *sched;
+        size_t nfrag;
+        const char *name;
+    } schedules[] = {
+        { sched_a, 1u, "1-byte pieces" },
+        { sched_b, 1u, "15-byte pieces" },
+        { sched_c, 1u, "16-byte pieces" },
+        { sched_d, 1u, "17-byte pieces" },
+        { sched_e, 2u, "1 then 15" },
+        { sched_f, 4u, "7/9/3/13" }
+    };
+    static uint8_t pt[61];
+    uint8_t key[32];
+    uint8_t nonce[12];
+    uint8_t aad[80];
+    uint8_t one_ct[61];
+    uint8_t one_tag[16];
+    uint8_t frag_ct[61];
+    uint8_t frag_tag[16];
+    size_t i;
+    size_t li;
+    size_t si;
+    int cases = 0;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i * 13u + 0x81u);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(i * 5u + 0x41u);
+    }
+    for (i = 0u; i < sizeof(aad); i++) {
+        aad[i] = (uint8_t)(i * 23u + 0x37u);
+    }
+    for (i = 0u; i < sizeof(pt); i++) {
+        pt[i] = (uint8_t)(i * 3u + 0x19u);
+    }
+
+    for (li = 0u; li < sizeof(aad_lens) / sizeof(aad_lens[0]); li++) {
+        size_t alen = aad_lens[li];
+        aead_status st;
+
+        memset(one_ct, 0, sizeof(one_ct));
+        memset(one_tag, 0, sizeof(one_tag));
+        st = aead_chacha20_poly1305_seal(key, nonce, sizeof(nonce), aad, alen,
+                                         pt, sizeof(pt), one_ct,
+                                         sizeof(one_ct), one_tag, 16u);
+        AEAD_CHECK(st == AEAD_OK);
+        if (st != AEAD_OK) {
+            continue;
+        }
+
+        for (si = 0u; si < sizeof(schedules) / sizeof(schedules[0]); si++) {
+            aead_ccp_stream s2;
+            uint8_t back[61];
+            size_t fed = 0u;
+            size_t ai = 0u;
+            size_t out_len = 0u;
+
+            memset(frag_ct, 0, sizeof(frag_ct));
+            memset(frag_tag, 0, sizeof(frag_tag));
+            st = aead_chacha20_poly1305_stream_init(&s2, key, nonce,
+                                                    sizeof(nonce), alen, 1,
+                                                    sizeof(pt), 1);
+            AEAD_CHECK(st == AEAD_OK);
+            while (fed < alen) {
+                size_t n = schedules[si].sched[ai % schedules[si].nfrag];
+
+                if (n > alen - fed) {
+                    n = alen - fed;
+                }
+                st = aead_chacha20_poly1305_stream_aad(&s2, aad + fed, n);
+                AEAD_CHECK_MSG(st == AEAD_OK, schedules[si].name);
+                if (st != AEAD_OK) {
+                    break;
+                }
+                fed += n;
+                ai++;
+            }
+            if (st == AEAD_OK) {
+                st = aead_chacha20_poly1305_stream_update(
+                    &s2, pt, sizeof(pt), frag_ct, sizeof(frag_ct), &out_len);
+                AEAD_CHECK(st == AEAD_OK);
+                AEAD_CHECK_EQ_U64(out_len, sizeof(pt));
+                st = aead_chacha20_poly1305_stream_final_encrypt(
+                    &s2, frag_ct + out_len, 0u, &out_len, frag_tag, 16u);
+                AEAD_CHECK(st == AEAD_OK);
+                AEAD_CHECK_EQ_MEM(frag_ct, one_ct, sizeof(pt));
+                AEAD_CHECK_EQ_MEM(frag_tag, one_tag, 16u);
+            }
+            aead_chacha20_poly1305_stream_clear(&s2);
+
+            /* The tag must not depend on how the AAD was split. */
+            memset(back, 0, sizeof(back));
+            st = aead_chacha20_poly1305_open(key, nonce, sizeof(nonce), aad,
+                                             alen, frag_ct, sizeof(pt), back,
+                                             sizeof(back), frag_tag, 16u);
+            AEAD_CHECK(st == AEAD_OK);
+            AEAD_CHECK_EQ_MEM(back, pt, sizeof(pt));
+            cases++;
+        }
+    }
+    AEAD_CHECK(cases >= 50);
+}
+
 AEAD_TEST(aead_ccp_segmentation_invariance)
 {
     static const size_t lens[] = { 0u, 1u, 15u, 16u, 17u, 63u, 64u, 65u, 127u,
@@ -678,4 +946,63 @@ AEAD_TEST(aead_ccp_long_message_kernel_kat)
                                                   sizeof(aad), ct, sizeof(ct),
                                                   back, sizeof(back), tag, 16u),
                       AEAD_ERR_AUTH_FAILED);
+}
+
+/*
+ * Declared-length ceiling for ChaCha20-Poly1305 (aead_ccp.c:439/:442).
+ *
+ * Same contract as the GCM case, but the limit is AEAD_CCP_MAX_BYTES (2^38-64)
+ * and it is evaluated through AEAD_LEN_EXCEEDS, which compiles to a constant 0
+ * when size_t is 32-bit -- hence the preprocessor guard.
+ */
+AEAD_TEST(aead_ccp_declared_length_limit)
+{
+    uint8_t key[32];
+    uint8_t nonce[12];
+    unsigned i;
+
+    for (i = 0u; i < sizeof(key); i++) {
+        key[i] = (uint8_t)(i * 7u + 3u);
+    }
+    for (i = 0u; i < sizeof(nonce); i++) {
+        nonce[i] = (uint8_t)(i + 0x51u);
+    }
+
+#if SIZE_MAX > 0xFFFFFFFFu
+    {
+        /* Declared inside the guard: on a 32-bit size_t the whole block is
+         * compiled out and an outer declaration would be unused (-Werror). */
+        aead_ccp_stream s;
+        const size_t lim = (size_t)AEAD_CCP_MAX_BYTES;
+
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init(&s, key, nonce,
+                                                             sizeof(nonce), lim,
+                                                             1, 0u, 1), AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s);
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init(&s, key, nonce,
+                                                             sizeof(nonce), 0u,
+                                                             1, lim, 1), AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s);
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init_decrypt(
+                              &s, key, nonce, sizeof(nonce), lim, 1, 0u, 1),
+                          AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s);
+
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init(
+                              &s, key, nonce, sizeof(nonce), lim + 1u, 1, 0u, 1),
+                          AEAD_ERR_LENGTH_LIMIT);
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init(
+                              &s, key, nonce, sizeof(nonce), 0u, 1, lim + 1u, 1),
+                          AEAD_ERR_LENGTH_LIMIT);
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init_decrypt(
+                              &s, key, nonce, sizeof(nonce), 0u, 1, lim + 1u, 1),
+                          AEAD_ERR_LENGTH_LIMIT);
+
+        AEAD_CHECK_EQ_U64(aead_chacha20_poly1305_stream_init(
+                              &s, key, nonce, sizeof(nonce), SIZE_MAX, 0,
+                              SIZE_MAX, 0),
+                          AEAD_OK);
+        aead_chacha20_poly1305_stream_clear(&s);
+    }
+#endif
 }

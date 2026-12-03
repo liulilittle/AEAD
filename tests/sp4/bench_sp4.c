@@ -151,6 +151,90 @@ static void report(const char *what, uint64_t med_a, uint64_t med_b)
            med_b != 0u ? (double)med_b / (double)med_a : 0.0);
 }
 
+/*
+ * docs/performance.md:29-37 requires interleaved A/B/B/A sampling in one
+ * process, so a clock or load change hits both sides and no number measured in
+ * run X is compared against a number measured in run Y.
+ *
+ * The previous version ran all RUNS samples of A and only then all RUNS samples
+ * of B -- exactly the pattern the document forbids -- while the file header
+ * claimed A/B/B/A.  The loops below alternate the pair order every other
+ * iteration, which is what makes a monotonic drift cancel within each pair.
+ *
+ * `order` records which side ran first in each pair so main() can verify the
+ * alternation instead of trusting the code to look right.  A bench with no
+ * assertion cannot show that its own sampling is wrong; that is why the check
+ * exists.
+ */
+#define ABBA_CTR(aa, bb, order)                                              \
+    do {                                                                     \
+        for (i = 0u; i < RUNS; i++) {                                        \
+            if ((i & 1u) == 0u) {                                            \
+                order[i] = 0u;                                               \
+                aa[i] = bench_ctr(SP4_BE, rk, rounds, in, out, sizeof(in));   \
+                bb[i] = bench_ctr(AEAD_BACKEND_SOFT, rk, rounds, in, out,     \
+                                  sizeof(in));                               \
+            } else {                                                         \
+                order[i] = 1u;                                               \
+                bb[i] = bench_ctr(AEAD_BACKEND_SOFT, rk, rounds, in, out,     \
+                                  sizeof(in));                               \
+                aa[i] = bench_ctr(SP4_BE, rk, rounds, in, out, sizeof(in));   \
+            }                                                                \
+        }                                                                    \
+    } while (0)
+
+#define ABBA_CBC(aa, bb, order)                                              \
+    do {                                                                     \
+        for (i = 0u; i < RUNS; i++) {                                        \
+            if ((i & 1u) == 0u) {                                            \
+                order[i] = 0u;                                               \
+                aa[i] = bench_cbc_dec(SP4_BE, rk, rounds, in, out,            \
+                                      sizeof(in));                           \
+                bb[i] = bench_cbc_dec(AEAD_BACKEND_SOFT, rk, rounds, in, out, \
+                                      sizeof(in));                           \
+            } else {                                                         \
+                order[i] = 1u;                                               \
+                bb[i] = bench_cbc_dec(AEAD_BACKEND_SOFT, rk, rounds, in, out, \
+                                      sizeof(in));                           \
+                aa[i] = bench_cbc_dec(SP4_BE, rk, rounds, in, out,            \
+                                      sizeof(in));                           \
+            }                                                                \
+        }                                                                    \
+    } while (0)
+
+#define ABBA_CHACHA(aa, bb, order)                                           \
+    do {                                                                     \
+        for (i = 0u; i < RUNS; i++) {                                        \
+            if ((i & 1u) == 0u) {                                            \
+                order[i] = 0u;                                               \
+                aa[i] = bench_chacha(SP4_BE, chacha_key, in, out,             \
+                                     sizeof(in));                            \
+                bb[i] = bench_chacha(AEAD_BACKEND_SOFT, chacha_key, in, out,  \
+                                     sizeof(in));                            \
+            } else {                                                         \
+                order[i] = 1u;                                               \
+                bb[i] = bench_chacha(AEAD_BACKEND_SOFT, chacha_key, in, out,  \
+                                     sizeof(in));                            \
+                aa[i] = bench_chacha(SP4_BE, chacha_key, in, out,             \
+                                     sizeof(in));                            \
+            }                                                                \
+        }                                                                    \
+    } while (0)
+
+/* The sampling order must alternate.  A batched A-then-B run (the shape this
+ * file used to have) fails here even though its numbers look plausible. */
+static int order_alternates(const unsigned order[RUNS])
+{
+    unsigned i;
+
+    for (i = 0u; i < RUNS; i++) {
+        if (order[i] != (i & 1u)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 #if !SP4_HAVE
 int main(void)
 {
@@ -176,7 +260,9 @@ int main(void)
     unsigned rounds = 0u;
     uint64_t a[RUNS];
     uint64_t b[RUNS];
+    unsigned order[RUNS];
     unsigned i;
+    int bad_order = 0;
 
     if (!aead_backend_compiled(SP4_BE) || !aead_backend_available(SP4_BE)) {
         printf("sp4 bench: backend %s not compiled/available\n",
@@ -192,25 +278,25 @@ int main(void)
            aead_backend_name(SP4_BE), (unsigned)(BUF_BYTES / 1024u), RUNS,
            REPEAT);
 
-    for (i = 0u; i < RUNS; i++) {
-        a[i] = bench_ctr(SP4_BE, rk, rounds, in, out, sizeof(in));
-        b[i] = bench_ctr(AEAD_BACKEND_SOFT, rk, rounds, in, out, sizeof(in));
-    }
+    ABBA_CTR(a, b, order);
+    bad_order |= !order_alternates(order);
     report("AES-CTR", median_u64(a), median_u64(b));
 
-    for (i = 0u; i < RUNS; i++) {
-        a[i] = bench_cbc_dec(SP4_BE, rk, rounds, in, out, sizeof(in));
-        b[i] = bench_cbc_dec(AEAD_BACKEND_SOFT, rk, rounds, in, out,
-                             sizeof(in));
-    }
+    ABBA_CBC(a, b, order);
+    bad_order |= !order_alternates(order);
     report("AES-CBCd", median_u64(a), median_u64(b));
 
-    for (i = 0u; i < RUNS; i++) {
-        a[i] = bench_chacha(SP4_BE, chacha_key, in, out, sizeof(in));
-        b[i] = bench_chacha(AEAD_BACKEND_SOFT, chacha_key, in, out,
-                            sizeof(in));
-    }
+    ABBA_CHACHA(a, b, order);
+    bad_order |= !order_alternates(order);
     report("ChaCha20", median_u64(a), median_u64(b));
+
+    if (bad_order != 0) {
+        printf("FAIL: sampling order is not interleaved A/B/B/A"
+               " (docs/performance.md:29-37)\n");
+        return 1;
+    }
+    printf("sampling: interleaved A/B/B/A, median of %u (docs/performance.md"
+           ":29-40)\n", (unsigned)RUNS);
 
     printf("NOTE: ns/B is QEMU host wall time, not cycles/byte.  The ratio is\n"
            "the meaningful quantity; the absolute value is an emulator artifact\n"

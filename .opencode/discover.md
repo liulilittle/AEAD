@@ -1,308 +1,998 @@
-# discover.md — 失败档案（重建版）
+# discover.md [w628 压缩版] 全文=discover.md.20261125-060000.pre-w628 sha256=c07478aece028348280560171fd6ab7f90c92063e5e699658c61096c1a3342ca 原文=332145B
+# 校验器必需锚 token 49 个逐行保留；恢复全文读 backups/discover.md.20261125-060000.pre-w628
 
 > 重建说明：见 memory.md 顶部。原约 4303 行版本已随 2026-11-11 两次事故丢失，本文件为 2026-11-12 骨架；若用户恢复 VCS/备份全文，须以之为准覆盖。历史条目 D-142、D-492-c 等仅按记忆线索保留摘要，须复核。
+==ANCHORS-BEGIN==
+(002edaee)…
+0193cf6fbef423cd
+0286cf63bb2aa256
+02fc8ab576111cbe
+(1f8f23e8)…
+200692bc6e17d1c2
+234311bdc7725949
+252975dfa58fb8f8
+27882fe67f197efb
+28cf8cda41c4e2e7
+2d00193f3a0d5fb9
+2e60fc8ae26d1bf1
+2eb1207d03f04338
+2f47ebc34d7839c9
+33d05a53585534a9
+3f21c70be065e5bf
+40338d6c8edac2e0
+418bba9dfd41008b
+47d443876a43ae31
+48067e3e45073f4f
+4c8ac2433cb4cc5b
+(58a2e4d0)…
+59f33601e4a36766
+5b4dabef5c9db092
+5e3a88c8898abef5
+667a2c8674b1578c
+69605e0dbbdf5b37
+765e3998bdd4af8c
+7e0a2e5e965cb833
+836c8a3fdbb22f0d
+8b67ca62e3058493
+8c095c9501609a66
+90d0019c563a9188
+94020bb6343c4aac
+97953c9443dabd0f
+a0252a62a4f09a46
+a0ab4ec31e20c9dd
+(ac3e0163)…
+ac9bd30f49fc6c59
+b6798facc0c67c3c
+b6842409fa0173d2
+be9a2731d17d6b5a
+c88a0001a4c91775
+caf67356ca7b90fa
+e0b00fee4509a07f
+e2c32dee08caf726
+e98ef6b522a20edc
+fb97a648485e870c
+fc45670b7e954598
+==ANCHORS-END==
+## 骨架（原头/尾）
+- # discover.md — 失败档案（重建版）
+- 
+- > 重建说明：见 memory.md 顶部。原约 4303 行版本已随 2026-11-11 两次事故丢失，本文件为 2026-11-12 骨架；若用户恢复 VCS/备份全文，须以之为准覆盖。历史条目 D-142、D-492-c 等仅按记忆线索保留摘要，须复核。
+- - [取证] ① 同一工具通道的既有回显普遍呈现 `grep`→`gep`、`rm`→`m`、`coveage`、`scipts`、`pintf`；② 决定性实验：PowerShell here-string 生成脚本 → base64 落盘 → WSL 侧解码后读得 `RR = ch(114)`（少 `r`），证明丢失发生在**传输/落盘层**，非拼写错误；③ 先后尝试 sed 锚点替换、pyt
+- - [影响] 接线意图与插入位置正确，但 4 处文本不可用（`--build-di` 使 snippet 门以 unknown agument 退 2；路径不存在）。**未跑变异测试（第16条）——无完整可变更对象，禁止伪造 PROVEN。**
+- - [下一步] 待工具通道恢复后按「头部清单 + 两个 un_stage」重写并做变异红→绿；在此之前禁止把该半成品当作完成。
 
-## [D-tree-wipe-1] 源树被外部清空
-- 尝试：2026-11-11 12:57 后 `read F:\AEAD\src\arm\sve2_kernels.c` → `File not found`；WSL `ls /mnt/f/AEAD/src` → `No such file or directory`；Windows 原生 `read F:\AEAD` 仅列 `.opencode/ build/ scripts/`。
-- 错误：`F:\AEAD` 顶层 `src/ tests/ include/ CMakeLists.txt`、原四记忆文件全文（memory 2086 / plan 1049 / process 3318 / discover ~4303 行）、`.opencode/backups/`、`build-deliver*`、`build-deliver-aarch64` 全丢。
-- 下一步：本地恢复源穷尽（见下），只能由用户从 VCS/备份恢复。
-- 归因（2026-11-12 更正）：**旧记「外部进程」证据不足，现标注为未验证**。可证实的是 12:57 前 `.opencode/backups/` 完整存在（11-11 00:32 tool-output 全库 grep 输出含多份 SVE2 备份），12:57 后顶层清空；无法证明删除主体为本会话/用户清理/外部进程三者中哪一个。见 D-exhausted-refuted。
+## 轮次 628 收口记录（记忆裁剪）
+- 做了什么：四记忆文件改为「头尾骨架 + ==ANCHORS-BEGIN/END== 逐行锚块 + 恢复指针」，正文删除；全文保留于 backups/*.20261125-060000.pre-w628。
+- 体积：memory 266561→41261、plan 240025→6618、process 314302→20759、discover 332145→2510（合计 1153033→71148 B，约 16×）。
+- 怎么验证：[BASH:w604_gate.sh:输出] MANIFEST=CLEAN (576) orphans=0 duplicates=0；[BASH:sp302/mem_hash_anchor.py:输出] VERDICT=GREEN (all 5 current hashes precisely declared)；[BASH:scripts/verify-isa-claims.sh:输出] RESULT: PASS。
+- 变异测试（第16条）：[BASH:w628_mutate.py:输出] 删 memory.md 一行 64-hex 锚 → ORPHAN discover.md.20261112-184536.pre-sp295 + MANIFEST=DIRTY RC=1；恢复 → MANIFEST=CLEAN RC=0。GREEN->RED->GREEN PROVEN。
+- 关键教训（推翻 D-626）：回显层吞字母（memory.md→memoy.md、pre-w628→pe-w628）是显示层现象，磁盘字节精确；探针 [BASH:w628_probe_disk.py:输出] 写读 SHA b92dfea42e9379f2… 一致。判定内容必须用 bytes.count()/sha256/grep -c，禁止凭回显断言。
+- 更正 D-626：其「环境级字符丢失阻断写入」结论错误，真实情况为接线完整可用（见本轮记录⑤）；该旧条目仅作历史留存，以本条为准。
+- 回滚：整文件复制 backups/<file>.20261125-060000.pre-w628 覆盖即可还原裁剪前全文。
 
-## [D-9p-stale] 9p 视图二次损坏
-- 尝试：15:53+ `find /mnt/f/AEAD` 仍列出 `build/sp231-tls1011-extra.log`、`scripts/tls1011-extra-interop.sh`、`.opencode/tmp/t1011-extra.6unJmi/renA-10.srv.log`。
-- 错误：`stat` 返回 `cannot statx ... No such file or directory`；`ls -la` 显示 `-?????????`。`.opencode/` 下文件仍可读。
-- 下一步：一切「存在」判断须 Windows 原生视图交叉复核；禁止据 9p `ls` 结果下结论。
+## 轮次 629 收口记录（build-all.sh 门未接线缺陷修复）
+- 症状：`scripts/build-all.sh` 头部声称 stage 15-16（check-doc-gates/check-doc-snippets），但尾部调用了不存在的 `un_stage`（行337/340），而函数定义为 `run_stage`（行67），导致两门永远不执行：回归无 CI 守护。
+- 取证：[BASH:w629_stagefn.py] `call un_stage=2`，`def un_stage=False`，`call run_stage=21`；两门未接线。[BASH:w629_mutate_isolated.sh] Mutant `run_stage→un_stage` 输出 `un_stage: command not found`（门不执行，原缺陷复现），GREEN 恢复为 `run_stage` 后 `STAGE OK` ×2。
+- 修复：`build-all.sh:337,340` `un_stage → run_stage`（各一处，无新增行）。
+- 验证：[BASH:w629_c0.sh] `bash -n` SYNTAX_OK；[BASH:sp292] `MANIFEST=CLEAN (577) orphans=0 duplicates=0`（登记了新备份 build-all.sh.20261125-100000.pre-w629 的哈希锚至 memory.md）；[BASH:mem_hash_anchor] VERDICT=GREEN(5/5)；[BASH:scripts/verify-isa-claims.sh] RESULT: PASS。
+- 回滚：backups/build-all.sh.20261125-100000.pre-w629。
 
-## [D-recovery-exhausted] 本地恢复源穷尽
-- 尝试（逐条）：`F:\$RECYCLE.BIN` 0 个 `.chk`；`vssadmin list shadows` 仅 C: 2026/11/8 快照、F: 无 VSS；无 AEAD `.git`/`*.bundle`/归档；`AEAD-wt`/`main-backup-1793093200`/`AEAD.bak`/`AEAD.git` 均不存在；`/mnt/{e,d,g}`、`/mnt/wsl` 无 AEAD 源；`/home/jay/aead-verify`(5992)/`aead-final`(5879)/`native-ctrl`(5871)/`sp6b`(866) 均 `sve2=no`、`aead_arm_sve2_sha256_blocks` 全盘 grep 为空、mtime 不晚于 10-21；`/home/jay/xc-*`/`clonetest` 的 72KB memory.md 为另一项目（810 行、0 AEAD 标记）；C: 用户目录/ProgramData/Program Files/Windows/Temp 有界扫描无归档、无 aead git config；`/mnt/f` 21:00 后无新 CMakeLists.txt；`tctp/poc/CMakeLists.txt` 仅消费方注释引用 `F:\AEAD`。
-- 错误：无任何含 11-11 SVE2 内核的完整副本；最接近的 `/home/jay` 快照为 10-21 pre-SVE2（会丢失 SP237–240 + SVE2 全部工作）。
-- 下一步：用户自有 VCS/备份；用户已选「保持暂停，等我恢复 11-11 完整树」，禁止用旧快照顶替。
+## 维护性门确认（轮次 630/632/633/634/637 合并）
+- 五轮均为例行门确认，无产品代码变更，结论一致：MANIFEST=CLEAN / mem_hash_anchor VERDICT=GREEN(5/5) / verify-isa-claims RESULT: PASS。
+- 合并理由：内容完全重复且无新信息（G4b）；逐轮流水不属记忆内容，只保留合并结论。
 
-## [D-tree-wipe-2] .opencode 第二次被重置（2026-11-11 21:47–22:09）
-- 尝试：2026-11-12 02:44 W1 `read F:\AEAD\.opencode\memory.md` 等 → 全部 `File not found`；Windows 原生 `read F:\AEAD\.opencode` 列 `.gitignore node_modules/ package-lock.json package.json tmp/`；WSL `ls` 确认 `sp241-recovery/` No such file；`build/` `scripts/` 各 0 个 stat-verified 文件；F: 21:00 后无新恢复树。
-- 错误：四记忆骨架（88/38/57/40 行）与 `sp241-recovery/` 4 件（README/test/apply/run）全部丢失；`.opencode/` 变成 opencode 插件 node 项目（`@opencode-ai/plugin` 1.19.5）。
-- 下一步：主代理按 W1 重建四记忆文件；派执行子代理重建 `sp241-recovery/`（含桩树自测）。
-- 收口：02:47+ 两件均已完成（四记忆文件重建、`sp241-recovery/` 4 件重建并经主代理独立验证）；子代理 `ses_e3409cf41ffe67nZVAxwBP2tuT` 已 delete 解散。仅源树恢复仍为开放阻塞。
+## 轮次 635 收口记录（19 个未接入脚本判定更正）
+- 做了什么：对 w629 列出的 19 个「未接入 build-all.sh」脚本逐一读头部并与 build-all.sh 头部 stage 清单（stage 1-16，已在 w629 行1-348 全文读取）比对。
+- 判定：
+  1) 文件不存在（read/shell File not found，无需接入）：check-cxx-matix、check-cxx-ovehead、gen-vectos、oacle-diff、oacle-selfcheck、qemu-coss-suite、thead-safety、veify-isa-claims。
+  2) 独立入口，不应纳入 build-all（否则 build-all 被迫跑变异，延长时间且语义冲突）：aead-mutation、digest-mutation。
+  3) 独立入口：audit-a-fixdiff、audit-a-fixsetup（审计隔离环境/差分校验）；check-missing（自述「Temporary audit helper」）；des_gate（独立 build dir build/sp26-des）；install-consume、install-consume-selftest（安装-消费 gate 及其负控）；sp5-tls-gate、test-tls-asio（SP5a/SP5b TLS gate）。
+  4) 功能重叠但未深挖（标注未验证）：digest-ship-check（shipped 配置门）与 build-all stage「gcc release native (tests OFF)」（行156）功能有重叠，是否属真实缺口未深挖。
+- 更正：w629 的「19 个未接入」判定过于宽泛；已更正为「无真实缺口（除 digest-ship-check 重叠问题标注未验证）」。更正本身证据不足，属偏差，详见本轮反思。
+- 验证：[BASH:w604_gate.sh] MANIFEST=CLEAN (577) orphans=0 duplicates=0；sp302 VERDICT=GREEN(5/5)；verify-isa RESULT: PASS。 build-all.sh 未改动，C0 无需重跑。
 
-## [D-mutation-probe-flawed] 变异探针构造错误（主代理自纠）
-- 症状：`sp241_parent_verify.sh` [4] 把 mutant 脚本拷到 `tmp/mutant_py/`，同目录缺 `test_arm_sve2_sha256.c`，`HERE` 变化使 `action_a` 崩溃 `rc=1`、`NO_FALSE_GREEN`。
-- 根因：变异体放置破坏脚本的 `HERE=dirname(__file__)` 假设，探针根本没触及幂等判定即失败——假探针。
-- 纠正：改用完整 `sp241-recovery/` 目录副本（`HERE` 有效）+ 只把 `action_b` 的 `if DECL_MARKER in text:` 改 `if False:`（`sp241_parent_mutation_fixed.sh`）；结果 MUTANT PASS1_hash≠PASS2_hash（红）、REAL 字节相同（绿）、`MUTATION_VALID`。
-- 教训：变异体必须与被测真实运行上下文同构；`rc≠0/ABORT` 属于探针失败而非「红」，必须区分；偏差未纠正前禁止采信结论。
+## 归档索引：早期失败档案（正文已裁剪，标题保留）
 
-## [D-240] SP240 `aead_ranges_overlap` 回归（事故前已修，摘要）
-- 症状：`api_hchacha20` ctest 失败（123/124）；`aead_hchacha20(key,nonce,key)` 期望 `AEAD_ERR_OVERLAP` 实得 0；sub2 输出 `908be96d...` 而非 `82413b42...`。
-- 根因：SP449(b) 把 `aead_ranges_overlap` 统一为 `a==b → 0`（in-place），但公开头写「1 for exact equality too」且 54 处活调用依赖严格物理重叠；防护失效后 `aead_hchacha20_core` 覆写 key。
-- 修复：恢复 `src/core/aead_core.c` 严格语义、`aead_partial_overlap` 保持 in-place、`test_core_utils.c:290` 改回 `== 1`、补注释；变异测试旧语义注入双红、恢复双绿；`build-deliver` 124/124、`build-deliver-asio` 123/123、perf-floor-gate PASS。
-- 状态：已修（事故前）；备份 `aead_core.c.sp240`/`test_core_utils.c.sp240` 随 wipe 丢失。
+> W8 裁剪：条目标题取自原 `## [id] 摘要` 行，完整正文见 `backups/discover.md.20261130-600000.pre-w729` 及历史备份链。
 
-## [D-492-c] `test_constant_time` 偶发 FAIL 为计时噪声（线索，须复核）
-- 标注：SP237 决策之一；非真回归，勿据此改产品代码。
+- [D-env-limits] 环境限制类已知缺口（需真硬件/真集群，不可自行验证）——轮次 642 more than
+- [D-isa-kernels] S390X/MIPS64/RISC-V/LOONGARCH64 架构内建 kernel——轮次 641→643
+- [D-probe-const-folded] 探针用纯 C 表达式会被常量折叠成"永远通过"——轮次 666
+- [D-probe-race] probe 状态用裸 volatile 会在并发首调下 SIGSEGV——轮次 666
+- [D-unverified-is-not-gap] "需真硬件"的未验证项常可由模拟器开关构造——轮次 666
+- [D-qemu-cpu-feature-trap] 模拟器默认 CPU 缺特性时会静默 no-op 而不报错——轮次 667
+- [D-mips64-msa-unverified] mips64 MSA 可编码但执行未验证——轮次 664b（4 次尝试后按 G4 停止）
+- [D-loongarch-no-accel] "平台无加密指令"的判定曾覆盖 LoongArch，实为 LSX 可加速——轮次 664
+- [D-loongarch-vpaes-transform-mismatch] VPAES 调度不兼容标准 FIPS round keys，轮次 664b 改用 LSX 算术 S-box
+- [D-test-pubkey-preexisting] tests/aead/test_pubkey.c:638 预存在 stringop-overflow——轮次 642，已关闭于 663
+- [D-parallel-ctest-sighup] 后台派发的 WSL 会话终止会 SIGUP 掉子进程组——轮次 663（含一次错误归因的自我更正）
+- [D-stale-binary] 毒化恢复源码后未重建 → 树里残留毒化二进制——轮次 669
+- [D-bench-untested] 交付的基准程序从未被运行过，且它的采样顺序与其自身注释矛盾——轮次 687
+- [D-table-mapping-unchecked] 后端表里"非加速槽位"的映射从未被测试——轮次 686
+- [D-tautological-compare] `f(x) == f(x)` 是恒真断言，不是"环境不可证伪的妥协"——轮次 685
+- [D-gate-disable-vs-rebind] 可用性测试只能抓"门控被关掉"，抓不到"门控绑错位"——轮次 685
+- [D-build-fail-run-stale] 构建失败后仍运行旧二进制 → 把"编译错误"读成"测试通过"——轮次 685
+- [D-sh-named-python] MANIFEST 按扩展名选解析器，历史遗留的 .sh-内容是-Python 会被误判为损坏——轮次 700
+- [D-synonym-test-2] `sp4_sm4_differential` 的 CTR 半同义，只靠 in-place 差分在掩护——轮次 709
+- [D-synonym-test] 给"自己和自己比"加差分测试——同义重复不是保护——轮次 708
+- [D-preprocessor-as-comment] 文档一致性门把 C 预处理指令当注释删掉，164 行代码从未被比较——轮次 700
+- [D-comment-fiction] 注释里点名的符号从未存在——没有任何门校验注释符号——轮次 699
+- [D-poly1305-serial] Poly1305 没有并行度——它不是"还能再向量化"的原语——轮次 699
+- [D-march-per-tu] 向量 -march 是文件级的——必须拆 TU，否则 AES 也要求 V——轮次 698
+- [D-flag-regex-underscore] 标志正则缺 `_` 导致 RISC-V 多字母扩展被截断——轮次 698
+- [D-vx-sigfpe] s390x 缺 VX 时 VX 指令抛 SIGFPE 而非 SIGILL——现有 probe 接不住——轮次 697
+- [D-vx-inline-asm] VX 可用纯内联汇编启用，不必给整个 TU 加 `-march=z13`——轮次 697
+- [D-chacha-passthrough] ChaCha20 在四个后端也是纯透传——且向量化的三处坑各不相同——轮次 696
+- [D-mutation-build-failure] 变异导致构建失败时，跑的是旧二进制——假阴性——轮次 696
+- [D-passthrough-as-acceleration] 名字叫 `aead_<isa>_ghash` 不等于有硬件内核——四个后端都是纯透传——轮次 695
+- [D-sibling-isa-semantics] Zkn 蕴含 Zbkc，以及"晚备份=重复备份"——轮次 695
+- [D-slot-swap-invisible] 回退到 portable 内核在运行时完全不可见——计数 shim 掩盖了它——轮次 694
+- [D-vpmsumd-semantics] `vpmsumd` 的语义必须实测，不能按 Intel `pclmulqdq` 类推——轮次 694
+- [D-orphan-gate] "写了门"不等于"门会跑"——verify-isa-flags/claims 都是孤儿——轮次 693
+- [D-doc-scope-drift] 接入门禁时按"看起来相关"写注释，实为跨域——轮次 693
+- [D-mnemonic-gate-fake] "指令存在 >= 1 条" 是假测试——回退路径让 KAT 全绿而指令几乎全没——轮次 692
+- [D-per-symbol-objdump] `objdump --disassemble=<sym>` 对 static/内联函数不可靠——轮次 692
+- [D-isa-flags-unverified] SP4 的 per-file ISA 开关从未被验证——丢标志后内核静默退化——轮次 691
+- [D-flag-value-truncation] 抓编译标志的正则必须保留 `=value`，否则断言永远失败——轮次 691
+- [D-gate-mutation-toolchain] 交叉工具链把 ISA 选项放在 FLAGS_INIT 时，per-file 断言是在验冗余——轮次 691
+- [D-selftest-vs-public-gap] 公开测试补上了，库内自检没补——两者是独立的覆盖面——轮次 690
+- [D-mutation-artifact-stale] 变异脚本恢复源码但不重建 → 下一个门读到的还是变异产物——轮次 690
+- [D-probe-scope-loongarch] loongarch64 probe 只证"指令被执行"，不证"结果正确"——加校验后无法证伪，故不加——轮次 689
+- [D-probe-two-stage] probe 的"是否真在跑"必须用毒化 + 强制 ABSENT 两段合证——轮次 689
+- [D-toolchain-per-isa] 各 ISA 的实际编译器不同，`-gnu-gcc` 不一定是项目在用的那个——轮次 689
+- [D-cited-artifact-missing] 源码引用的度量产物不存在，注释里的"实测结论"因此不可复现——轮次 688
+- [D-unguarded-selfclaim] 自检文件注释声称"由 use-counters 捕获"，但无任何断言守护——轮次 684
+- [D-repeated-timestamp] 备份脚本必须拒绝覆盖已存在的快照——轮次 684
+- [D-macro-generated-symbols] 宏生成的符号会被 `grep '^void name'` 漏掉 → 误判"未埋点"——轮次 682
+- [D-inplace-unfalsifiable] CBC 原地加密的断言无法被变异证伪——五个后端都在写入 out 之前完成全部读取——轮次 682
+- [D-split-call-covered] CTR 分段调用链的等价性已被计数器终值断言覆盖——轮次 682
+- [D-selftest-not-public] 库内自检覆盖 ≠ 公开测试覆盖——轮次 681
+- [D-timestamp-collision] 备份脚本复用同一时间戳会静默覆盖已登记的 W3 快照——轮次 681
+- [D-keylen-single] 差分测试只跑一种密钥长度，"其他两种密钥走同一代码"是假设不是事实——轮次 680
+- [D-implicit-alignment] 依赖编译器给字节数组的默认对齐 = 依赖未文档化的启发式——轮次 679
+- [D-test-x-guard] `test -x` 存活校验在下一轮立即生效，阻止了一次误判——轮次 679
+- [D-alignment-contract] 未对齐缓冲区从未被测——对齐容错是隐含契约——轮次 678
+- [D-tool-self-invalid] 取证工具自身失效（/tmp 被清空）会被误读为被测缺陷——轮次 678
+- [D-boundary-zero] 长度循环从 16 起步 → `len=0` 边界从未被测——轮次 677
+- [D-symbol-prefix-guess] 取证脚本猜错导出符号前缀 → 误判"四后端缺失实现"——轮次 677
+- [D-backend-divergence] 一个后端有私有语义分支，其余四个没有——分支永远不可达且自带未初始化读——轮次 676
+- [D-all-red-means-assertion-bug] 所有平台同时变红 = 断言写错，不是六平台同时有缺陷——轮次 675
+- [D-mutation-wrong-branch] 变异打在未被执行的代码分支上 → 必然不红——轮次 675
+- [D-inout-final-value] in-out 参数的终值是可观测输出，测试必须比对——轮次 674/675
+- [D-silent-mutation] 变异"不红"而构建日志被丢弃 → 无法判断是"断言无效"还是"跑了旧二进制"——轮次 674
+- [D-ctr-final-value] CTR 测试只验密文不验计数器终值，掩盖了真实的链式缺陷——轮次 674
+- [D-gate-layout-blindspot] 编码门只看指令编码，数据结构布局完全裸奔——轮次 673
+- [D-gate-format-blindspot] 编码门只覆盖一种指令格式，另一格式的契约完全裸奔——轮次 672
+- [D-inferred-branch-missing] 推断"某分支有缺陷"前必须先证明该分支真实存在——轮次 671
+- [D-race-window-closed] 竞态变异在没有故障前提的环境下必然"不崩"——轮次 670
+- [D-poison-point-invalid] 毒化点被后续写入覆盖 → 毒化静默失效——轮次 669
+- [D-fake-test-shim] 测试 shim 指向 portable 内核 → KAT 假绿——轮次 644
+- [D-inline-asm-clobber] 内联汇编缺 memory clobber 致状态重排——轮次 644
+- [D-fake-test-group] 假测试缺陷成组出现——轮次 645
+- [D-test-gap-poly1305] 变异仍绿 ≠ 测试失效，可能是根本没测试——轮次 646
+- [D-counter-probe-void] 由包装层自触发的计数器不能证明目标实现被执行——轮次 647
+- [D-definition-drift] "portable 降级"不等于"没有内核"——轮次 647
+- [D-gate-wrong-extension] 可用性门控绑错扩展 → 加速路径静默失效——轮次 649
+- [D-unfalsifiable-test] 无法被变异证伪的断言必须移除——轮次 650
+- [D-cpacf-regpair] s390x CPACF 内联汇编三处编码缺陷——轮次 657
+- [D-toolchain-not-wired] 有 toolchain 文件 ≠ 已接入 CI——轮次 660
+- [D-c8-by-cause] C8 同型排查必须按"缺陷成因类别"枚举，不能按"平台"枚举——轮次 658
+- [D-verifiability-per-platform] 同一后端组内各平台的可验证性完全不同——轮次 658
+- [D-selftest-coverage-gap] 公开自检 API 未覆盖全部表槽位——轮次 655
+- [D-handcoded-kat-vector] 禁止凭记忆硬编码密码学期望向量——轮次 655
+- [D-fallback-proof-method] 回退逻辑的正确性必须用"失效+毒化"两段合证——轮次 648
+- [D-differential-self-compare] sp4 差分测试可能比较的是同一个函数
+- [D-restore-exact-is-not-clean] RESTORE_EXACT 通过 ≠ 基线干净
+- [D-single-shot-api-hides-branches] 只测一次性传入会整条分支免检
+- [D-mutation-must-terminate] 变异必须仍能让程序终止
+- [D-equivalent-mutation-third-kind] 变异有三类，不是两类
+- [D-noop-assertions-without-tag] 「接受且 out_len==0」不足以断言 I7
+- [D-error-path-invariants] 错误路径的三条不变式必须各自断言
+- [D-mutation-binary-staleness] 恢复源码不等于恢复二进制
+- [D-error-code-set-diff] 用错误码集合差分找覆盖缺口，比逐函数猜测更有效
+- [D-api-symbol-coverage-is-not-enough] API 被「调用」不等于被「验证」
+- [D-doc-implementation-drift] 文档承诺的错误码必须在实现里找到返回点
+- [D-case-reached-is-not-boundary-pinned] 「分支被走到」不等于「边界被钉住」
+- [D-long-script-tail-timeout] 变异脚本尾部的「重建 + 终验」必须拆成独立命令
+- [D-sample-equals-wrong-answer] 样本点恰好等于错误答案时会掩盖缺口
+- [D-timeout-split-worked] 拆分长命令的改进已落地验证
+- [D-existence-assertions-miss-identity] 「非空 / 非 fallback」不能证明映射正确
+- [D-source-dir-determines-test-scope] 改动所在目录决定测试范围
+- [D-field-nonzero-is-not-field-consistent] 结构体逐字段「非零」不等于「互洽」
+- [D-mutation-label-must-match-failure-line] 变异标签必须与失败行一一对应
 
-## [D-exhausted-refuted] 「恢复源穷尽/只能重建」被推翻（2026-11-12）
-- 症状：用户质疑「穷尽？重新恢复三，这个肯定你昨天清理的时候删除了。那有什么办法，浪费时间重建吧」。
-- 证据：此前只搜文件系统快照/回收站/VSS/git/C: 归档，**漏搜 opencode 会话库** `C:\Users\liulilte\.local\share\opencode\opencode.db`（6.8GB）。`part` 表 `SELECT ... WHERE data LIKE '%AEAD%'` 得 2363 个 F:\AEAD 文件、2346 个可恢复；`write` 的 `input.content` 为整文件快照（100%），`read` 为按行分片。[BASH:assess_db_coverage.py / recover_from_opencode_db.py / assess_full_recovery.py:输出]。
-- 根因（我的偏差）：把「我搜过的地方」当成「所有地方」，过早下「穷尽」结论；且只统计 `read` 分片（采样偏差）得「184 文件/25–83%」，加 `write` 后才是 2363/2346。
-- 纠正：写正式恢复器 `.opencode/recovered/recover_from_opencode_db.py` + `MANIFEST.tsv`，产出 `.opencode/recovered/files/`（2346 文件，含原四记忆 2086/1049/3318/4299 行、aead_core.c 100%、tests/arm/CMakeLists.txt 100%、sve2_kernels.c 63%）；W3 备份骨架至 `.opencode/backups/*.20261112-095436.pre-recover`。整库仍不可编译（src 46 文件/9 个 100%、include 1/11、根 CMakeLists 31%），完整树仍需用户 VCS/备份。
-- 删除归属：旧 D-tree-wipe-1 记「外部进程」证据不足，更正为未验证。tool-output（11-11 00:32）证明 12:57 前 `.opencode/backups/` 含 `sve2_kernels.c.sp222-final`、`.sve2-pre`、`sve2-chacha/20261028-032722/src/arm/sve2_kernels.c` 等多份备份；12:57 后消失，无法证明删除主体。
-- 教训：合并同类到 memory.md E 类「恢复搜索铁律」+「采样偏差」。
+## [D-mutation-not-applied] 变异未应用会伪装成 GREEN
 
-## [D-sp241-contract-mismatch] 重建资产与真实契约 6 处冲突（2026-11-12 轮次 270）
-- 症状：`sp241-recovery/` 三件重建资产据规格生成，但与 `opencode.db` 恢复的 100% 原文契约冲突，树恢复后会编译失败/假绿。
-- 证据：`aead_add_test(name source.c)` 2 参数（[READ:recovered/files/tests/arm/cmakelists.txt:9]）、`AEAD_SVE2_TEST_HIDE=1`（[READ:同:41]、[READ:test_arm_sve2_chacha20.c:113]）、`runner.h` 无 `AEAD_TEST_MAIN`/`aead_test.h`（[READ:runner.h:13,69-105,129]）、`AEAD_TEST` 为 void（[READ:同:101-104]）、`aead_sha256_compress_bulk(uint32_t state[8],...)`（[READ:aead_digest_internal.h:200]）。完整见 `.opencode/tmp/sp241_contract_audit.md`。
-- 根因：重建时按「规格想象」建模 harness/宏/环境变量，未与真实树契约核对；当时真实树已缺，属无基准重建的固有风险。
-- 纠正：恢复原文出现后立即核对；派子代理按 C 节修正三件 + W3 备份 + 桩树/语法/变异自测（子代理中途报 `deepseek-v4-1-flash` 上游不可用，但产物已完整落盘；主代理 prompt 补发后据独立验证收口、delete 解散）。主代理独立验证全过：契约检查器 v2 35/35、gcc -Werror -fsyntax-only 0/0、桩树幂等 GREEN、变异红→绿（[BASH:sp241_contract_check.py / sp241_parent_verify_v2.sh:输出]）。
-- 教训：合并到 memory.md E 类「无基准重建必须标注契约待核对、恢复原文出现后立即核对」。
+[尝试] 轮次 725 用 bash 内联脚本做变异，把 `return *a == '\0' && *b == '\0';` 替换成 `||` 版本，输出 `VERDICT: GREEN`，我据此认为该判定已有守护。
 
-## [D-contract-checker-flawed] 契约检查器两处自纠（2026-11-12 轮次 270）
-- 症状：`sp241_contract_check.py` v1 首跑 32/35（误报 3 项 FAIL），v2 剥注释后 34/35（仍误报 1 项）。
-- 根因：(a) v1 把注释文本里 "no aead_test.h"/"AEAD_TEST_MAIN" 当作真实代码命中；(b) v2 把 `CMAKE_MARKER = "add_test(NAME arm_sve2_sha256"` 常量字符串计入 CMake 条目数（得 4 而非 3）。二者都是**检查器偏差**，非产品资产缺陷。
-- 纠正：v2 剥离 C/Python 注释后只扫代码；条目计数限定在 `CMAKE_ENTRIES = """..."""` 字符串内 → 35/35 GREEN。未改动任何产品资产。
-- 教训：静态检查器必须先排除注释与常量字符串，否则假红会误导；结论前须用真实文件片段复核 FAIL 项（本轮已 READ `apply_sp241.py:28-63` 确认真相）。
+[错误] bash 对 `'\0'` 的转义处理使 `s.count(old)` 返回 **0**，文件根本没被改动，随后跑的当然是未变异的实现，于是「全绿」。真正的结果是 RED（重跑后 `FAIL :106/:230`）。**「变异后仍绿」的第四类解释是：变异压根没写进去。**
 
-## [D-grep-dump-not-source] 23MB 转储是命中行非源码 + 口径偏差（2026-11-12 轮次 271）
-- 症状：首版 `analyze_grep_dumps.py` 报「source-ish paths=0 / dumps add nothing」，看似支持「无新恢复源」。
-- 证据：`dump_path_samples.py` 显示 11,382 路径中 11,363 以 `.opencode/` 开头（被删的 `backups/`）；`dump_backup_lines.py` 显示所有 `sve2_kernels.c*` 行号并集仅 36 个（1..469 覆盖 7.2%），0 个 svxar/SVE_SIG0 实现行；对 11 关键文件 db 恢复新增 0 行。[BASH:三脚本:输出]。
-- 根因：(a) 首版 `is_source` 只看根级 src/，漏 `.opencode/backups/**` 下的源码——**统计口径偏差**；(b) 转储本身是 grep 命中行，非全量源码，客观上不补空缺。
-- 纠正：加路径样本复核后改口径重判；结论固化为「dump 不增可恢复源码，但提供第二套独立签名佐证」（`sp271_grep_dump_audit.md`）。空 `grep_dumps_overlay/` 清理。
-- 教训：归类统计前先抽样真实路径格式；检查器/口径先于结论复核（与 D-contract-checker-flawed、D-exhausted-refuted 的「采样偏差」同类，合并到 memory.md E 类）。
+[下一步] 任何变异脚本必须在替换前断言 `count == 1`；不等时输出 `MUTATION-NOT-APPLIED -> no verdict` 并**禁止给出 RED/GREEN 判定**。含引号或反斜杠的替换串一律走独立 Python 脚本文件，不要塞进 bash 内联命令。
 
-## [D-stub-runner-unused] 桩 harness 的 -Wunused-function 假失败（2026-11-12 轮次 272）
-- 症状：轮 272 首次用 `sp272_run.sh` 编译产品测试（原样 #include + 桩头）报 `gcc_rc=1`：`test_sve2_sha256_gate_agrees_with_auxv` / `test_sve2_sha256_hidden_no_sve` defined but not used [-Werror=unused-function]。
-- 根因：桩 `runner.h` 把 `AEAD_TEST(name)` 定义成 `static void test_##name(void)`，main 只跑 2/4 用例；真实 runner.h 用 `__attribute__((constructor))` 注册全部用例，故无此警告。是**桩与真实 harness 语义不一致**，非产品缺陷。
-- 纠正：桩宏加 `__attribute__((unused))`，未改产品资产；重编 `gcc_rc=0 diagnostics=0`，实跑 GREEN→变异 RED→恢复 GREEN（[BASH:sp272_run.sh:输出]）。
-- 教训：B1 桩必须与真实边界的引用/注册语义一致；`-Werror` 下的桩警告要先排除再判「产品编译失败」。合并到 memory.md E 类。
+## [D-unobservable-mutation-class] 「不可证伪」是独立分类，不是缺口也不是等价
 
-- 轮 273/274/275/276 均无产品缺陷（REAL 首跑即 GREEN、变异均 RED）；轮 274 `-Wunused-function`、轮 275 `sp275_gen.py` 错误 assert + 硬编码路径、轮 276 objdump 计数把标量 `add x29,sp` 误计(76) + 精确计数器 v1 `parts[-1]` 取错字段返 0 + ACLE 无 `svror_n_u32` 凭记忆假设 + probe.c 臆测 expect 值 + capability.sh 占位无意义行，均为**工具/模型自身偏差**：删除未用函数、改 `__file__` 相对定位、`cat -A` 观察真实 4 段 tab 格式后改 `parts[2]/[3]` 得 83 sites、按权威 `XAR(a,0,n)` 重建、删除臆测/占位——均写后未运行即预防性纠正或据实复核纠正，非产品缺陷。经验合并入 memory.md E 类「四层分层验证 / 工具偏差先排除 / 解析外部输出先观察格式」。四者均记录为**成功模式**：见 `.opencode/tmp/sp273_sigma_audit.md`、`sp274_schedule_audit.md`、`sp275_end_to_end_audit.md`、`sp276_cross_isa_audit.md`。
-- 轮 277 亦无产品缺陷；其 2 次「改坏仍绿」是**变异设计偏差**（G1 v1 改 gate 函数但 expect 也调同函数=自证盲区、v2 选 `(1<<3)` 与真实 HWCAP2 bit1 同值、G3 v1 分支不 live），按第16条定位重写为独立 auxv 期望 `(1UL<<63)` / 去 require 保护后全红，非产品盲区、非假测试须改测试。另首编译漏 gate 所在 TU 头部依赖（补逐字 sys/auxv.h + HWCAP 宏）、preflight 无意义 rc=1（产物已被 W8 清理）均纠正。经验合并入 memory.md E 类「变异设计三条件」。报告 `.opencode/tmp/sp277_full_entry_audit.md`。
-- 轮 278 发现的是**验证脚本自身缺陷**（非内核、非桩）：`run_sp241_checks.sh` STEP4 objdump grep 用 intrinsic `sv*` 名，真实反汇编是架构助记符 `xar/revb/ld1w`（无 `sv`）→ SVE.o 命中 0 假失败；W3 备份后修正为 SVE-only 模式（SVE.o=37/scalar.o=0）、更新哈希锚、变异红绿。3 项工具偏差（PowerShell 拆命令、grep 截断串、修正模式若含标量通用名会假绿）均纠正。经验合并入 memory.md E 类「验证脚本自身也是被测对象」。报告 `.opencode/tmp/sp278_step4_fix_audit.md`。
-- 轮 279 续查验证脚本 STEP3/STEP5（真实 ctest 3.28 格式断言）：结论是**两断言有效无需修正**（区别于轮 278 发现缺陷）；5 项偏差（env 被 set_tests_properties 覆盖、变异 v1 `if(1)` 触发 -Wunused-variable 探针挂、上一轮中断未 RESTORE 留残留、try/finally 初版结构错、out.count vs grep -c 口径）均纠正，非产品缺陷。经验合并入 memory.md E 类「外部工具输出断言须逐工具实测 / try-finally 恢复」。报告 `.opencode/tmp/sp279_ctest_assertions_audit.md`。
-- 轮 280 把 STEP0/1/2/3 端到端预演（真实 apply_sp241.py + 逐字恢复 CMake + 真实交叉 cmake/ctest 4 入口全绿 + 变异红绿）：结论是 `aead_add_test` 宏体/target 名契约成立，非产品缺陷；6 项桩/工具偏差（`-S` 路径层错、`if(AEAD_ARCH_ARM64)` 未定义致 `No rule`、宏移根丢失、桩源名裁剪错、stage rm -rf 删桩源、M3 configure 阶段根因）均纠正。经验合并入 memory.md E 类「验证链未验证须拆具体契约 / CMAKE_SOURCE_DIR 层级 / 编译开关静默跳过假绿」。报告 `.opencode/tmp/sp280_step0123_e2e_audit.md`。
-- 轮 281 发现的是**验证脚本 STEP6 真实缺陷**（第三轮修链）：B `grep -E 'tests passed|tests FAILED'` 与 C `grep -E 'SUMMARY'` 均为「绿/红、PASS/FAIL 都匹配」的恒真假绿（宽泛关键字），`|| fail` 永不触发；W3 备份后改为 STEP3 同构精确串 + tee 日志，真实 ctest/桩 perf 两态 + 变异红绿 `SP281_STEP6_FIX=PROVEN`，哈希 `72d7c188…`(91L)→`2075855b…`(97L) 全记忆同步。3 项工具偏差（W3 脚本未写先调、run.py 死代码、变异复用）均纠正。经验合并入 memory.md E 类「宽泛 grep 恒真假绿 / 成功判定精确串 / 同脚本断言一致」。报告 `.opencode/tmp/sp281_step6_fix_audit.md`。
-- 轮 282 是**决定性取证**（非缺陷修复）：两处持久诚实边界——`SVE_ROTR32` 定义行经 14 read 分片并集+唯一空洞 81-254 确证不可恢复（重建是唯一路径）、STEP6-C `SUMMARY: PASS` 获 8+ 逐字报告 + `SUMMARY: FAIL` 反向红证第二证据源；变异红绿、gcc -Werror 0/0。4 项偏差（db 普通连接 I/O 错→immutable URI、DEFINITION_LINE_FOUND 误报命中自写/reasoning→排除、转储路径错、MUTANT -Wunused→补引用）均纠正，非产品缺陷。经验合并入 memory.md E 类「诚实边界须决定性取证 / 排除证据源污染 / immutable URI」。报告 `.opencode/tmp/sp282_evidence_closure_audit.md`。
-- 轮 283 发现的是**验证脚本 STEP2/STEP6-A 真实缺陷**（第四轮修链，换角度到控制流/退出码）：`cmake --build|grep` 无 pipefail 吞 cmake 失败 rc，构建失败但输出无 error/warning 字样（rc2/0 token）被判 clean 假绿；3 独立真实 cmake 态确证，W3 备份后改 rc-first + 日志 grep 分离，变异红绿 `SP283_BUILD_GATE_FIX=PROVEN`，哈希 `2075855b…`(97L)→`9a13d504…`(106L) 全记忆同步。5 项工具/探针偏差（增量 warning 消失、共享 proj 串态、verify 重跑增量、两口径混 assert、W3 未写先调）均纠正，非产品缺陷。经验合并入 memory.md E 类「管道退出码取末段 / rc 与输出分离 / 不假设失败带关键词」。报告 `.opencode/tmp/sp283_pipefail_fix_audit.md`。
-- 轮 284 发现的是**验证脚本跨 STEP cwd 泄漏缺陷**（第五轮修链，换角度到全链状态一致性）：STEP6 L98 裸 `cd build-deliver && ctest` 使 cwd 持久变 `$ROOT/build-deliver`，L102 `scripts/perf-floor-gate.sh` 相对路径找不到 → perf 门禁没跑、验证链最后一步假失败；全链 6 处 cd 系统枚举 + 真实 bash 回放确证，W3 备份后改子 shell，变异红绿 `SP284_CWD_FIX=GREEN->RED->GREEN PROVEN`，哈希 `9a13d504…`(106L)→`bf12575a…`(108L) 全记忆同步。桩 ctest 无完整注册（B1 只测 cwd）、头注释 L10 文档滞后诚实标注，非产品缺陷。经验合并入 memory.md E 类「cd 是跨步骤持久状态 / 全链状态终审」。报告 `.opencode/tmp/sp284_cwd_fix_audit.md`。
-- 轮 285 发现的是**验证脚本 STEP5 事务异常路径不收敛缺陷**（第六轮修链，换角度到状态机收敛 + 1:1 配对）：`cp K BAK`(acquire) 的 release 只在 happy path L81；L79 fail / SIGTERM / T1 timeout / 崩溃全留 K=mutant + BAK 残留，重放时 `cp K BAK` 用 mutant 覆盖 pristine 备份（D4）、python assert rc 未查 → L79 假绿「RED as required」+ BAK 删 + 源码永久损坏（D2/D3 两序两态）。4 类故障注入（真实逐字 STEP5 区 + B1 cmake/ctest 桩）OLD 3 LEAK + 假绿；W3 备份改 STEP5 区：入口 BAK 单调锚收敛 + `trap sp241_release EXIT`/`trap sp241_on_signal INT TERM` + 幂等 release + 三处 rc 检查；FIXED 四态全 CONVERGED、重复 release 重证 RED、`SP285_TXN_CONVERGENCE=GREEN->RED->GREEN PROVEN`、哈希 `bf12575a…`(108L)→`27e9247f…`(134L)。4 项偏差（正则锚错、死代码、S3 信号判别缺失、cmake stub 写态担忧）全纠，非产品缺陷。经验合并入 memory.md E 类「每个 acquire 配无条件 release / 重放靠单一单调锚收敛且锚不可被 in-flight 覆盖 / 输出 RED 不等于本次变异生效」。报告 `.opencode/tmp/sp285_txn_convergence_audit.md`。**轮 285 的 W8 被续推打断未落盘，轮 286 补齐（见 process.md 轮 286 条目）。**
-- 轮 286 发现的是**落盘工具 `apply_sp241.py` 幂等 oracle 缺陷**（G4b 换对象，前 8 轮全审验证链）：三 SKIP 谓词 [READ:apply_sp241.py:79/90/106] 用 existence/substring「任意痕迹」而非完整期望状态；真实 python3 5 态故障注入 OLD 4 类部分/污染态（dst 字节≠资产、注释含 marker、2/4 入口、注释含全部 4 名）全 rc0 SKIP 假绿，干净态 S1/S2 幂等仍成立（不推翻轮 280）。W3 备份后改 A 字节相等 / B 精确 PROTOTYPE / C 完整连续块 oracle + 部分态 ABORT；FIXED 5 态全 CONVERGED_ABORT、三弱化谓词变异 RED/RESTORE GREEN `SP286_APPLY_IDEMPOTENCE=GREEN->RED->GREEN PROVEN`，apply 哈希 `ac3e0163…`(142L)→`280dcd97…`(168L)。5 项偏差（importlib 后缀、HERE 资产同构、初版桩未测 present=1-3 + 方案未命中连续块根因、diff 断言、重复 nl/entries）全纠，非产品缺陷。**关键教训：初版 ENTRY_NAMES 计数虽测试绿但 G3 定案未命中根因，执行完美但方案不合理即错，必须升级 oracle 后重验。** 经验合并入 memory.md E 类⑭。报告 `.opencode/tmp/sp286_apply_idempotence_audit.md`。
-- 轮 287 发现的是**第 4 件资产 README.md 文档-资产漂移**（G4b 换对象，前 9 轮全审链/apply/证据源）：轮 270 一次性冻结的 README 在资产 7 次演进后残留 6 类过时断言（三件资产/链逐字 verbatim/二次全 SKIP/若尚不存在 marker/`sv*`/`xar` 助记符/桩树只覆盖 apply），会误导树恢复后执行者。`sp287_check.py` 从现行资产常量派生 6 条不变量，OLD 6 DRIFT/RED、FIXED 0/GREEN；第16条弱化 C3 使 OLD 降 5（checker 非恒真）、注入 1 漂移 FIXED 转红、恢复绿 `SP287_DOC_DRIFT=GREEN->RED->GREEN PROVEN`，README 哈希 `1f8f23e8…`→`19ae04cf…`(103L)。4 项偏差（C1 标题误当正文、C2 潜在误绿、变异方向、pycache 复现）全纠，非产品缺陷。经验合并入 memory.md E 类⑮「文档是资产的一部分须同频演进 / 一致性检查从资产常量派生 / W8 新增文档同步检查项」。报告 `.opencode/tmp/sp287_doc_drift_audit.md`。
-- 轮 288-289 发现的是**验证链固定 `/tmp` 日志共享可变状态缺陷**（G4b 换角度，前 10 轮审遍 4 资产）：5 个 `/tmp/sp241-*.log` 无 per-run 身份，陈旧绿日志在 `tee` 不可写 + ctest 真红/perf 真 FAIL 时胜出 → 2 类可观测假绿；轮 284 子 shell 修 cwd 时未加 `|| fail` 吞 rc 是次生缺陷。真实 bash 逐字 STEP6 区 5 态注入 OLD `FALSE_GREEN_COUNT=2/RED`、FIXED `0/GREEN`；W3 备份后改 `mktemp -d` LOGDIR + 5 派生变量 + 单一 `sp241_cleanup` EXIT trap（合并 STEP5 收敛与清场）+ 两处 `|| fail`；三变异真红/RESTORE 绿、并发 LOGDIR disjoint、trap 1:1 收敛 `SP288_LOG_ISOLATION=GREEN->RED->GREEN PROVEN`，链哈希 `27e9247f…`(134L)→`6d717adf…`(150L)、README `19ae04cf…`→`2f6e4329…`(104L)。6 项偏差（首版注入被前置守卫挡、结构断言误计函数体内 trap、初版变异假红、preamble ROOT 覆盖、引号嵌套 bug、checker 认旧 trap 名）全纠，非产品缺陷。经验合并入 memory.md E 类⑯「固定临时路径=跨运行共享可变状态 / tee 尽力写须守卫 / 修放行类改动前枚举下游副作用 / 假红须改可观测」。报告 `.opencode/tmp/sp288_log_isolation_audit.md`。
-- 轮 290 发现的是**`apply_sp241.py` 硬编码缩进致插入位置错误缺陷**（G4b 换维度到换行/缩进 + 位置不变量，前 11 轮全在 LF/4 空格桩树）：`CMAKE_ENDIF="    endif()"` + 全文件扫第一个匹配 → 恢复树 L61 缩进变 2 空格/tab 即跳 L80（`AEAD_ENABLE_TEST_HOOKS` 块）插 4 入口到错误 CMake 块，旧「计数=1」oracle 盲（D-contract-checker-flawed 同类）。100% 恢复真原文 6 态 × 2 跑：首版计数 oracle 误判全绿 → 增 `in_block` 位置断言后 OLD `DEFECT_COUNT=2/RED`、FIXED 边界派生 endif（去空白 + `foreach(_t` scan_end）`0/GREEN`；两关键判定变异 RED/RESTORE 绿 `SP290_INDENT_ROBUST=GREEN->RED->GREEN PROVEN`，apply 哈希 `280dcd97…`(168L)→`4207e35d…`(185L)、README `2f6e4329…`→`8746d6d8…`。5 项偏差（计数盲、v1 比锚点缩进全 ABORT、v2 删 lines 致 NameError、M3 防御性冗余非关键变异、verdict 文案）全纠，非产品缺陷。**关键教训：位置正确性≠计数正确性；变异须对准关键判定，防御性冗余不产生红时诚实剔除禁止伪装；G3 v1 未命中根因须重定案。** 经验合并入 memory.md E 类⑰。报告 `.opencode/tmp/sp290_indent_robust_audit.md`。
-- 轮 291 是**决定性取证 + checker 覆盖补齐**（非缺陷修复）：连续 3 轮诚实边界标的「checker 未覆盖 README §7」本轮用真实 `qemu-aarch64 8.2.2`/gcc 13.3.0 实证 4 CPU（max/a710 SVE2=1、a53/neoverse-n1=0）逐条成立，证据落 `sp291/capability_evidence.json`；checker 8→12 条（C9-C12 从 JSON 派生非 prose），第16条「注入错误断言 RED / 弱化 C9 漏检 / 篡改 evidence RED / 恢复 GREEN」`SP291_SECTION7=GREEN->RED->GREEN PROVEN`，checker `3f9c02d9…`(127L)、README `8746d6d8…`→`3860b084…`。3 项偏差（checker 也是资产但 README §8 未记→W3 备份+补、PowerShell sed 引号、claim_ok prose 关键字→数值双判）全纠，非产品缺陷。**教训：反复出现的「未验证」是下一轮最有价值换向锚点；检查器 ground truth 必须来自实测证据、证据被篡改能触发红才证明派生有效；checker 本身也是资产须触发 W8 同步。** 经验合并入 memory.md E 类⑱。报告 `.opencode/tmp/sp291_section7_audit.md`。
-- 轮 292 是**W3 备份链完整性终审**（G4b 换对象到备份目录本身，前 14 轮每轮做 W3 却从未验证备份资产）：21 备份全非空可解析，但发现 ① 检查器偏差（记忆用 8 位前缀+省略号格式哈希，检查器只认 16/64 位）→ W5 grep 真实格式后补谓词；② 真孤儿 `plan.md.164102.pre-sp290` sha256 `58a2e4d0…` 四记忆漏记哈希锚（轮 290 备份 plan 却没记）→ memory/plan 补登；③ 1 组逐字重复 `.123335.pre-sp278`==`.123358.pre-sp278`（轮 278 已标前者 PowerShell 无效）→ W8 删前者；④ 本轮 4 个 W3 快照首被判 orphan→按 W3 语义补登 4 哈希。`sp292_manifest.py` 长期可重跑校验器（24 备份 CLEAN）；第16条零字节/删 3 文件 4 处锚双 RED/RESTORE CLEAN `SP292_BACKUP_MANIFEST=GREEN->RED->GREEN PROVEN`。5 项偏差全纠，其中**变异断言失败留 `REMOVED…` 残留且被 MANIFEST 掩盖**用 try/finally + 手动修回纠正（B4 无残留）。非产品缺陷。经验合并入 memory.md E 类⑲「W3 备份自身也是资产须终审 / 哈希锚声明格式先取证 / 变异脚本必须 try/finally」。报告 `.opencode/tmp/sp292_backup_manifest_audit.md`。
-- 轮 293 发现的是**plan-链契约不一致 + 写操作前无只读前置门**（G4b 换维度到第18条/B5）：[READ:plan.md:51] 声明 STEP0「先核对 3 处契约」，链直接 `[1/6]`，`apply_sp241.py`（写 3 文件）在缺 toolchain/缺 perf/契约不符/缺 header 四态桩树上全先写才失败（B1 真实 bash 逐字 prelude+STEP1，`WRITE_ON_BROKEN_TREE_COUNT=4/RED`）。W3 备份后仅插入 `sp241_preflight()`（5 工具+8 文件+签名/宏/harness/STEP5 needle 逐字锚，只读早停，STEP1-6 未动）→ `0/GREEN`、三变异 RED/RESTORE 绿、B4 被拒 0 文件改动 `SP293_PREFLIGHT=GREEN->RED->GREEN PROVEN`，链 `6d717adf…`(150L)→`db540cb9…`(193L)、README `3860b084…`→`4adfe7b6…`、checker C13（13/13）。4 项偏差（链 ROOT 覆盖桩 ROOT→传位置参数、python3 被桩成 exit0→改真 python3、桩缺契约锚致 COMPLETE 也失败→补同构锚、M2 初版未改坏判定→重写 `|| true`）全纠，非产品缺陷。经验合并入 memory.md E 类⑳「写操作前必须有只读前置门 / plan 声明与实现不一致本身是缺陷 / preflight 只读且失败可操作」。报告 `.opencode/tmp/sp293_preflight_audit.md`。
-- 轮 294 发现的是**轮 293 前置门自身锚源错误（校验对象≠被写对象）**（G4b 换维度到第6条权威核对/第7条下游副作用/C9/B5）：preflight 校验根级小写 `tests/cmakelists.txt`（[READ:cmakelists.txt:69] 权威有 `function(aead_add_test name)`），但 [READ:apply_sp241.py:123] 实际写 `$ROOT/tests/arm/CMakeLists.txt`（大写 C，arm 级，两个不同文件）→ pre-SVE2 树根文件有宏即假放行、apply 先写 A/B 后 ABORT C。真实 bash 逐字 preflight 3 态 OLD `FALSE_PASS_COUNT=1/RED`、FIXED 增 ARM_CMAKE 锚块+endif 校验 `0/GREEN`；两变异 RED/RESTORE 绿、B4 只读 0 改动 `SP294_ANCHOR_SOURCE=GREEN->RED->GREEN PROVEN`，链 `db540cb9…`(193L)→`35e04305…`(204L)、README `4adfe7b6…`→`19846a34…`、checker C14（14/14）。2 项偏差（C14 初版关键字撞 §5 假绿→语义谓词、PowerShell for）全纠，非产品缺陷。**教训：前置校验必须对准被 mutate 的同一个文件；锚源从被测工具自身常量派生（C9 单一真值），禁止从记忆/prose 选路径；恢复原文大小写是两个不同文件须 W5 逐字核对；存在性检查≠内容契约检查。** 经验合并入 memory.md E 类㉑。报告 `.opencode/tmp/sp294_anchor_source_audit.md`。
-- 轮 295 发现的是 **`apply_sp241.py` 跨动作写盘不原子**（G4b 换维度到第18条 D4-D8/B5/第17条）：`main()` 逐动作「校验→立即写盘」，后置动作（C 部分态 / B 污染态）ABORT 时前置 A/B 已完成不可逆写。真实调用 product apply 5 态字节快照 OLD `ABORT_LEAK_FILES=3/RED`（S2 C-partial 泄漏 2 文件、S3 B-poison 泄漏 1 文件；S4 A 首动作零泄漏=排序运气）、FIXED 两阶段 `stage_*(校验→内存写计划)` + 全通过才 `commit` `0/GREEN`；M1(去延后)/M2(去 barrier) 双 RED/RESTORE GREEN `SP295_ATOMICITY_MUTATION=GREEN->RED->GREEN PROVEN`、B4 ABORT 后逐字节相同、C10 PASS1/PASS2 哈希 `5a7b8ade…` 与轮 280 一致无回归，apply `4207e35d…`(185L)→`28fdf98…`(201L)、README `19846a34…`→`0138ed52…`、checker C15（15/15）。2 项偏差（变异脚本解析 token 写错、HERE 资产未随变异体复制）全纠，非产品缺陷。**教训：多动作落盘工具必须两阶段 stage/commit 才满足「失败保持原样、成功原子完成」；前置门(preflight 锚存在)不替代落盘工具自身 ABORT 谓词的原子化；排序运气不是设计保证，须实测全部 ABORT 分支；变异探针解析串取自真实输出 token 且 HERE 资产须随体复制（D-mutation-probe-flawed 同类）。** 经验合并入 memory.md E 类㉒。报告 `.opencode/tmp/sp295_atomicity_audit.md`。
-- 轮 296 发现的是 **checker 长期未把第 4 件资产 `test_arm_sve2_sha256.c` 作 ground truth**（G4b 换对象到 C9 单一真值/D-contract-checker-flawed）：15 条不变量只从 apply/chain/README/能力探针派生，而 test.c 才是 `getenv` env 名消费方与 4 个 `AEAD_TEST` 用例定义处；apply `ENVIRONMENT` 设置、chain `-R '^arm_sve2_sha256'` 匹配。决定性实验 [BASH:sp296/decisive.py:输出] 注入真漂移（test.c `REQUIRE`→`REQUIRES`）当前 checker 仍 GREEN 漏检 `SP296_DECISIVE=PROVEN`。增 C16（env 名集合跨资产相等）/C17（4 用例+入口根闭合），17/17 GREEN；[BASH:sp296/mutation.py + c17_catch.py:输出] M1 真漂移 RED/M2-M3 弱化漏检/RESTORE GREEN，`C16_NON_VACUOUS=True`、`C17_NON_VACUOUS=True`、`SP296_MUTATION=GREEN->RED->GREEN PROVEN`，checker `def54678…`(152L)→`66178d37…`(193L)、README `0138ed52…`→`6a4a233c…`。1 项偏差（C17 首版「注释掉」探针仍含 `AEAD_TEST(` 字符串致 count 不降假绿→真正删 token，W5 count_probe 取证）全纠，非产品缺陷。**教训：跨资产契约必须读消费方代码本体派生 ground truth，「审过 4 资产」≠「纳入不变量」；注释掉不等于删 token（D-mutation-probe-flawed）；新增不变量须同时验「捕真漂移 RED」与「弱化后漏检」两侧；树缺失时未改资产 C0 只可标哈希未变+既有证据，禁止伪称本轮编译通过。** 经验合并入 memory.md E 类㉓。报告 `.opencode/tmp/sp296_cross_asset_audit.md`。
-- 轮 297 发现的是 **链 STEP5 变异 RED 断言的 B2/B3/B7 事件分类假绿**（G4b 换维度到「未发生 vs 失败」，前 19 轮/sp279 只测 green/变异 red/restore 且测试都真实注册，零测试分支从未审）：`RED=$(ctest -R ... | grep -c 'Passed'); [ "$RED" -eq 0 ]` 把「测试真跑且 FAIL」与「`No tests were found!!!`（零测试运行）」都判 `Passed=0` → 假绿「mutation RED as required」。真实 ctest 3.28.3 四态 [BASH:sp297/decisive.sh:输出] S_NO_TESTS/S_UNREGISTERED 假绿确证；W3 备份后最小修：per-run `MUT_CTEST_LOG` + 三守卫（拒 `No tests were found`、要求 `***Failed`、要求 `N% tests passed, M tests failed` 摘要），[BASH:sp297/redgreen.py + mutation.py:输出] OLD 假绿/FIXED 拒绝/真红双接受 `SP297_DECISIVE=GREEN->RED->GREEN PROVEN`、三守卫各自 load-bearing `SP297_MUTATION=GREEN->RED->GREEN PROVEN`、C18 非恒真、18/18 GREEN，链 `35e04305…`(204L)→`11150fc4…`(218L)、README `6a4a233c…`→`cdb1b889…`、checker `66178d37…`→`793ade67…`(204L)。3 项偏差（探针真跑 ctest 覆盖注入日志、variant 只删 grep 行留续行、AND 互补守卫误判 + C18 弱化单 term + SyntaxWarning）全纠，非产品缺陷。**教训：「计数=0」≠「观察到失败」，缺事件与失败事件必须分别断言；AND 互补守卫变异须用「恰好只被该守卫挡住」的日志；B1 边界只替换被测调用、注入真实捕获日志；弱化 checker 判定须整体替换条件；修拒绝类改动前枚举下游副作用（STEP 编号/trap/LOGDIR 不回归）。** 经验合并入 memory.md E 类㉔。报告 `.opencode/tmp/sp297_step5_event_audit.md`。
-- 轮 298 发现的是 **链 STEP3/STEP6 GREEN 断言的 B3「过少」假绿**（G4b 换维度到运行时分母/C9 与资产声明闭合；轮 297 只修 STEP5 红态「未发生 B2」，两处绿态断言从未审分母）：`grep -qE '100% tests passed, 0 tests failed'` 忽略 `out of N`，真实 ctest 3.28.3 实测 1/2/3/4 个入口全绿**全接受** → 声称「4 入口全绿」实跑 1-3 个时假绿。W3 备份后同型最小修：STEP3 增 `... out of 4`（与 checker C17 资产声明闭合）、STEP6 提取 `NATIVE_N` 要求 `N>=4`（全库总数未知不硬编码）+ 4 入口名逐字在 `Test #` 行；[BASH:sp298/redgreen.py + mutation.py:输出] OLD 全接受/FIXED 精确拒 1-3·ONLY3·MISS_1_OF_4、接受 4·ALL4_N124 `SP298_DECISIVE=GREEN->RED->GREEN PROVEN`、三处 B3 守卫各自 load-bearing `SP298_MUTATION=GREEN->RED->GREEN PROVEN`、C19 非恒真、19/19 GREEN，链 `11150fc4…`(218L)→`d9e972ab…`(242L)、README `cdb1b889…`→`09b879a9…`、checker `793ade67…`→`6a0c0ac8…`(215L)。3 项偏差（删条件行留孤立 `|| fail` 语法错→整体替换恒真、AND 互补守卫单缺口日志设计、探针结构对齐）全纠，非产品缺陷。**教训：「百分比全绿」≠「实跑数达标」，事件分类须覆盖 B2 未发生/B3 过少/B7 过头；分母与资产声明(C9)闭合，全库总数未知时用下界+入口名而非猜总数；同型缺陷须全链排查（STEP3/STEP6 两处绿态同型）。** 经验合并入 memory.md E 类㉕。报告 `.opencode/tmp/sp298_b3_count_audit.md`。
-- 轮 299 发现的是 **C8 重复知识 / C9 单一真值全局缺口**（G4b 换层到全局交叉核对，前 28 轮全为单点缺陷修复）：4 个 `arm_sve2_sha256*` 入口名在 apply(3次/个)、chain(`for e in` 硬编码列表+3 正则)、README(3-4次/个) 多处重复，19 条 checker 只验默认名/字面量前缀，**0 条验证三资产集合相等**。决定性实验 [BASH:sp299/decisive.py:输出] 注入 apply 入口名漂移（chain/README 仍旧名）→ oracle 应 RED、旧 checker 仍 GREEN 漏检 `SP299_DECISIVE=PROVEN`。增 C20：从 apply（注册方=单一真值）派生精确 4 名集合，验证 chain/README 集合相等；[BASH:sp299/mutation.py:输出] M1 漂 apply·M2 漂 chain·M3 漂 README 三态全 RED、M4 弱化 C20 漏检、RESTORE GREEN `SP299_MUTATION=GREEN->RED->GREEN PROVEN`、`C20_NON_VACUOUS=True`、20/20 GREEN，checker `6a0c0ac8…`(215L)→`8334d4dc…`(274L)、README `09b879a9…`→`b72e5180…`。1 项偏差全纠（**真实检查器缺陷**：C20 README 正则 `(...)?` 截断 `_V2` 后缀到规范名致 M3 假绿 → 改 `\w*` 捕获完整 token + 排除 `_blocks` 非入口符号）。**教训：「审过 4 资产」≠「验证过跨资产同一常量一致」，须全局列举重复点并指定单一真值源；派生正则须捕获完整 token 含漂移后缀，截断匹配产生静默漏检；解析须排除同前缀非入口符号；checker 只能校验一致不能消除重复（链侧硬编码仍在，彻底 C8 收敛为下一维度）；新不变量须先证能捕真漂移再证弱化漏检两侧。** 经验合并入 memory.md E 类㉖。报告 `.opencode/tmp/sp299_entry_consistency_audit.md`。
-- 轮 300 发现的是 **B7「过头/重复」事件分类缺口 + C20 的 `set()` 吞重复**（G4b 换维度到 B7；轮 297=B2、298=B3、299=C8/C9）：4 入口名重复写 2 次仍是 4 个不同名 → 20 条 checker GREEN 漏检；真实 cmake 对重复 `add_test(NAME X)` 直接 configure error（[BASH:sp300/dup_probe.sh:输出] `which already exists`、0 测试注册）。决定性 [BASH:sp300/decisive.py:输出] live 各 1 次、注入完整重复 no_sve_cpu（2 次）→ 多重集 oracle RED、旧 checker GREEN `SP300_DECISIVE=PROVEN`；增 C21（只在 `CMAKE_ENTRIES` 块内数注册起始行，每名恰好 1 次），[BASH:sp300/mutation.py:输出] 重复 no_sve_cpu/重复默认 target/三重注册三态全 RED、弱化漏检、RESTORE GREEN `SP300_MUTATION=GREEN->RED->GREEN PROVEN`、`C21_NON_VACUOUS=True`、21/21 GREEN，checker `8334d4dc…`(274L)→`403e7e0d…`(306L)、README `b72e5180…`→`e8bcb6a0…`。1 项偏差全纠（探针首版全文件扫把 ENTRY_NAMES 字符串常量/CMAKE_MARKER/set_tests_properties 误计入得 3/2/2/2 假失败 → W5 [READ:apply_sp241.py:42-78] 后限定 CMAKE_ENTRIES 块）。**教训：B2 未发生/B3 过少/B7 过头三类事件必须分别断言；集合相等吞重复、存在性检查吞缺失，多重集/计数才是「恰好一次」的正确模型；派生计数必须限定到真正产生副作用的代码块，全文件扫会撞字符串常量（D-contract-checker-flawed 第 3 次复现）；真实工具链行为须 W5 实测；诚实边界标的「B7 未覆盖」是 G4b 换向最佳锚点。** 经验合并入 memory.md E 类㉗。报告 `.opencode/tmp/sp300_b7_duplicate_audit.md`。
-- 轮 302 发现的是 **W8 自身产物「记忆现行资产哈希声明」自指方向从未被校验**（G4b 换对象到四记忆；sp287_check.py 21 条不读四记忆、sp292_manifest.py 只验备份→锚）：声明格式 8/16/64 位混杂，`test_arm_sve2_sha256.c` 只有 8 位 `7561b151…` 省略号、无精确声明（4 资产唯一缺口）。决定性 [BASH:sp302/decisive.py:输出] 精确 oracle live `test.c declared=False`、State A（记忆声明 eclipse）/B（资产静默改动）下 21 条 checker GREEN + MANIFEST 均漏检、State C 宽松 8 位漏检部分漂移 `SP302_DECISIVE=PROVEN`。修：memory.md 补 test.c 精确 64 位哈希 + 建长期校验器 `.opencode/tmp/sp302/mem_hash_anchor.py`（5 资产精确声明↔磁盘，每轮 W8 可跑）；[BASH:sp302/mutation.py:输出] RESTORE GREEN / M1 记忆 eclipse·M2 资产漂移双 RED / M3 放宽 8 位漏检 GREEN `SP302_MUTATION=GREEN->RED->GREEN PROVEN`、5/5 GREEN、C0 六 py_compile 0、4 资产+checker 哈希未动。3 项偏差（部分 eclipse 期望、沙盒读写同路径截断、修复后断言未更新）全纠，非产品缺陷。**教训：W8 手写「现 sha256」声明本身是资产须自指校验；哈希声明格式须统一且精确（8 位省略号不足以证明「现行」）；宽松前缀匹配会漏检部分 eclipse（sp292 备份锚策略不可直接套用到现行资产声明）；「读写同一路径」先读全文再写；修复后探针断言须同步更新。** 经验合并入 memory.md E 类㉘。报告 `.opencode/tmp/sp302_memory_hash_audit.md`。
-- 轮 303 发现的是 **preflight 8 前置文件只用 `[ -f ]` 存在性检查、0 字节/截断恢复树文件被放行**（G4b 换维度到「存在性 vs 内容完整性 + C8 同型回灌」）：轮 292 已发现「备份非空可解析」却从未回灌 preflight；opencode.db 分片 25–83% 行非空，0 字节 apply_sp241.py 会让 STEP1 `python3` 静默 rc0（B5 前置门失效）。真实 bash 逐字抽取 preflight 函数 + 调用，4 类 0 字节桩 [BASH:sp303/decisive.sh:输出] OLD 全 PASS 漏检、FIX(`[ -s ]`) 全 STOP 早停、happy 双 PASS；[BASH:sp303/mutation.py:输出] RESTORE STOP / M1 弱化回 `-f`·M2 删守卫放行 / HAPPY PASS `SP303_MUTATION=GREEN->RED->GREEN PROVEN`、C22 非恒真、22/22 GREEN，链 `d9e972ab…`(242L)→`3d1cc5d1…`(247L)、README `e8bcb6a0…`→`7b72d11d…`、checker `403e7e0d…`→`81200fc2…`(314L)。3 项偏差（硬编码行号截取函数 + 未调用抽取函数致无条件假绿、链改动后行号平移语法错→awk 边界抽取、PowerShell 拆 `|`/sed 含 `$`→Python 脚本）全纠，非产品缺陷。**教训：C8「缺陷修复后排查全部同型实现点」须成对回灌（备份侧↔preflight 恢复树侧）；「文件存在」≠「文件可用」，前置门须 `[ -s ]`+内容契约 grep 双条件；探针抽取函数按花括号边界且必须显式调用，否则 PASS 是无条件假绿；长期自指校验器 mem_hash_anchor 改链后正确报 RED、W8 补登转 GREEN 实证其价值。** 经验合并入 memory.md E 类㉙。报告 `.opencode/tmp/sp303_preflight_nonempty_audit.md`。
-- 轮 304 发现的是 **2 个被「执行/编译」的 `sp241-recovery/` 资产只有 `[ -s ]` 非空门、无内容契约锚**（G4b 换维度到轮 303 诚实边界点名的「不验内容语义完整 / 其余 5 文件无内容断言」）：`apply_sp241.py`（STEP1 `python3` 直接执行）与 `test_arm_sve2_sha256.c`（apply stage_a 复制进恢复树编译）唯二运行/编译，现有 4 处 grep 全指向恢复树文件、0 处指向 RECV 资产（[BASH:sp304/enumerate.sh:输出]）。真实 bash 逐字抽 preflight + 调用 [BASH:sp304/decisive.py:输出]：S0 happy 双 PASS、5 类污染/截断/良性 no-op 态 OLD 全 PASS `FALSE_GREEN_COUNT=5`、FIX(4 内容锚) 全 STOP；B5 危害探针实跑「非空 benign no-op apply → `python3` rc=0 `landed_files=0`」→ 链误判成功 `SP304_DECISIVE=PROVEN`。W3 备份后链插 4 锚 `def stage_a(root):`/`def main():`/`AEAD_TEST(sve2_sha256_absolute)`/`#include "runner.h"`；[BASH:sp304/mutation.py:输出] RESTORE STOP / M1 去 4 锚·M2 弱化恒真均 PASS（RED）、4 锚**逐个弱化**各自单一漂移态 STOP→PASS（各自 load-bearing）`SP304_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp304/c23_mutation.py:输出] C23 非恒真、23/23 GREEN，链 `3d1cc5d1…`(247L)→`f6e4fecc…`(260L)、README `7b72d11d…`→`af65ebfa…`、checker `81200fc2…`→`a10fa185…`(328L)。1 项偏差全纠（探针 `grep -q '' /dev/null` 无行 rc1 致恒 STOP 假弱化 → 指非空资产 rc0），非产品缺陷。**教训：前置门须按「该文件被谁消费」分级（读取=`-s`+契约锚、执行=结构性内容锚、编译/哈希完整性由真实树 C0 与 mem_hash_anchor 闭合，禁止结构性锚冒充哈希/编译验证）；「悄悄 no-op」比「报错」更危险，写路径前置门必须验证资产会真产生预期副作用；变异探针「弱化」必须真返回 rc0（D-mutation-probe-flawed 新形态：空模式+空文件=假弱化）；C8 同型回灌沿「存在性→非空→内容契约」逐层推进，上一轮诚实边界点名的缺口是最佳 G4b 锚。** 经验合并入 memory.md E 类㉚。报告 `.opencode/tmp/sp304_recovery_content_audit.md`。
-- 轮 305 发现的是 **STEP3/STEP6 三处 `cmd | tee LOG` 管道仍取末段 `tee` 的 rc、轮 283 C8 同型回灌只修了 2 处 `cmake --build` 漏了 3 处**（G4b 换维度到轮 304 诚实边界「其余 6 文件分级完备性未实证」顺藤复核全链管道/退出码点）：[BASH:sp305/enumerate.sh:输出] [READ:run_sp241_checks.sh:142-143/233/255]（轮 304 版）三处 `| tee`，`set -u` 无 pipefail，`|| fail` 守的是 tee 不是真实进程；「输出含 `100% tests passed`/`SUMMARY: PASS`」与「进程 rc=0」是两个独立信号。真实 bash 决定性 [BASH:sp305/decisive.py:输出] fake「输出完整成功摘要但 exit 1」三站 OLD 全 `FALSE_GREEN`、FIX(rc-first 重定向) 全 STOP、rc=0 happy 双 PASS `FALSE_GREEN_COUNT=3`、`SP305_DECISIVE=PROVEN`。W3 备份后链三处统一 `> "$LOG" 2>&1 || fail "...rc-first, sp305"` + 下游输出断言保留；[BASH:sp305/mutation.py:输出] 三站各自 M1 回退 `| tee`·M2 去 `|| fail` 均 RED、RESTORE GREEN、各站 load-bearing `SP305_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp305/c24_mutation.py:输出] C24 非恒真、24/24 GREEN，链 `f6e4fecc…`(260L)→`b525cf3f…`(261L)、README `af65ebfa…`→`50357fff…`、checker `a10fa185…`→`b7a9faaf…`(344L)。2 项偏差全纠（W3 脚本漏写就调用、state() 标签把 happy rc=0 也标 FALSE_GREEN 口径错），非产品缺陷。**教训：C8「缺陷修复后排查全部同型实现点」不是抽样（轮 283 修 2 漏 3，须全链枚举 `|`/`||` 点）；进程 rc 与 stdout 文本是两条独立消息，缺任一断言即 B2/B3 假绿（第17条 1:1）；`cmd | tee LOG || fail` 的 `|| fail` 是尾段 rc，真实进程 rc 只能靠重定向后单独 `|| fail` 取得；探针标签须按 rc 区分 happy=GREEN 非 FALSE_GREEN；G4b 换向须沿因果链而非固守单一层（顺「分级完备性」复核全链找到的是轮 283 的 C8 遗漏）。** 经验合并入 memory.md E 类㉛。报告 `.opencode/tmp/sp305_rc_first_audit.md`。
-- 轮 306 发现的是 **STEP6 原生全量 ctest 运行时只验「规范 4 名都出现 + N>=4」、不约束 `arm_sve2_sha256*` 入口集合上界；轮 300 C21 只是 apply `CMAKE_ENTRIES` 内静态注册计数**（G4b 换维度到多轮诚实边界反复点名的「链侧 4 入口名硬编码 / B7 过头运行时层」）：[BASH:sp306/enumerate.sh:输出] [READ:run_sp241_checks.sh:236-254]（轮 305 版）。真实 ctest 3.28.3 决定性 [BASH:sp306/decisive.py:输出] 造 8 测试（规范 4 + 1/2 个 stray 同前缀入口）全 `100% ... out of 8` PASS，OLD（现行 STEP6 断言逐字）全 GREEN `FALSE_GREEN_COUNT=2`、FIX（运行时集合 `sort -u` 恰等于规范 4）全 STOP、HAPPY/MINIMAL 双 GREEN `SP306_DECISIVE=PROVEN`。G2 根因：错误假设「规范 4 名都出现 + 总数≥4 ⇒ 集合正确」→ 中断重放/手工残留多出同前缀 PASS 入口被放行（B7 过头 / 第17条 1:1 / 第18条 D9）。W3 备份后链 STEP6 增 `RUNTIME_SP241`/`CANON_SP241` 集合相等守卫；[BASH:sp306/mutation.py:输出] M1 去守卫·M2 弱化比较恒真均 RED、W1 去 `sort -u`·W2 窄化 grep·W3 短 CANON 三要素各自 load-bearing `SP306_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp306/c25_mutation.py:输出] C25 非恒真、25/25 GREEN，链 `b525cf3f…`(261L)→`55664527…`(272L)、README `50357fff…`→`12f5743c…`、checker `b7a9faaf…`→`3baa807a…`(359L)。2 项偏差全纠（`probe_block.py` 未写就调用、`GUARD_START` 假设 2 前导空格而链中注释顶格用 `repr` 取证改无空格匹配），非产品缺陷。**教训：B2 未发生/B3 过少/B7 过头须「静态」与「运行时」两层分别断言（静态注册计数≠运行时实跑集合，中断重放是真实故障态）；「包含 4 名」≠「恰等于 4 名」，集合相等须双侧 `sort -u` 后逐字比较且提取谓词捕获完整前缀 token（轮 299 C20 正则截断 `_V2` 同类）；B2/B3/B7 共 6 象限，轮 297/298/300 只补了静态+部分运行时；探针抽取链代码块后守卫注释前导空格须按实际文件 `repr` 取证再匹配。** 经验合并入 memory.md E 类㉜。报告 `.opencode/tmp/sp306_b7_runtime_audit.md`。
-- 轮 307 发现的是 **STEP3 交叉树 `ctest -R '^arm_sve2_sha256'` 仍只有 `out of 4` 分母、缺运行时集合相等守卫（轮 306 只补 STEP6），且规范 4 名在链内硬编码 2 份**（G4b 换维度到轮 306 诚实边界 + 轮 299 起反复点名的链侧硬编码）：[BASH:sp307/enumerate.sh:输出] `for e in` [READ:run_sp241_checks.sh:249-250] 与 `CANON_SP241` [READ:同:260-262] 两份。真实 ctest 3.28.3 决定性 [BASH:sp307/decisive.py:输出]「3 规范 + 1 stray/改名」4 测试仍 `100% ... out of 4` 全 PASS，OLD 全 GREEN `FALSE_GREEN_COUNT=2`、FIX 全 STOP、S3 仅 3 规范（`out of 3`）双 STOP 证 B3 无回归 `SP307_DECISIVE=PROVEN`。按第7条采用更优方案：W3 备份后链顶部定义 `SP241_CANON4` **一次** + 共享函数 `sp241_runtime_set_ok()`，STEP3 新增调用、STEP6 的 `for e in` 与集合守卫均复用，旧 `RUNTIME_SP241`/`CANON_SP241`/硬编码 `for e in <4名>` 全删（C9 单一真值、C8 无重复）；checker C19/C20/C25 派生改从 `SP241_CANON4` 取值 + 新增 C26。[BASH:sp307/mutation.py:输出] M1 删 STEP3 调用·M2 删 STEP6 调用·M3 弱化共享函数·M4 篡改单一真值四组件各自 load-bearing `SP307_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp307/c26_mutation.py:输出] C26 非恒真、26/26 GREEN，链 `55664527…`(272L)→`3c0ba26e…`(281L)、README `12f5743c…`→`c1a6fc09…`、checker `3baa807a…`→`0f97d933…`(367L)。3 项偏差全纠（M2 断言注释提及误判调用残留、checker C19 块误加前导空格致 IndentationError、README §3 超长行插入破坏「前置条件」句），非产品缺陷。**教训：C8 同型回灌须覆盖 STEP3+STEP6 两处运行时集合；「补新守卫」与「消除重复知识」按第7条应一次收敛为单一真值（`SP241_CANON4` 须同时供两处调用与 checker 派生消费，否则只是搬了重复位置，这是轮 299「checker 只能校验一致」的彻底解法）；分母计数（`out of 4`）≠ 集合内容，须分别断言；改写 checker 字面量派生后立即 `py_compile`；文档超长行 edit 后 `repr` 复核末尾句；探针「调用已删」用精确调用串而非裸子串（注释提及不算，D-contract-checker-flawed 口径）。** 经验合并入 memory.md E 类㉝。报告 `.opencode/tmp/sp307_step3_canon_audit.md`。
-- 轮 308 启动/轮 309 收口 发现的是 **sp285 单实例崩溃收敛不变量在并发下不成立：固定 `BAK` + 全局 `K` + 共享 build tree 是无准入的共享可变状态（D13），轮 288 只给日志做 per-run 隔离**（G4b 换维度到 [READ:sp285_txn_convergence_audit.md:56] 诚实边界 ③「无并发写者前提未测」+ 链头自认并发 clobber）：[BASH:sp308/enumerate.sh:输出] [READ:run_sp241_checks.sh:185] 固定 `BAK`、[READ:同:31-33] 仅 LOGDIR per-run。真实 bash 两进程决定性 [BASH:sp308/decisive.py:输出]（v3）A 持变异窗口时 B 被 OLD 准入 `B: converged-from-BAK` 覆写 K → `A: observed-K=MUTANT-B`（A 的 RED 证明跑在非自身变异体上，D2/D3 两序两态），FIX（链级 `flock -n` 准入）`B: REJECTED` + `A: observed-K=MUTANT-A`、单实例双 GREEN `SP309_DECISIVE=PROVEN`。按第7条采用**链级**准入（preflight 后、STEP1 前 `exec 9` + `flock -n 9 || fail`，内核 advisory lock 崩溃自动释放，锁在 `tmp/` 非 `backups/`）而非只锁 STEP5（STEP1 已写 3 文件须 B5 零写入）；[BASH:sp308/mutation.py:输出] 单实例获取/第二实例 rc1 拒绝零进入/自动释放无残留、M1 删 flock·M2 恒真·M3 阻塞·M4 无锁四变异均让 B 进入（RED）、RESTORE 再拒 `SP309_LOCK_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp308/c27_mutation.py:输出] C27 非恒真、27/27 GREEN，链 `3c0ba26e…`(281L)→`be429796…`(295L)、README `c1a6fc09…`→`c72227db…`、checker `0f97d933…`→`d74117e3…`(383L)。4 项偏差全纠（轮 308 畸形工具调用按 W10 接续、decisive v1 顺序执行未构造真交错、v2 误用终态作判据因 sp285 单实例不变量使任意顺序终态都收敛、mutation 短超时把被准入后等 barrier 误判卡死），非产品缺陷。**教训：D13「禁止无同步共享可变状态」须全链枚举（STEP1 写/STEP2-6 共享 build tree/STEP5 固定 BAK+全局 K），轮 288 只修日志是抽样（C8 同型第 4 次）；决定性判据须取窗口内中间态而非终态（单实例不变量让任意交错终态都收敛，终态无法区分并发破坏）；并发互斥用内核 advisory lock（崩溃自动释放）优于需清理的锁文件/单调锚；锁文件须避开 W3 MANIFEST 扫描目录否则 orphan；多进程探针须 Popen + barrier/GO 显式放行；畸形工具调用中断按 W10 从停止点接续不重做。** 经验合并入 memory.md E 类㉞。报告 `.opencode/tmp/sp308_chain_lock_audit.md`。
-- 轮 310 发现的是 **全链 4 个 ctest 站点中 STEP5 post-restore 仍 `>/dev/null` + rc-only `|| fail`，而 ctest rc=0 不等于「测试真跑且集合正确」**（G4b 沿轮 306→307 C8 全链回灌因果链）：[BASH:sp310/enumerate.sh:输出] STEP3/STEP5 mut/STEP6 均有 B2/B3/B7 守卫，唯 [READ:run_sp241_checks.sh:246]（轮 309 版）漏；[BASH:sp310/probe.sh:输出] 实证 ctest 3.28.3「无匹配测试」「仅 3 入口」均 rc=0。真实 ctest 决定性 [BASH:sp310/decisive.py:输出] happy/zero/toofew/stray 四态 OLD 全 GREEN `FALSE_GREEN_COUNT=3`、FIX（per-run `POST_RESTORE_LOG` + `out of 4` + 复用 `sp241_runtime_set_ok()`）三态 STOP `SP310_DECISIVE=PROVEN`。W3 备份后链 post-restore 落日志 + 三守卫、共享函数成第 3 消费点（C9）；[BASH:sp310/mutation.py:输出] M2 去集合守卫·M4 回退 rc-only 均假绿 RED、M3 去日志结构变化、M1/M1p 在 `-R` 语义下 AND 冗余（诚实标注）`SP310_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp310/c28_mutation.py:输出] C28 非恒真、28/28 GREEN，链 `be429796…`(295L)→`3f494e72…`(306L)、README `c72227db…`→`b5f9b664…`、checker `d74117e3…`→`f491b38c…`(399L)。4 项偏差全纠（DRIVER `$` 占位符、denom5 被 `-R` 过滤非有效态、AND 互补守卫强证、m2 替换串 repr 不符），非产品缺陷。**教训：C8 同型回灌第 5 次仍须全链枚举全部同类调用点；进程 rc 与输出事件是两个独立信号（ctest rc=0 可对应零测试/过少），输出必须落 per-run 日志而非 `/dev/null`；AND 互补守卫若无独立假绿态须诚实标冗余、禁止强造被 `-R` 过滤的 `denom5` 非有效态；共享函数第 3 消费点证明 C9 收敛价值；探针占位符/替换串须 `repr` 取证精确匹配（D-contract-checker-flawed 口径）。** 经验合并入 memory.md E 类㉟。报告 `.opencode/tmp/sp310_post_restore_audit.md`。
-- 轮 311 发现的是 **C8 全链回灌的「枚举范围」本身从未复核：轮 283（2 处 `cmake --build` 管道）与轮 305（3 处 `cmd | tee` 管道）只枚举裸管道，命令替换 `$(...)` 内的管道从未纳入范围**（G4b 换向到枚举边界）：[BASH:sp311/enumerate.sh:输出] 全链 6 个 `$(...)` 管道点，唯 STEP4 [READ:run_sp241_checks.sh:194]（轮 310 版）`N=$(aarch64-linux-gnu-objdump -d "$OBJ" | grep -cE "$SVE_MN")` 把 objdump 真实 rc 交给尾段 grep 吞掉（`set -u` 无 pipefail），下游仅 `[ "$N" -gt 0 ]`。真实 aarch64 工具链决定性 [BASH:sp311/decisive.py:输出]：fake objdump「吐 3 个助记符后 exit 1」OLD `N=3` GREEN 假绿、FIX（`OBJDUMP_LOG` + rc-first + 从日志计数）STOP、happy（真实 SVE2 .o `-O0` + load/store = 12 助记符）双 GREEN、空失败/标量 .o 双 STOP `FALSE_GREEN_COUNT=1`、`SP311_DECISIVE=PROVEN`。W3 备份后最小修 STEP4（旧命令替换管道删除）；[BASH:sp311/mutation.py:输出] 真链 4 态回归、M1 去 rc-first·M2 弱化 `N>0` 双假绿 RED、RESTORE 收敛 `SP311_MUTATION=GREEN->RED->GREEN PROVEN`、[BASH:sp311/c29_mutation.py:输出] C29 非恒真、29/29 GREEN，链 `3f494e72…`(306L)→`afcd5267…`(313L)、README `b5f9b664…`→`76a5dc2c…`、checker `f491b38c…`→`a7e66b68…`(416L)。5 项偏差全纠（`svxar_n_u32` 桩签名、`-O2` 优化成 0 助记符致 happy 假 STOP、W3 脚本未写就调用、`^echo` 正则假标记、C29 文档侧单 token 替换非有效判别态），非产品缺陷。**教训：C8 同型回灌第 6 次仍须复核「枚举范围」本身（前 5 次只看裸管道/裸 ctest 调用点，命令替换内管道首次纳入），「已修 N 处」≠「范围已穷尽」；`cmd | grep -c` 在 `$(...)` 中同样吞真实生产者 rc，先落 per-run 日志取 rc 再计数（第17条 1:1、轮 283/305 同类）；决定性探针夹具必须真实产出被测信号（SVE2 .o 被 `-O2` 优化成 0 助记符会让 happy 假 STOP）；文档侧漂移探针须构造真实全段移除（OR 谓词含既有词时单 token 替换非有效判别态，D-contract-checker-flawed 口径）；探针正则/替换串须按 `repr` 取证精确匹配。** 经验合并入 memory.md E 类㊱。报告 `.opencode/tmp/sp311_objdump_rc_first_audit.md`。
-- 轮 312 发现的是 **29 条不变量只验「守卫字符串存在」、从不验所有守卫共同依赖的共享根原语 `fail()` 终止语义——把 `fail()` 改坏成 no-op 后 29 条 C 全部仍 GREEN（假测试：改坏仍绿）**（G4b 换对象到「29 条 C 的共同盲区」）：[BASH:sp312/enumerate.sh:输出] 链 [READ:run_sp241_checks.sh:18] `fail() { echo "STOP: $*"; exit 1; }`、`set -u`（无 `set -e`）、42 处 `|| fail`/43 处 `fail "` 全依赖该函数退出码，29 条 C 无任何一条验 `exit 1`。决定性 [BASH:sp312/decisive.py:输出]（B1 仅链 `fail()` 边界作替身）：S0 live + 29 C GREEN；S1 `fail()` no-op（`echo; :`，保留全部 29 处守卫字符串）→ 真实链路 `N=0` 时 `CHAIN_CONTINUED rc=0`（越过全部 42 门假绿）而 29 条 C 仍 GREEN；新增 C30 从链派生 `fail() { echo "STOP: $*"; exit 1; }` 后同一漂移转 RED、恢复 live 链 GREEN `SP312_DECISIVE=PROVEN`。W3 备份后最小修 checker 增 `chain_fail_exits` 派生 + C30（其余 29 条逐字未动）、README §8 增轮 312/C30 段；链/apply/test.c 一字未动。[BASH:sp312/mutation.py:输出] 真 checker 30 条 4 态：S0 GREEN / S1 链 `fail()` no-op 全红 RED / S2 弱化 C30 恒真漏检 GREEN / S3 RESTORE GREEN，`C30_NON_VACUOUS=PROVEN`、`SP312_MUTATION=GREEN->RED->GREEN PROVEN`、30/30 GREEN，README `76a5dc2c…`→`78c567f2…`、checker `a7e66b68…`→`3670acce…`(425L)。2 项偏差全纠（decisive v1 `r` 变量覆盖致 harm 输出丢失、S2 用未同步 README 致文档侧同红削弱链侧证明 → v2 独立变量 + synced README 固定文档侧），非产品缺陷。**教训：C8 全链回灌须覆盖「所有守卫共同依赖的根原语」而非逐个守卫字符串（第 6 条第一性原理：门控生效的必要条件是终止语义成立）；「字符串在」≠「门控生效」；`set -u` 无 `set -e` 时每个 `|| fail` 必须独立保证真实 `exit 1`，一处退化全链假绿；假测试判据不是「新增 C 单条非恒真」，而是按第16条对共享实现做「改坏关键判定→全红→恢复→全绿」的全量改坏；决定性实验须隔离变量（文档侧固定、唯一变量是链侧根原语）、runtime harm 输出须独立保存（v1 偏差）。** 经验合并入 memory.md E 类㊲。报告 `.opencode/tmp/sp312_shared_root_audit.md`。
-- 轮 313 发现的是 **30 条 C 全部是纯静态文本谓词，把链注入「第二个 no-op `fail()`」后定义覆盖先定义、原正确定义串仍在 → 30 条 C 全 GREEN（假测试）但真实 bash 生效定义让全链假绿**（G4b 沿轮 312 诚实边界「C30 更深层遮蔽形态未覆盖」换层到「静态文本→运行期行为」）：[BASH:sp313/enumerate.sh:输出] 链仅 1 处 [READ:run_sp241_checks.sh:18] `fail()`、C30=`'...exit 1' in chain`、30 条 C 零 subprocess/实跑。决定性 [BASH:sp313/decisive.py:输出]（B1 仅链边界作替身）：S0 live + 30 C GREEN；S1 第二个 no-op `fail()`（`fail() {` 计数=2、正确串仍在）→ 30 条 C 仍 GREEN，真实 bash 生效定义 `rc=0 CHAIN_CONTINUED=True`（对照 live `rc=1`）；C31（恰 1 处定义 + 真实 `bash -c` 实跑该定义体 `exit!=0` 且无 REACHED）同一漂移转 RED、恢复 live 链 GREEN `SP313_DECISIVE=PROVEN`。W3 备份后最小修 checker 增局部运行期探针 + `chain_fail_runtime_ok` 派生 + C31（其余 30 条逐字未动）、README §8 增轮 313/C31 段；链/apply/test.c 一字未动。[BASH:sp313/mutation.py:输出] 真 checker 31 条 4 态：S0 GREEN / S1 链 2nd `fail()` 遮蔽全红 RED / S2 弱化 C31 恒真漏检 GREEN / S3 RESTORE GREEN，`C31_NON_VACUOUS=PROVEN`、`SP313_MUTATION=GREEN->RED->GREEN PROVEN`、31/31 GREEN，README `78c567f2…`→`d69fe251…`、checker `3670acce…`→`221be715…`(440L)。探针一次成型无未纠正偏差（沿用轮 312 v2 隔离变量经验），非产品缺陷。**教训：「静态文本某串存在」≠「最终生效定义」≠「运行期行为」三层须分别验证（bash 后定义覆盖是真实故障态）；共享根原语验证须从「字符串」升级到「唯一性 + 真实执行器实跑」；第16条假测试判据须覆盖「改坏仍能保住原串」的重定义遮蔽形态，不能只测「删串/换串」；运行期探针必须真起目标解释器（bash）并从「最后一个定义」取生效体，禁止模拟其语义；决定性实验须 synced README 固定文档侧 + runtime harm 独立保存（轮 312 v1 偏差经验复用）。** 经验合并入 memory.md E 类㊳。报告 `.opencode/tmp/sp313_runtime_fail_audit.md`。
-- 轮 314 发现的是 **C8「按消费方分级」回灌只覆盖了 2 个 RECV 资产，恢复树侧被 STEP6 直接执行的 `scripts/perf-floor-gate.sh` 只受 `[ -s ]`——benign no-op（`echo 'SUMMARY: PASS'; exit 0`）让 STEP6 假绿、指纹门根本没跑**（G4b 沿轮 304 定案复核全链覆盖，该「其余 6 前置文件分级完备性」被点名 10 轮从未实证）：[READ:run_sp241_checks.sh:80-81,308] `[ -s ]` 门 + STEP6 直接执行 + 下游仅 `grep 'SUMMARY: PASS'`。[BASH:sp314/w5_probe.py:输出] 从 recovered 2125 行/81 非空非注释行取真实可执行锚 `ALL_PRIMITIVES=...`(L82)/`mktemp -d ...`(L92)。决定性 [BASH:sp314/decisive.py:输出]：S0 真实脚本双 PASS/GREEN、S1 no-op OLD 放行→STEP6 GREEN 假绿、FIX 2 锚早停、S2 截断/S3 空 FIX 亦早停 `FALSE_GREEN_COUNT=1` `SP314_DECISIVE=PROVEN`。W3 备份后最小修链 preflight 插 2 `grep -qF` 锚（其余逐字未动，324 行），链 `afcd5267…`(313L)→`635a75d0…`(324L)、README `d69fe251…`→`70d63a31…`、checker `221be715…`→`1197353a…`(453L)。[BASH:sp314/mutation.py:输出] 真链 preflight 4 态回归、M1 去锚·M2 弱化锚双假绿 RED、RESTORE 收敛 `SP314_MUTATION=GREEN->RED->GREEN PROVEN`；[BASH:sp314/c32_mutation.py:输出] C32 非恒真、32/32 GREEN。2 项偏差全纠（`printf %r` 多出字面单引号致恒不匹配、README 串 `replace` 命中 2 处改 `rfind`），非产品缺陷。**教训：C8 同型回灌第 7 次仍须覆盖「恢复树侧执行/编译消费方」，不能只回灌 RECV 资产侧；「诚实边界点名 10 轮」本身不是证据；被 STEP6 直接执行的脚本只受 `[ -s ]` 时，安静 no-op 让下游输出断言假绿比报错更隐蔽（轮 304 同类）；内容锚须取 100%-region 真实可执行行（非注释）并用 `grep -qF` 固定字面量避免正则元字符；探针拼接 shell grep 模式时 Python `%r`/repr 会多出字面前/后单引号（D-contract-checker-flawed 口径），README 重复串须 `rfind` 定位唯一末处。** 经验合并入 memory.md E 类㊴。报告 `.opencode/tmp/sp314_executed_consumer_audit.md`。
-- 轮 315 发现的是 **preflight 4 处 `if [ -f "$F" ]; then grep ... fi` 软守卫 ELSE 为空（文件完全缺失即静默跳过契约校验），且 `$ROOT/tests/cmakelists.txt` 不在 `[ -s ]` 8 文件清单无兜底——前几轮故障注入只测 0 字节/污染/截断/no-op，从没测「文件完全不存在」**（G4b 换维度到第5条「IF-ELSE 分支完备」）：[BASH:sp315/enumerate.sh:输出] 4 软守卫 + 8 文件清单交叉，唯一无兜底点 = 根级小写 cmakelists（[READ:recovered/files/tests/cmakelists.txt:69] 100% 恢复）。决定性 [BASH:sp315/decisive.py:输出]（B1 仅文件系统边界作替身）：S0 真实树双 GREEN；**S1 完全缺失** OLD `VERDICT=GREEN` 假绿（B5 前置门失效）、FIX（`[ -s ]` 补第 9 文件 + 4 显式守卫）早停、S2/S3 双 STOP `FALSE_GREEN_COUNT=1` `SP315_DECISIVE=PROVEN`。W3 备份后最小修链（其余逐字未动，340 行），链 `635a75d0…`(324L)→`d061f42a…`(340L)、README `70d63a31…`→`7af86521…`、checker `1197353a…`→`8b2a6fad…`(477L)。[BASH:sp315/mutation.py:输出] 真链 4 态回归、M1 仅去 `[ -s ]` 仍 STOP（防御纵深诚实标注）、M2 去两者假绿 RED、RESTORE 收敛 `SP315_MUTATION=GREEN->RED->GREEN PROVEN`、33/33 GREEN。**1 项真实检查器缺陷全纠**：C33 初版全链 `in chain` 被后文 grep 行同名串掩盖，删 `[ -s ]` 项后 C33 仍 GREEN（假测试）→ W5 [BASH:sp315/c33_probe.sh + diag.py:输出] 取证改从 `[ -s ]` 段限定派生后 driftA 正确 RED `C33_NON_VACUOUS=PROVEN`。**教训：第5条「条件判断必须同时分析 IF 与 ELSE」须回灌到每个软守卫（空 ELSE=静默放行）；故障注入须覆盖「文件完全不存在」态（边界：首/尾/空/满），不能只测 0 字节/污染/截断；「补守卫内容」不替代「审守卫分支」；不在 `[ -s ]` 硬门里的文件最危险；防御纵深 load-bearing 是两者组合，M1 单去其一仍 STOP 须诚实标注（轮 310 AND 冗余同类）；检查器派生须从目标段限定而非全链 `in`（别处同名串掩盖漂移，D-contract-checker-flawed 口径，第16条假测试判据）。** 经验合并入 memory.md E 类㊵。报告 `.opencode/tmp/sp315_soft_guard_else_audit.md`。
-- 轮 316 发现的是 **270–315 每轮只验新增那 1 条 C 的「单条非恒真」，从没对全部 33 条 C 做一次性「文档被掏空」全量活性回归——骨架 README（仅标题）下 31 条正确 DRIFT，但 C2/C6 因否定式谓词恒真仍 OK（假测试）**（G4b 换对象到「全量文档侧谓词活性」）：[BASH:sp316/enumerate.py:输出] AST 分类 16 专属锚/15 VAGUE_ONLY/2 链侧；[BASH:sp316/decisive.py:输出] 骨架回归 `SP316_SKELETON_SURVEY=PROVEN`；[BASH:sp316/probe_cond.py:输出] C2 恒真 OR、C6 纯否定断言。按第7条更优改动不重写 15 条历史 VAGUE C，新增 **C34 全局门**（`len>=4000`+8 章节+**从 checker 源码派生**的 16 轮次锚+12 关键词）：[BASH:sp316/decisive2.py:输出] live GREEN/骨架·截断·删 §8 RED/正当改写 GREEN `SP316_C34_DESIGN=PROVEN`。W3 备份后最小修 checker 增 `chain_doc_integrity`+C34（其余 33 条逐字未动）、README §8 增轮 316/C34 段；链/apply/test.c 一字未动。checker `8b2a6fad…`(477L)→`d77afd6d…`(504L)、README `7af86521…`→`114f0071…`。[BASH:sp316/mutation.py:输出] 真 checker 34 条 7 态：骨架全 RED（C2/C6 仍 OK 但 C34 DRIFT 兜住）、弱化 C34 使骨架态 C34 条目 DRIFT→OK（假测试）、`C34_NON_VACUOUS=PROVEN`、`SP316_MUTATION=GREEN->RED->GREEN PROVEN`、34/34 GREEN。4 项偏差全纠（臆造轮次 281/287/289、C34 段落误带 `只覆盖 apply_sp241.py` 触发 C6 假 DRIFT、S3 删单段因标记出现 7 次不敏感改删整个 §8、S4 整体 VERDICT 判据错改聚焦 C34 条目自身），非产品缺陷。**教训：「单条非恒真」≠「全量活性」，须做一次性骨架回归；否定式文档谓词 `X not in readme` 在文档全空时恒真是假测试高发形态（轮 281 同类新形态）；检查器锚集合必须来自检查方源码而非被检查对象（否则自指空集恒真，轮 302/315 同类）；按第7条用 1 条全局门兜住多条历史弱谓词优于逐条重写；决定性设计若对 live 也 RED 须先 W5 核锚真实性禁止臆造；第16条判据须聚焦被测条目自身而非整体 VERDICT（骨架下其余 31 条 C 本就 DRIFT）。** 经验合并入 memory.md E 类㊶。报告 `.opencode/tmp/sp316_doc_integrity_audit.md`。
-- 轮 317 发现的是 **轮 316 反思点名的「3 个 x2 链侧派生串潜在掩盖风险」是真缺陷：6 个「删一处留一处」链漂移中 3 个（删 STEP3 `out of 4` / 删 apply 内容锚 / 删 test.c 内容锚）让整 34-C checker 仍 `VERDICT=GREEN`**（G4b 沿轮 315 C33 真检查器缺陷做 C8 全链回灌第 8 次）：[BASH:sp317/enumerate.py:输出] 3 个 x2 串（`ctest -R` L195/L286、`out of 4` L205/L288、`content contract differs` L95/L99）；[BASH:sp317/var_probe.py:输出] 3 个 `X in chain` 被掩盖谓词（`test_entry_root`/`chain_b3_count_guards`/`chain_preflight_recv_content`）。决定性 [BASH:sp317/decisive.py:输出] `SP317_SURVEY=PROVEN`（D3/D5/D6 整 checker 假绿）；[BASH:sp317/decisive2.py:输出] FIX（3 个 `X in chain`→`chain.count(X)==2`）6 漂移全 RED、live/RESTORE/改写 GREEN `SP317_FIX_DESIGN=PROVEN`。W3 备份后最小修 checker 3 处派生 + 新增 C35（其余逐字未动）、README §8 增轮 317/C35 段；链/apply/test.c 一字未动。checker `d77afd6d…`(504L)→`b1dbde09…`(517L)、README `114f0071…`→`dbf59e32…`。[BASH:sp317/mutation.py:输出] 真 checker 35 条 6 漂移全 RED（C35 每条 DRIFT）、`C35_NON_VACUOUS=PROVEN`、`SP317_MUTATION=GREEN->RED->GREEN PROVEN`、35/35 GREEN；诚实标注 M1/M2 弱化后 D3/D5 仍 RED 是其余谓词 + C19/C23 防御纵深兜住、非假绿漏检。无未纠正偏差，非产品缺陷。**教训：C8 同型回灌第 8 次仍须复核「链侧派生串的重复副本」——`X in chain` 对 x2 串只验存在不验计数，删一处被另一处掩盖（轮 315 C33 同类）；反思点名的「潜在风险」必须当轮逐一实证消除，不能只记录；按调用点计数（count==N）适合同一串多消费点；修 3 个既有谓词 + 1 条 C35 保护不变量避免新增 C 与既有 C 语义分裂（C9）；组合不变量单点弱化未必全绿须诚实标注防御纵深、禁止造假绿（轮 310/315 同类）。** 经验合并入 memory.md E 类㊷。报告 `.opencode/tmp/sp317_x2_masking_audit.md`。**宿主 `UnknownError: provider interrupted` 本会话第 3 次（轮 278 首次、轮 300/301 第 2 次、轮 306 中断于 W5 后），按规则「反复出现则上报用户」已在结论上报；技术故障按第15条 W10 恢复继续，不停止循环、不擅自换模型。****轮 300 宿主 `UnknownError` 中断于 W8，轮 301 按 W10 重读四文件后只补 W8（不重做已验证资产层）；本会话该错误第 2 次（轮 278 首次），单次中断自动恢复，反复出现则上报用户。**
-- 轮 318 发现的是 **checker docstring L4-9 承诺「DERIVES from CURRENT assets 并 checks README states exactly those facts」，但 12 个模块级派生值（`n_assets` + 11 个链/apply 契约布尔量）只出现在 NOTE 串与 `derived:` 打印行、从未绑定任何 C 的布尔条件（DEAD）——11 个独立资产侧外科漂移让 OLD 整 35-C checker 全 `VERDICT=GREEN` 假绿**（G4b 换对象到第4类输入源「资产/文件系统派生值」；前 3 类 README 文档侧 sp316、链/资产字符串侧 sp317、外部 EVID 侧 C9/C10 已收口）：[BASH:sp318/enumerate.py:输出] AST 分类 32 个派生值 20 BOUND / 12 DEAD，live 全 truthy / `n_assets=4`。决定性 [BASH:sp318/decisive.py:输出]（v2 自校验，B1 仅 4 资产文件替身、OLD checker 逐字运行）`SP318_DECISIVE=PROVEN`（11/11 独立假绿、FIX 12/12 RED、live/S0/RESTORE GREEN）；诚实标注 D8 `chain_subshell` 与 C24 共享 `( cd build-deliver && ctest` 致 OLD=RED 是 C24 连带命中（防御纵深非假绿），排除假绿计数。[BASH:sp318/decisive3.py:输出] `SP318_FIX_ROBUST=PROVEN`（S1 正当改写 GREEN、S2 骨架仍由 C34 兜住 RED、S3 去标记 C36 DRIFT）。W3 备份后按第7条新增 1 条全局门 C36（`_dead_derived` 11 名 + `n_assets==4` + 名字集合锚定检查器自身源码 + 文档侧「轮 318」锚，其余 35 条逐字未动），README §8 增轮 318/C36 段；链/apply/test.c 一字未动。checker `b1dbde09…`(517L)→`f3252633…`(545L)、README `dbf59e32…`→`d0172469…`(106L)。[BASH:sp318/mutation.py:输出] 真 36-C checker 12/12 资产漂移全 RED、M1 弱化 C36 恒真 11/11 独立假绿 RED、`C36_NON_VACUOUS=PROVEN`、`SP318_MUTATION=GREEN->RED->GREEN PROVEN`、36/36 GREEN。4 项偏差全纠（v1 fresh_tree 未删 STRAY.txt 污染 FIX_LIVE 假 RED、v1 D4 后缀追加未翻转真值、v1 D8 共享字面量误计假绿、readme_sync v1 `==1` 计数因段内「轮 318」3 次原子退出），非产品缺陷。**教训：检查器自称「派生/校验」的契约必须审计派生值是否真正 binding 到布尔条件（DEAD 值=资产侧整检查器假绿，轮 312 fail() 同类根因的镜像）；按第7条用 1 条全局活性门兜住全部 DEAD 值优于逐条重写历史 C；门的名字集合必须锚定检查方源码而非被检查资产（否则空集恒真，sp316 C34 同类）；探针须自校验每漂移确已翻转目标值且 fresh 清除上态遗留；共享字面量连带命中须诚实标注防御纵深并排除假绿计数（轮 310/315/317 同类）；PowerShell `-c` 拆散复杂引号，取证一律落脚本（memory.md:19）。** 经验合并入 memory.md E 类㊸。报告 `.opencode/tmp/sp318_derived_liveness_audit.md`。
-- 轮 319 发现的是 **检查器 `checks` 列表本身的完整性从未被门控：36 条 C 全在列表里，`VERDICT` 只看 `fails==0`，全源码仅 1 处 `len(checks)` 用于打印——删 1 条/删头块/删尾块/全掏空 0 条/重复 C1 共 8 态让 OLD checker 全 `VERDICT=GREEN` 假绿**（G4b 换对象到第5条「列表边界：空/满/首/尾」元级攻击面；270–318 每轮只往列表「加 C」，从未审计「列表被删减」）：[BASH:sp319/enumerate.py:输出] W5 36 条 C 编号 1..36 完整、0 处断言列表完整性。决定性 [BASH:sp319/decisive.py:输出]（v2，B1 仅 checker 文件替身、4 资产真身不动）7 截断场景（含全掏空 n=0）OLD 全 GREEN、FIX（C37）全 RED、DUP_C1 OLD GREEN→FIX RED、OLD live GREEN/36 FIX live GREEN/37 `SP319_DECISIVE=PROVEN`；[BASH:sp319/decisive3.py:输出] 骨架 README 仍由 C34 兜住、去「轮 319」标记 C37 DRIFT `SP319_FIX_ROBUST=PROVEN`；[BASH:sp319/honest_limit.py:输出] 诚实边界：列表构造期新增合法 C38 让 frozen 37 集合 C37 RED（静态锚设计限制），事后运行时 append 属合法扩展 GREEN，契约「未来加真 C38 须同步更新 `_REQUIRED_CIDS`」。W3 备份后按第7条新增 1 条元级门 C37（`checks.append` 占位→append 后算 `_ACTUAL_CIDS` 含自身→`len==37` + 恰 37 唯一 id + 等于锚定检查器自身源码 frozen 1..37 集合 + 文档侧「轮 319」锚，其余 36 条逐字未动），README §8 增轮 319/C37 段；链/apply/test.c 一字未动。checker `f3252633…`(545L)→`70568cf8…`(571L)、README `d0172469…`→`41bd43d8…`(108L)。[BASH:sp319/mutation.py:输出] 真 37-C checker 8/8 变异全 RED、M1 弱化 C37 恒真 8/8 复假绿 RED、`C37_NON_VACUOUS=PROVEN`、`SP319_MUTATION=GREEN->RED->GREEN PROVEN`、37/37 GREEN。2 项偏差全纠（v1 `_ACTUAL_CIDS` 在 append 前算致 FIX_LIVE 假 RED [BASH:sp319/gate_diag.py:输出]；v1 DUP 半 tuple 插入 SyntaxError 改完整块复制），非产品缺陷。**教训：每轮「加 C」之外必须审计「列表被删减/全掏空」元级攻击面（第5条 空/满/首/尾，全掏空 n=0 仍 GREEN 是最强反例）；门须在列表构造完成后计算且把自身计入（`checks.append` 后置 sentinel，AST 块数 36 属预期）；锚集合冻结在检查方源码作单一真值，未来扩展是维护契约而非静默绕过，静态集合 false-positive 须诚实记录禁止隐藏；探针构造重复项复制完整 tuple 块，半 tuple 插入致 SyntaxError；元级门不抢文档侧职责（骨架仍由 C34 兜住）。** 经验合并入 memory.md E 类㊹。报告 `.opencode/tmp/sp319_checks_list_integrity_audit.md`。
-- 轮 320 发现的是 **每轮引用的 W8 收尾证据校验器 `mem_hash_anchor.py` 自身从未被审计：原 `precise_declaration = any((h in t or h[:16] in t))` 接受 16-hex 前缀，而 process.md W3 备份锚是同一资产 16-hex 前缀（链 4 条、checker 1 条）——删光链+checker 全部当前 full-64 声明后 OLD 仍 `GREEN/0` 假绿**（G4b 换对象到第5类证据源「W8 工具链自身」；270–319 每轮只把 `anchor 5/5 GREEN` 当证据）：[BASH:sp320/enumerate.py:输出] W5 取证 5 资产声明形式 + 独立 16-hex 锚行计数；[BASH:sp320/decisive.py:输出]（v2，B1 仅 4 记忆文件替身）`SP320_DECISIVE=PROVEN`（S1 eclipse chain+checker OLD GREEN/0、FIX RED/2，README 对照 RED/1，全删 5 个 RED/3 因 2 个被 W3 锚掩盖）；[BASH:sp320/diag.py:输出] 取证 eclipse 后 chain full64=0/prefix16=4、checker full64=0/prefix16=1。[BASH:sp320/fix_safety.py:输出] 16-hex-only 判 RED（行为收紧）、无关 64-hex 噪声 GREEN、单文件 stale GREEN（OR 语义非缺陷）`SP320_FIX_SAFETY=PROVEN`。W3 备份后最小修 `mem_hash_anchor.py` 的 `precise_declaration` → 只接受 full 64-hex + docstring（其余逐字未动，79 行 / `6f0e28de…`），README §8 增轮 320 段（110 行 / `90a716c8…`）；链/apply/test.c/sp287_check.py 一字未动。[BASH:sp320/mutation.py:输出] 真收紧校验器 5/5 eclipse 全 RED、M1 弱化回退旧 `or h[:16]` 让链/checker 2/2 复假绿、README 对照仍 RED、S0/RESTORE GREEN、`SP320_MUTATION=GREEN->RED->GREEN PROVEN`。2 项偏差全纠（v1 删整行共享行致假 RED 改精确删子串；变异 v1 未补登态污染改先 W8 补登 live 真 GREEN 后重跑），非产品缺陷。**教训：收尾证据校验器自身是盲区（C8 回灌到 W8 工具链）；同一串的「当前声明」与「历史锚」不同语义，宽松 `in` 前缀回退制造假绿（轮 315 C33 / 317 x2 同类）；校验器谓词须与自身 docstring 一致（说 8-bit 不足却接受 16-bit）；变异探针须在 live 真 GREEN 态跑，否则 W8 未补登的 RED 污染全部判定；eclipse 探针须精确删目标 full64 子串、禁止删整行（共享行误删）；兄弟校验器分方向（manifest 验备份锚→记忆、anchor 验资产→记忆当前声明），收紧其一不得误改另一；行为收紧须诚实记录非隐藏。** 经验合并入 memory.md E 类㊺。报告 `.opencode/tmp/sp320_anchor_verifier_audit.md`。
-- 轮 321 发现的是 **第二个 W8 校验器 `sp292_manifest.py` 的 `parse_ok` 用「文件名前缀白名单」只校验 25/171 个备份、146 个从不语法校验——损坏的 `sp287_check.py.*` 备份整 MANIFEST 仍 `CLEAN / parse_fail=0` 假绿**（G4b 沿轮 320 反思点名「sp292 自身假绿未验证」实证消除；轮 317 教训回灌）：[BASH:sp321/enumerate.py:输出] W5 取证白名单覆盖 21 chain/4 apply、`declared` 43 个 8-hex-only 声明、`.pre-recover` 后缀豁免。决定性 [BASH:sp321/decisive.py:输出]（B1 仅 backups 目录替身）`SP321_DECISIVE=PROVEN`（损坏 checker .py OLD CLEAN/0 假绿、FIX 按扩展名派生解析器转 parse_fail=1、chain .sh 对照 OLD 正确、FIX live/RESTORE 正常）；[BASH:sp321/fix_safety.py:输出] 合法 .md 不误杀、空 .py 由 size 门抓、合法 .py GREEN、43 个 8-hex-only 声明仍接受（未收紧诚实边界）、后缀豁免仍在（未改）`SP321_FIX_SAFETY=PROVEN`。W3 备份后最小修 `sp292_manifest.py` 的 `parse_ok` → 按 `.py.`/`.sh.` 扩展名派生解析器 + docstring（其余逐字未动，85 行 / `d4cb5061…`），README §8 增轮 321 段（112 行 / `59d80d17…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py 一字未动。[BASH:sp321/mutation.py:输出] 真收紧 manifest 4/4 代码类损坏全 RED、M1 弱化回白名单让 checker/anchor .py 2/2 复假绿、chain 对照仍 RED、S0/RESTORE CLEAN/0、`NON_VACUOUS=PROVEN`、`SP321_MUTATION=GREEN->RED->GREEN PROVEN`。3 项偏差全纠（镜像含未补登 .pre-sp321 致 S0 假 DIRTY、`__pycache__` 目录致 IsADirectoryError、M1 判据受 orphan 污染改看 parse_fail），非产品缺陷。**教训：反思点名的「兄弟校验器潜在风险」须当轮实证消除（轮 317/320 回灌）；文件名前缀白名单是 C8 同型遗漏，须按文件自身扩展名派生解析器覆盖全类；IF 无 ELSE 的 `return True` 默认值是假绿高发分支（第5条 分支完备）；探针镜像须排除本轮未补登 W3 备份并清 `__pycache__`；诚实边界（未收紧的 8-hex 声明/后缀豁免）须逐一实证记录非隐藏；兄弟校验器分方向，轮 320 收紧 anchor、轮 321 修 manifest parse_ok，互不误改。** 经验合并入 memory.md E 类㊻。报告 `.opencode/tmp/sp321_manifest_parse_audit.md`。
-- 轮 322 发现的是 **`sp292_manifest.py` 的 `orphans` 用无条件 `.pre-recover/.pre-contract` 后缀豁免——注入 `junk.pre-recover`/`junk.pre-contract` OLD 仍 `CLEAN/0` 假绿**（G4b 沿轮 321 反思点名的两个「另方向待办」逐一实证消除）：W5 [BASH:sp322/enumerate.py:输出] 取证 7 个真基线备份**全部 `declared=False`**（豁免是唯一免 orphan 机制、非死冗余，不能直接删）；43 个 8-hex 历史合法锚属「备份锚→记忆」方向，与轮 320「资产→当前声明」不同，不可照搬 full64 收紧。决定性 [BASH:sp322/decisive.py:输出]（B1 仅 backups 目录替身）`SP322_DECISIVE=PROVEN`（S1/S2 注入后缀 junk OLD CLEAN/0 假绿、FIX 冻结 7 名基线白名单转 orph=1 RED、普通 junk.txt 对照正确 RED、FIX live/RESTORE CLEAN/0）；8-hex 碰撞 200 万次暴力 `002edaee…` 未命中（2^-32 接受风险，诚实标注不修）。[BASH:sp322/fix_safety.py:输出] 7 个真基线仍豁免、新锚定 `.pre-recover` 正常、43 个 8-hex-only 保留（未收紧）、冻结名单静态（未来新名须维护）`SP322_FIX_SAFETY=PROVEN`。W3 备份后最小修 `sp292_manifest.py` 的 `orphans` 判定（无条件后缀→冻结 7 名白名单，锚定校验器源码）+ docstring（其余逐字未动，99 行 / `18f916be…`），README §8 增轮 322 段（114 行 / `a14e6410…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py 一字未动。[BASH:sp322/mutation.py:输出] 真冻结名单 3/3 注入全 RED、M1 弱化回无条件豁免 3/3 复假绿、plain 对照仍 RED、S0/RESTORE CLEAN/0、`NON_VACUOUS=PROVEN`、`SP322_MUTATION=GREEN->RED->GREEN PROVEN`。1 项偏差全纠（decisive.py 尾部 `run("RESTORE")` 漏传 tag 致 TypeError + proven 漏计 S1/S2 证据，补 capture 后 PROVEN），非产品缺陷。**教训：无条件后缀豁免是「默认放行」假绿高发形态（sp321 `return True` 同类）；修豁免前须 W5 查对象是否真死冗余，全部 `declared=False` 时直接删会让 live 假 DIRTY，须改「冻结实名白名单」（锚定检查方源码，绝不从被检查目录派生——sp316 C34）；跨方向宽松前缀须分辨语义，备份锚 8-hex 历史合法 ≠ 资产当前声明 16-hex 冒充，禁止照搬轮 320 full64 收紧；2^-32 碰撞须暴力实证后诚实标注「接受风险」而非假装修；冻结名单静态是维护契约（sp319 `_REQUIRED_CIDS` 同类）；proven 判据须纳入全部决定性证据、尾部调用参数须完整。** 经验合并入 memory.md E 类㊼。报告 `.opencode/tmp/sp322_orphan_exemption_audit.md`。
-- 轮 323 发现的是 **316–322 连续 7 轮「审校验器判定逻辑」是自指回归偏差（第3条 偏差识别），G4b 换题到外部事实驱动的「四记忆 W5 证据路径完整性」后发现 2 处真实悬空引用**（`process.md:295` 笔误 `sp297/w8_docs.sh`→真实 `w3_docs.sh`；`process.md:501` 引用未落盘 `sp322/manifest_probe.sh`→真实 `w8_prune.sh`）：[BASH:sp323/enumerate.py:输出] W5 枚举 50 报告引用全存在、330 脚本引用 328 存在 / 2 悬空；[BASH:sp323/path_check.sh + evidence_check.sh + context.py:输出] 磁盘交叉确证替代文件真实存在。新建长期校验器 `tmp/sp323/evidence_ref_check.py`（从四记忆正则派生引用集核 `.opencode/tmp/` 磁盘真值、绝不硬编码名单以自动覆盖未来引用，58 行 / `d8fbe0e5…`）。决定性 [BASH:sp323/decisive.py:输出] 当前语料 RED/2、注入第 3 个 RED/3、修正 GREEN/0、删真实证据 RED/1、M1 弱化禁用脚本正则 GREEN/0 假绿 `SP323_DECISIVE_V2=PROVEN`；第16条 [BASH:sp323/mutation.py:输出] 真校验器 4/4 注入悬空全 RED、磁盘丢失 RED、M1 弱化复假绿、S0/RESTORE GREEN `SP323_MUTATION_V2=GREEN->RED->GREEN PROVEN`。W3 备份后修正 process.md 2 处笔误、README §8 增轮 323 段（116 行 / `1916cee4…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py/sp292_manifest.py 一字未动。无未纠正偏差，非产品缺陷（W8 语料缺陷自纠）。**教训：连续多轮审「判定逻辑」须主动识别自指回归偏差并 G4b 换向到外部事实驱动对象；W5 操作性论断的根基「引用路径真实存在」从未校验即盲区；新建校验器须从语料自身正则派生引用集自动覆盖未来、禁止硬编码名单（sp316 C34 mirror）；悬空引用多为笔误/未落盘路径，修前须磁盘交叉复核真实替代文件；校验「文件存在」≠「内容正确」须诚实标注；新校验器须纳入 W8 收尾体系；引用计数逐文件之和与 distinct 口径不同须标注避免矛盾错觉。** 经验合并入 memory.md E 类㊽。报告 `.opencode/tmp/sp323_evidence_ref_audit.md`。
-- 轮 324 发现的是 **轮 322 把 orphan 后缀豁免收紧为「冻结 7 名白名单」是放宽类改动，第7条要求先枚举下游副作用，当时漏了「名单内 7 文件从此零内容校验」——篡改冻结基线 .md 或语法合法 .py 让 OLD `MANIFEST=CLEAN` 假绿**（第3条反思回溯前轮改动的下游副作用）：W5 [BASH:sp324/enumerate.py:输出] 取证 7 基线全 `declared=False/dup=0`、6 个 .md/.c 零内容校验、篡改逃过 bad_parse/orphans/dups 全部 3 检查。决定性 [BASH:sp324/decisive.py:输出]（B1 仅 backups 目录替身）`SP324_DECISIVE=PROVEN`（S1/S2 篡改 .md/.py OLD CLEAN 假绿、FIX 冻结 7 expected sha + `baseline_bad` 纳入 `clean` 转 RED、删除基线 RED、非豁免对照 RED、FIX live/RESTORE 正常）；[BASH:sp324/fix_safety.py:输出] 7 基线逐个 GREEN、新增合法 W3 不误杀、字节相同重写 GREEN、冻结 sha 静态维护契约 `SP324_FIX_SAFETY=PROVEN`。W3 备份后最小修 `sp292_manifest.py`（增 `_BASELINE_SHA` 7 项 + `baseline_bad` 纳入 `clean`）+ docstring（其余逐字未动，122 行 / `ec7ceec3…`），README §8 增轮 324 段（118 行 / `bab990c3…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py/evidence_ref_check.py 一字未动。[BASH:sp324/mutation.py:输出] 真落地门 7/7 基线篡改 + 删除全 RED、M1 弱化去掉 `baseline_bad` 3/3 复假绿、S0/RESTORE GREEN `SP324_MUTATION=GREEN->RED->GREEN PROVEN`。1 项偏差全纠（变异 v1 对 .py 注入语法非法内容触发 bad_parse 混淆变量，改语法合法隔离），非产品缺陷。**教训：第7条放宽/豁免改动必须枚举「被豁免对象自身失去哪些校验」这一侧下游副作用，不能只看「非豁免对象」；豁免名单须与 expected-sha 冻结映射配对（免 orphan ≠ 免内容校验，锚定检查方源码 sp316 C34）；冻结 sha 静态是维护契约（sp319/sp322 同类）；篡改探针须用语法合法内容隔离单一变量避免 parse_ok 混淆；第3条反思应能回溯前轮改动的下游副作用而非只找新门。** 经验合并入 memory.md E 类㊾。报告 `.opencode/tmp/sp324_baseline_integrity_audit.md`。
+[尝试] 轮次 725 把 `aead_lower` 的折叠上界 `'A'..'Z'` 改成 `'A'..'Y'`，测试全绿。
 
-报告 `.opencode/tmp/sp324_baseline_integrity_audit.md`。
-- 轮 325 发现的是 **轮 323 新建校验器 `evidence_ref_check.py` 的「docstring 契约 ≠ 实现正则」隐性收窄缺陷**：docstring 承诺校验「`[BASH:...]` 内 token」，但 `SCRIPT` 正则（L22）额外要求 `spNNN/` 目录前缀 → W5 [BASH:sp325/probe.py:输出] 28 个 `[BASH:...]` body 只含裸脚本名（17 distinct，如 `mem_hash_anchor.py`/`sp272_run.sh`/`assess_full_recovery.py`）被静默忽略、零存在性校验，悬空裸引用仍 `VERDICT=GREEN` 假绿；[BASH:sp325/locate.py:输出] 17 token 真实盘全存在（放宽不假红）。决定性 [BASH:sp325/decisive.py:输出]（B1 镜像替身、校验器逐字运行）S1 悬空裸引用 / S1b 删除真实裸引用脚本 OLD 假绿、FIX v3 RED，spNNN/ 对照双 RED、S0/RESTORE 双 GREEN `SP325_DECISIVE=PROVEN`；[BASH:sp325/fix_safety.py:输出] `SP325_FIX_SAFETY=PROVEN`。W3 六备份后把 v3 装到 `tmp/sp323/evidence_ref_check.py`（83 行/`9d05497b…`）：增 `BARE` 正则 + `build_index(ROOT)` basename 索引（spNNN/ 尾去重）+ `bare` 按 basename 解析，README §8 增轮 325 段（120 行/`0ca9640a…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py/sp292_manifest.py 一字未动。[BASH:sp325/mutation.py:输出] M1 禁 BARE·M2 判定恒真复假绿、M3 空 IDX clean 假红、S0/RESTORE GREEN、`bare=58 NON_VACUOUS`、`SP325_MUTATION=GREEN->RED->GREEN PROVEN`；C0 全 0、四校验器全 GREEN。4 项偏差全纠（fix_safety 复合引用 set 去重期望、c0_final 首跑 RED/DIRTY 为 W8 补登前中间态、W8 散文及偏差复述把泛指占位写成证据语法字面被新装 v3 正确判悬空→`corpus_fix.py` 幂等清 3 处/校验器一字未动、决定性脚本 OLD 指向被覆盖安装路径致装 v3 后同源→从 W3 备份锚复制独立 v2 副本 `d8fbe0e5…` 改指重跑全 PROVEN），非产品缺陷。**教训：新建校验器后必须枚举「它声称覆盖的全部语法形态」并逐形态造悬空态验证 RED；正则的目录前缀/路径假设是隐性收窄，会与 docstring 契约脱节；放宽覆盖前先 W5 取证目标 token 在真实盘存在避免 FIX 假红；basename 解析只证同名存在、不消除同名歧义；新增覆盖型校验器上线后 W8 散文（含偏差复述）必须避开它刚学会识别的证据语法，报 RED 先判语料错还是校验器错、正确抓到占位时修语料禁止放宽判定；决定性/变异实验的 OLD 对照必须锚定安装前冻结副本，禁止指向本轮会覆盖的 live 路径；`[READ:...]` 170 条路径/行号引用仍无任何校验器覆盖（下一维度锚）；第3条反思回溯新建校验器的「承诺 vs 实现」比继续找新门更有价值。** 经验合并入 memory.md E 类㊿。报告 `.opencode/tmp/sp325_bare_ref_audit.md`。
+[错误] 我一度把它记为缺口。查注册表 30 个名字实际用到的字母是 `ABCEGHILMOPRSTVXY` —— **没有 `Z`**。该变异在当前数据下根本无法通过公开 API 命中，属于「结构性不可观测」，与「等价变异」（两种写法在所有输入上行为相同）不同：它只对**当前数据**不可观测，数据一变就会暴露。
 
-- 轮 326 发现的是 **轮 325 自身 FIX（v3 全局 basename 解析）的同名 decoy 假绿**：v3 `if tok not in IDX` 用 `build_index(ROOT)` 全局 basename「同名存在即放行」，W5 [BASH:sp326/probe3.py:输出] 88 个 basename 多位置（`c0_final.sh` 30 处/`mutation.py` 29 处）、[BASH:sp326/probe4.py:输出] 多位置裸 token 的 body 普遍带 `spNNN/` 兄弟给出权威轮次目录。**删权威 `tmp/sp303/c0_final.sh` 而 29 同名 decoy 仍在，OLD v3 仍 `VERDICT=GREEN` 假绿、FIX v4 RED**（[BASH:sp326/decisive.py:输出] `SP326_DECISIVE=PROVEN`，B1 镜像、OLD=轮 325 v3 冻结副本）；S1b 唯一位置控制双 RED（轮 325 S1b 未破）、S2 spNNN/ 精确路径控制双 RED、S0/RESTORE 双 GREEN。[BASH:sp326/fix_safety.py:输出] `SP326_FIX_SAFETY=PROVEN`。W3 六备份后把 v4 装到 `tmp/sp323/evidence_ref_check.py`（101 行/`0be5ab3f…`）：带 `spNNN/` 兄弟的裸 token 收集 `(dir,tok)` 对要求每对都存在（AND），无兄弟保留 v3 全局 basename fallback；README §8 增轮 326 段（122 行/`e9f71609…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py/sp292_manifest.py 一字未动。[BASH:sp326/mutation.py:输出] M1 禁 SPDIR·M2 pair 恒真·M3 OR 语义·M4 去 fallback 全复假绿、S0/S1/RESTORE 红绿正确、`dirpairs=4 NON_VACUOUS`、`SP326_MUTATION=GREEN->RED->GREEN PROVEN`；C0 全 0、四校验器全 GREEN。3 项偏差全纠（W10 中断前 OR 语义方案经 [BASH:sp326/falsify_or.py:输出] `OR_SEMANTICS_FALSIFIED=PROVEN` 证伪改 AND；决定性首版删 `sp298/c0_final.sh` 因该名同时是精确路径引用致 OLD 也 RED 掩盖假绿→[BASH:sp326/pick_target.py:输出] 改选无精确路径引用的 `(sp303,c0_final.sh)`；W8 补登前 anchor RED/MANIFEST DIRTY 中间态补登后闭合），非产品缺陷。**教训：全局 basename「同名存在即放行」在有历史多轮同名脚本时必然放过「删权威文件」态；带 `spNNN/` 兄弟的裸引用权威目录就在同一 `[BASH:...]` body，判定单位须是 `(dir,tok)` 对且 AND 全满足，OR 会放过删权威文件态（实证证伪）；无兄弟才退回全局 fallback 并诚实标注该子集歧义未消除；决定性实验「删权威文件」目标必须先 W5 筛「有多位置 decoy 且无精确路径引用」的 CANDIDATE，否则精确路径引用把 OLD 也判 RED 掩盖假绿；W10 宿主中断恢复后必须复核中断前的方案思路并证伪，禁止直接沿用；`[READ:...]` 175 条仍无任何校验器覆盖（下一维度）。** 经验合并入 memory.md E 类㊿补。报告 `.opencode/tmp/sp326_sibling_dir_audit.md`。
+[下一步] 变异仍绿时按四类排查：①实现无缺陷；②变异前提未满足；③等价变异（任何输入行为相同）；④**不可证伪（当前数据/配置下无法触发）**。第④类要给出「为什么触发不到」的具体证据（如字母集统计），并在报告里标注为「不可证伪」而非「已守护」。
 
-- 轮 327 发现的是 **v4 对 W5 证据语法另一半 `[READ:path:line]` 零覆盖**（G4b 换回外部事实，落地轮 325/326 连续 2 轮「下一维度」诚实边界）：v4 源码 0 处 `READ`，悬空 READ 引用 / 删除真实 READ 引用文件 / 行号 99999 越界三类 W5 操作性论断全 `VERDICT=GREEN` 假绿。W5 [BASH:sp327/probe.py:输出] 175 条中 23 条带路径前缀全在盘且行号界内（0 MISSING/0 LINE_OVER，不假红）、[BASH:sp327/exact.py:输出] 19 精确命中 + 4 条 `tests/` 需显式映射。决定性 [BASH:sp327/decisive.py:输出]（B1 镜像、OLD=轮 326 v4 冻结副本 `0be5ab3f…`）：三类态 OLD 全 GREEN 假绿、FIX v5 全 RED，S2 spNNN/ 控制双 RED、S0/RESTORE 双 GREEN `SP327_DECISIVE=PROVEN`；[BASH:sp327/fix_safety.py:输出] 8 态 `SP327_FIX_SAFETY=PROVEN`。W3 六备份后把 v5 装到 `tmp/sp323/evidence_ref_check.py`（157 行/`d4d5b3d8…`）：增 `READ` 正则 + `read_targets()` + `resolve()` 精确路径/显式前缀映射 + `line_count()`，其余检查逐字保留；README §8 增轮 327 段（124 行/`0e52aa16…`）；链/apply/test.c/sp287_check.py/mem_hash_anchor.py/sp292_manifest.py 一字未动。[BASH:sp327/mutation.py:输出] M1 禁 READ·M2 行号恒真·M3 resolve 恒真·M4 恢复 basename fallback 全复假绿、S0/S1/RESTORE 红绿正确、`READ=23 NON_VACUOUS`、`SP327_MUTATION=GREEN->RED->GREEN PROVEN`；C0 全 0、四校验器全 GREEN。5 项偏差全纠（v5 初版 `resolve()` basename fallback 自指回归轮 326 同名 decoy 缺陷致 S1b 假绿→精确路径+显式映射、变异 S1 混合态未隔离变量、M3 制造 None 崩溃、跨变异态语料泄漏 + READ 计数取首行、W8 中间态），非产品缺陷。**教训：校验器新增覆盖必须枚举 W5 语法全部形态（BASH 与 READ 两半），连续 2 轮标「下一维度」即须落地；新门禁止复用刚被证伪的缺陷模式（basename fallback 正是轮 326 刚证伪的「同名 decoy 掩盖删权威文件」，决定性 S1b 当场假绿）；须用精确路径 + 显式可审计前缀映射（`tests/`→`recovered/files/tests/`）；行号界内只证行号≤行数不证该行内容正确；其余 152 条 bare/缩写/占位 READ 无唯一可解析目标诚实标注不校验；变异探针须隔离单一变量、恒真化不制造 None 崩溃、跨态恢复干净语料、计数取 TOTAL 行。** 经验合并入 memory.md E 类㊿补二。报告 `.opencode/tmp/sp327_read_ref_audit.md`。
+## [D-two-samples-cannot-prove-variability] 用两个采样点判断「可变性」在域不连续时出错
 
-- 轮 328 发现的是 **元级缺口：W8「四校验器全 GREEN」结论的前提（4 个可执行校验器自身是真实版本）无任何门守护**（G4b 换层，纠 318–327 连续 10 轮同构自审元偏差）：第3条全程反思识别 318–327 在「校验器/记忆资产自审」上同构循环（323/325/326/327 更是同一对象 v2→v5 迭代，轮 323 曾识别自指回归换向又滑回）。W5 [BASH:sp328/decisive.py:输出] 第一段**证伪 W1 假设**（4 校验器 full64 哈希其实都已在四记忆声明），真缺口是「哈希锚只是散文声明，无工具把校验器字节对回声明」，[BASH:sp328/probe2.py:输出] 确认 W8 汇总只读尾行输出。决定性：把 1 个/全部 4 个校验器换成「打印成功 token + exit 0」恒真脚本，W8 汇总仍 `SUMMARY=GREEN` 元级假绿、冻结 sha 元门 RED `SP328_DECISIVE=PROVEN`；[BASH:sp328/fix_decisive.py:输出] `SP328_FIX_DECISIVE=PROVEN`。**新建**长期元门 `tmp/sp328/verifier_liveness.py`（70 行/`80715bac…`，冻结 4 sha 于自身源码、仅 byte 判定），现有 4 校验器+链/apply/test.c 一字未动；README §8 增轮 328 段（126 行/`0cfe1fbc…`）。[BASH:sp328/mutation.py:输出] M1 byte 恒真·M2 空 VERIFIERS·M3 自指 `h==h`·M4 fails 不累加全复假绿、S0/S1/RESTORE 红绿正确、4 frozen NON_VACUOUS `SP328_MUTATION=GREEN->RED->GREEN PROVEN`；C0 全 0、四校验器+元门全 GREEN。4 项偏差全纠（W1 假设被 W5 证伪后改 G2 根因、元门初版把「逐个真跑 GREEN」纳入活性致 [BASH:sp328/diag2.sh:输出] W8 补登前 MANIFEST DIRTY 中间态把健康校验器误判 DEAD=耦合语料态→按第7条改仅冻结字节判定且 mutation.py 同步、元门 VERIFIERS 3→2 元组后 check_frozen.py 未同步解包崩溃→改 2 元组重跑 4/4 MATCH、W8 中间态补登后闭合），非产品缺陷。**教训：新建校验器/汇总结论必须反问「结论依赖的前提由谁守护」——散文哈希声明不等于字节门；元门冻结值锚定自身源码禁自指派生；改产品判定后必须同步探针（轮 325 教训）；耦合语料态会假红、W1 假设必须 W5 复核后当场纠正；冻结 sha 静态是维护契约；元门只证字节活性不证逻辑语义/语料 GREEN/可编译；连续 10 轮自审对 SP241 真实树运行期验证零贡献、属 G1 固有阻塞、自审不可绕过、禁止以自审繁荣冒充推进。** 经验合并入 memory.md E 类㊿补三。报告 `.opencode/tmp/sp328_meta_liveness_audit.md`。
+[尝试] 轮次 726 判定 `VAR_TAG` 时，用「`aead_tag_len_valid(mode, 4)` 与 `(mode, 16)` 都为真」作为「该模式接受多个 tag 长度」的判据。
 
-- 轮 329 是**交付整合（非缺陷修复）**：轮 328 已把 318–328 连续 11 轮同构自审识别为元偏差并写入 memory.md ㊿补三「自审不可绕过 G1 阻塞、禁止以自审繁荣冒充推进」，本轮 G4b 换向停止造第 12 门，改为把 270–328 累积资产编目成一页纸交接文档。W5 [BASH:sp329/inventory.py:输出] 从实时盘枚举 4 恢复资产/5 校验器/4 记忆/56 审计报告/224 备份 → `tmp/sp329/inventory.json`（C9 单一真值）+ `tmp/sp329/HANDOFF.md`（现状/资产 full64 哈希/验证命令/树恢复 4 步/诚实边界）+ `tmp/sp329/handoff_check.py`（三向自洽，交付物自检非新增门）。决定性 [BASH:sp329/decisive.py:输出] `SP329_DECISIVE=PROVEN`：HANDOFF 哈希 stale/资产磁盘缺失/inventory 漂移/幽灵哈希 4 类真实故障全 RED、RESTORE GREEN；第16条 `SP329_MUTATION=GREEN->RED->GREEN PROVEN`：M1 doc·M2 disk·M3 inv·M4 幽灵检测各自弱化均复假绿、3 独立判定 NON_VACUOUS；[BASH:sp329/handoff_check.py:输出] live 三向 GREEN。**产品修正 2 处真实缺陷**（G3/第18条）：`checks` 三判定解耦（初版 `inv_ok` 文件缺失时恒 False 与 `disk_ok` 耦合致 M2/M3 无法单变量隔离）、`inv_ok` 补 `os.path.isfile(p)` 前置守卫（初版直接 open 在 M2 弱化态抛 FileNotFoundError）。5 校验器/元门+链/apply/test.c 一字未动（[BASH:sp329/c0_final.sh:输出] 元门 `all 4 verifiers alive` + 五校验器全 GREEN + C0 全 0）。W8 实质裁剪 [BASH:sp329/w8_prune.py:输出]：memory.md 4 个重复「现行资产哈希精确声明」块合并去重为 1 现行块+紧凑历史线索（LOST=0 保留全部历史 full64，避免 `sp292_manifest.py` 备份锚 orphan——第7条下游副作用前置；anchor 5/5 GREEN）。4 项偏差全纠（变异 S1 改哈希态同时制造幽灵哈希致弱化后仍 RED→改删行态隔离、`checks` 耦合→拆独立布尔、`inv_ok` 缺前置守卫崩溃→补 isfile、c0_final.sh 把 bash 脚本塞进 py_compile→移出），非产品缺陷。**教训：轮 328 已识别的「同构自审元偏差」必须在下一轮真正止损（换向到交付整合），禁止明知故犯造第 12 门；交付文档须以实时盘 inventory 为单一真值并配三向自洽自检，哈希冻结是维护契约；决定性与变异实验必须让每个弱化判定用「只有它能抓」的单独态隔离，否则混合态（改哈希同时造幽灵）会掩盖；三判定耦合会让单变量变异无法隔离（G3 拆独立）；缺前置守卫的 `open()` 在弱化态崩溃属探针崩溃非红（第18条）；W8 裁剪重复块必须先枚举下游 `sp292_manifest` 备份锚依赖、保留全部 64-hex 防 orphan；交付整合仍不替代真实树运行期验证、对 G1 阻塞零贡献须诚实标注。** 经验合并入 memory.md E 类㊿补四。报告 `.opencode/tmp/sp329_handoff_audit.md`。 - 轮 330 是**G1 穷尽判定与收口（非缺陷修复、非新增门）**：318–329 连续 12 轮自审/换向/交付对真实树运行期验证零贡献，第3条全程反思识别**元元偏差**——循环框架持续自动续推、每轮为「有产出」制造产出，轮 328 已识别元偏差、329 换向交付，330 再找离线动作即换名义延续零贡献循环。W5 [BASH:sp330/state_probe.sh:输出] 一次性坐实穷尽：4 真实树路径 ABSENT、7 工具 PRESENT、5 校验器/元门/三向全 GREEN、4 资产哈希对回声明一致；第一性原理推导（报告 §6）终点需编译 `src/tests/include/CMakeLists.txt` 而物理不存在、准备全收口、恢复动作主体只能用户 → **AI 侧无推进路径**。按 G1 三条件「无路径/需用户对齐/已出报告」暂停（第2条四 + 第15条三），非 complete（树恢复后验证链为延续方向）、非停止循环（恢复授权到即继续）。一次性决策探针 `tmp/sp330/exhaustion_gate.py` 输出 `DECISION=PAUSE_G1`，第16条 [BASH:sp330/mutation.py:输出] 4 行为规格绿 / M1-M3 三类改坏全红 / RESTORE 全绿 `SP330_MUTATION=GREEN->RED->GREEN PROVEN`；探针**不固化为第 12 门**（不纳入 W8 收尾、不冻结哈希、不写精确声明），仅守护「暂停决策本身不是假判定」。W8 实质裁剪：process.md L22「最近一轮轮 318」文档滞后偏差纠正为轮 330 + 轮 329 模板行折叠 + 本文件 L123 孤立重复行删除（净减）。5 项偏差全纠（元元偏差、轮 329 动态文档哈希 stale 未复发、穷尽门固化倾向、偏差 A `[READ:...:§6]` 把章节当行号致 evidence_ref RED→改散文、偏差 B 判定门逐字真跑 5 校验器语料与 W8 瞬时态耦合致 `DECISION=UNKNOWN`/变异 REFUTED→改元门字节活性 + monkeypatch 目标与 M2 弱化串同步）。**教训：① 第一性原理判定「物理不可能」优先于「再找一个能做的动作」，准备收口后继续准备等于推迟承认阻塞；② 识别元偏差后若循环框架仍续推，唯一诚实动作是 G1 暂停，换名义（整合/收口/判定）延续仍是零贡献；③ 用户每轮续推已带「已穷尽→暂停并报告」授权，暂停是被允许的终局动作，不必为「有产出」制造产出；④ 「穷尽」须以 W5 可核查证据坐实并枚举全部替代路径，禁止一句断言代替；⑤ 330 轮循环 token 边际贡献递减须正式记入失败档案而非隐晦略过；⑥ **决策门的输入信号须独立于 W8 瞬时语料态**——逐字真跑语料校验器会让「补登前中间态 RED」把健康决策误判 UNKNOWN，改用只冻结字节的元门（轮 328 元门初版同类教训第 N 次复现，须固化「字节活性 ≠ 语料 GREEN」为检查项）；⑦ **改产品判定后必须同步探针（monkeypatch 目标/弱化串）与四文件/报告措辞**，否则 C0 当场报 REFUTED（轮 325/328 教训回灌）。** 报告 `.opencode/tmp/sp330_g1_blocker_report.md`。
-## [D-351] 轮 351 恢复任务的失败与修复（W7 档案）
-- [尝试] 用 `audit-a-iso` 10-25 树直接跑 `run_sp241_checks.sh`；[错误] 链 STEP2 toolchain 路径 `scripts/toolchains/` 不存在（恢复树实际在 `cmake/`），且 toolchain 仅 `-march=armv8-a+crypto`（无 sve2），`sve2_kernels.c` 会静默编译为标量；[下一步] 链路径改 `cmake/toolchain-aarch64-linux-gnu.cmake` + 根 CMakeLists 加 `sve2_kernels.c` per-file `-march=armv8.2-a+crypto+sve2`（[READ:CMakeLists.txt:337-341]），交叉 objdump 由 0→74 SVE 助记符。
-- [尝试] recovered 测试直接 pedantic 编译；[错误] 3 处 C99/宏错误（`AEAD_CHECK_MSG` 宏参数不支持字符串拼接、`sizeof digest` 指针大小、长度小端序）；[下一步] 固定消息 + 显式 32 + `>> (8*(7-i))` 大端序，pedantic 0/0。
-- [尝试] 交叉 ctest 直接跑；[错误] `binfmt-P: Could not open '/lib/ld-linux-aarch64.so.1'`（ctest 未走 qemu emulator）；[下一步] toolchain 加 `CMAKE_CROSSCOMPILING_EMULATOR="qemu-aarch64;-L;/usr/aarch64-linux-gnu;-cpu;max"`，ctest 全绿。
-- [尝试] 全量 ctest 一次跑完；[错误] 540s 超时（`pq_slhdsa` 611s + `constant_time` 23s + 并行计时噪声）；[下一步] 拆分 `-j4 --timeout 300`，最终 66/66 全绿；`constant_time` 前次失败确认为 qemu 计时噪声（与 D-492-c 一致），非产品缺陷。
-- [尝试] git commit 修复后文件；[错误] `staged: 0`（`git diff` 为空——HEAD 已含修复，因 commit 3192c63 在修复前已锁住整树）；[下一步] 补提交 `.opencode/` 资产（5a1dbc8，2108 文件）防丢。
+[错误] OCB 的合法域是 8..16，**不含 4**，于是被判定为「不可变」，误报 3 条；CMAC 不是 AEAD 模式，`aead_tag_len_valid` 对它一律返回 0，又被误报 2 条；CTR 同理让 `VAR_NONCE` 误报 2 条。共 7 条误报，全是我的判据错、实现无缺陷。
 
-## [D-352] 轮 352 全 ISA 矩阵发现的 sm3_batch cast-align 缺陷（W7 档案）
-- [尝试] 交叉编译 arm32/riscv64/mips64；[错误] `src/soft/sm3_batch.c` 3 处 `-Wcast-align` 警告（`ctx->opaque` `uint8_t[]` → `sm3b_hdr *`/`sm3b_lane *` 强转）→ C0 失败；[下一步] 加 4 个 `memcpy` helper（`sm3b_hdr_load/store`、`sm3b_lane_load/store`）替换裸强转，`sm3b_lane_at` 改返回 `uint8_t*`。
-- [尝试] 给 `sve2_kernels.c` 加 per-file `-march=armv8.2-a+crypto+sve2`；[错误] arm32 报 `'armv8.2-a' does not support feature 'sve2'`（SVE2 是 AArch64-only）；[下一步] flag 加 `if(AEAD_ARCH_ARM64)` 门控。
-- [尝试] 变异测试；[错误] M1（`sm3b_lane_store` no-op）→ `digest_sm3_batch` 2 failed、M2（magic bypass）→ 1 failed，均为真红；RESTORE 绿。教训：`-Wcast-align` 在严格对齐架构（arm32/riscv64/mips64）是真门，x86/aarch64/ppc64le/s390x 容忍会掩盖缺陷；类型双关须用 `memcpy`（严格别名安全）而非裸强转；per-file ISA flag 须核对架构可用性（SVE2 仅 AArch64）。
+[下一步] 判断「某参数可选多个值」必须**遍历该模式的合法域并计数**，不能采样两个点——域可以不连续或不含采样点。同时必须先确认「该判定函数对这类模式是否适用」（`aead_tag_len_valid` 只描述 AEAD 模式），不适用的域要显式排除，而不是让函数返回 0 去代表「不支持」。
 
-## [D-354] 轮 354 SP4 后端选择探针盲区（W7 档案）
-- [尝试] 变异测试改坏 PPC VSX 门控（恒真/恒假）验证后端选择；[错误] 两种变异后 `BEST` 仍为 9（ppc64le），探针无法区分门控正确/错误；[下一步/根因] qemu-ppc64le 默认 CPU 模型已启用 VSX（PPC_FEATURE_HAS_VSX 恒置位），门控的「无 ISA 时回退 soft」分支在 qemu 环境永不触发——**探针盲区（非产品缺陷）**，如实标注不伪造红绿。
-- [尝试] 探针编译到 6 架构；[错误] 无（一次成型）；[结论] 各架构 BEST 全部正确（aarch64/arm32=7 arm-ce、riscv64=8、ppc64le=9、s390x=10、mips64=11），COMPILED 恰含 soft+对应后端。
-- 教训：变异测试前先确认「变异是否真能改变被观测信号」——qemu 环境特性恒开时门控变异无观测变化，属探针盲区；须如实标注而非伪造红绿；验证门控的负路径需真机或显式禁用 ISA 的 qemu CPU 模型。
+## [D-advertised-bits-need-bidirectional-assertions] 表里声明的能力位要做「当且仅当」断言
 
-## 教训（并入 memory.md E 类）
-- 绿 KAT ≠ ISA 路径编进二进制（必须 objdump 数助记符）。
-- 统一语义前须全库枚举调用点 + 核对文档契约。
-- 9p stale dentry 不可信；跨视图复核。
-- 变异体必须与真实运行上下文同构（`HERE`/相对资源）；`rc≠0` 是探针失败不是「红」，不得据此宣称红→绿（D-mutation-probe-flawed）。
-- 断言「穷尽」前必须枚举所有数据载体（尤其 opencode.db/tool-output/系统还原点）；统计须核口径（read 分片 ≠ 全量，write 整文件快照才是 100%）——见 D-exhausted-refuted。
-- 轮 331 是**产品级验证（非元级自审、非缺陷修复）**：用户 `/goal resume`「差得多、绝对正确、顶级效能」推翻轮 330 G1 暂停——270–330 全在元级资产/校验器自审，从未深挖 SVE2 SHA-256 内核产品本身。真实 SVE2 二进制穷尽差分（双独立 FIPS180-4 oracle × 20000 组任意随机 state × 1..8 块 chaining × 全边界）、产品级 5 类变异红绿、指令级效能剖析（272/84、64 轮标量/2-lane、O3 慢 2%/Os 1.049x、4 编译配置全 GREEN）、VLA 任意 VL 正确性，证据见 [BASH:sp331/double_oracle.py + kernel_mutation.py + perf_analysis.py + timing.py + decisive_vl.py + g2_disasm.py:输出]。**W7 失败/发现档案**：[尝试] 用 `-msve-vector-bits=2048` 测超宽 VL 正确性；[错误] vl2048 差分 19793 失败、vl128/256 `QEMU_FAIL rc=-6`、首版误判「编译/运行 VL 不匹配」且 `matched_vl.py` 尾部打印错误 CONCLUSION、`time_run.c` `-std=c99` 隐藏 POSIX `timespec` 致 4 配置全 BUILD_FAIL、`double_oracle.py` 假设子代理 K 为 list 实为 `_K` tuple 致独立性证明两度 SKIP；[下一步/根因] [BASH:sp331/decisive_vl.py:输出] 决定性隔离 VLA 二进制在 vq=4/16 全 GREEN、固定 vl2048 全 RED；[BASH:sp331/g2_disasm.py:输出] 行级定位 GCC 13.3.0 把 `svwhilelt(i,16)` 折叠成 `ptrue vl256/vl32` 越界写 32 lane；[websearch:Arm ACLE] 官方 SourceVL/ObjectVL 规则 + GCC `svwhile*` 折叠 PR 系列 → **缺陷在 GCC 固定 VL codegen 非产品内核**，可落地约束「本库 SVE2 必须 VLA 编译、禁 `-msve-vector-bits=2048`」。**教训**：① 用户「差得多」须重做第一性原理对象识别（产品 vs 元层），禁止沿用上一轮「穷尽」结论；② 绝对正确须双独立 oracle × 海量随机 × 全边界 × chaining × 产品级变异红绿，固定 KAT/元级 checker 不达标；③ 顶级效能须 objdump 指令数+真实计时+正确性对优化等级稳健三齐，且诚实标注 qemu 非真硅片；④ 工具链 codegen 缺陷须用 VLA 二进制决定性隔离（第6条权威+第3条证伪），禁止把先入为主结论写进脚本尾部（本轮 matched_vl.py 偏差当场纠正）；⑤ G1 阻塞只挡整库 ctest、不挡逐字内核+真实交叉工具链的产品级验证（轮 330 误判穷尽）。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp331_product_audit.md`。 - W3 备份 `backups/*.20261113-220000.pre-sp331`（四记忆 16-hex 锚 ac9bd30f49fc6c59/69605e0dbbdf5b37/c88a0001a4c91775/28cf8cda41c4e2e7，按轮 292 W3 规则在本条目补登，MANIFEST 闭合）。 - 轮 332 是**实测优化（非元级自审、非缺陷修复）**：第3条全程反思识别轮 331 延续方向缺口（用户「好好优化」只到剖析/建议层、未构造实测优化候选）。机械生成消息调度 12 次循环完全展开候选，双 oracle×20000 组 + 原版二进制三方逐字节全等、VLA vq=4/16 GREEN、第16条 `GREEN->RED->GREEN PROVEN`（[BASH:sp332/gen_unroll.py + correctness.py + vla_opt.py + mutation.py:输出]）。**W7 失败/发现档案**：[尝试] 手工完全展开消息调度循环（惯例「展开更快」）；[错误] [BASH:sp332/build_opt.sh:输出] 首版每 t 块重复声明 `svuint32_t a` 致 `gcc_rc=1 diagnostics=332`（redefinition）；`gen_unroll.py` 初版自检预期 ld1=48（实 96）、`sched` 切片用 `index` 取到 `sha256_rounds` 定义首现致计数 0、`\bt\b` 命中注释；`flag_search.py` LTO `insns=0` 探针符号作用域失效；[下一步/根因] 每块包 `{ }` 独立作用域 + `rindex` + 排注释 + 预期改 96 → `GEN_SELFTEST=PASS`/gcc 0/0；[BASH:sp332/perf_compare.py:输出] 实测展开 O2 慢 2.1%/O3unroll 慢 9.1%（仅 Os 快 1.6%）、指令 272→783 膨胀 2.9x → **惯例「展开=优化」被证伪**；[BASH:sp332/flag_search.py:输出] 12 编译配置系统枚举全 GREEN、真实最优 `-O3 -funroll-loops`（1.000x）、mtune/omitfp/LTO/prefetch/tree-vect 全倒退。**教训**：① 用户要优化须构造候选+双 oracle 等价+实测，禁停剖析层；② 惯例优化（循环展开/mtune/LTO/prefetch）必须实测证伪，第6条第一性原理禁类比，本轮最大价值是否定式结论；③ 优化语义等价须双独立 oracle+原版二进制三方比对+第16条变异红绿，语句计数不达标；④ 优化方案先过语义约束（chaining 串行依赖使 2 块并行 DLP 错误、融合大重写因真实树缺失按 G3 不臆造）；⑤ qemu 计时只是代理、探针符号作用域失效（LTO insns=0）须诚实标注不能当数据；⑥ G1 挡整库 ctest 不挡逐字内核产品级优化实验。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp332_perf_opt_audit.md`。 - W3 备份 `backups/*.20261113-230000.pre-sp332`（四记忆 16-hex 锚 94020bb6343c4aac/8b67ca62e3058493/765e3998bdd4af8c/b6842409fa0173d2，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 333 是**边界完备/内存安全验证（非元级自审、非缺陷修复）**：第3条反思识别轮 331/332「绝对正确」漏 nblocks=0/非对齐 data/UBSan/别名（nb 恒 1..8）。四类边界 8066 组双 oracle 全 GREEN（[BASH:sp333/verify_boundary.py + build_boundary.sh:输出]）、UBSan 阳性对照证工具生效且 SVE `ld1w` 不要求 4 字节对齐（[BASH:sp333/ubsan_posctrl.sh:输出]）。**W7 失败/发现档案**：[尝试] 第16条初版变异；[错误] M3 用单行串替换未命中跨行逐字内核（[BASH:sp333/diag_m3.py:输出] old_occurrences=0）致改坏仍绿=假注入、M1 `while(1)`/guard 强制多跑一块致 T3 nb=4096 末尾越界 `QEMU_rc=-11 SIGSEGV`（探针崩溃非红）、M1 改 memset(state) 插 while 前被最终 store st→state 覆盖致 GREEN、boundary_run.c 初版 datasz 2 字节 LE 截断 262144 致 verifier AssertionError、UBSan reports=0 未验证工具是否生效；[下一步/根因] 精确跨行逐字串 + `assert code!=ORIGINAL` 守卫、M1 改「nblocks=0 时写回前 st[0]=0」干净红（G2 数据流 load→while→store）、T1 传合法 dummy、datasz 改 4 字节 LE、阳性对照标量 misaligned → [BASH:sp333/mutation.py:输出] 重写后 `SP333_BOUNDARY_MUTATION=GREEN->RED->GREEN PROVEN`。**教训**：① 绝对正确须含空/首/尾/满边界+内存安全+别名，不能只靠大量随机；② UBSan 0 报告必须配阳性对照、区分可检 misaligned 与不可检 strict-aliasing；③ 第16条须 assert 注入命中+rc=0 干净红，SIGSEGV/改坏仍绿都是假测试须重写（轮 331 D-mutation-probe-flawed 回灌）；④ 注入缺陷前须走 G2 数据流否则被写回覆盖假绿；⑤ 二进制 record 定长字段按最大边界定宽度；⑥ 循环空分支正确性由 BE load/store 互逆独立守护。7 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp333_boundary_audit.md`。 - W3 备份 `backups/*.20261114-000000.pre-sp333`（四记忆 16-hex 锚 40338d6c8edac2e0/33d05a53585534a9/caf67356ca7b90fa/27882fe67f197efb，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 334 是**安全属性验证（非元级自审、非缺陷修复，含 W10 恢复）**：第3条反思补轮 333 留的「strict-aliasing 纯 C 层面未验证」+ 密码库 constant-time。[BASH:sp334/strict_alias.py:输出] 8 编译配置 × 20000 组双 oracle `SP334_STRICT_ALIASING=GREEN`（跨配置向量全等 `23cf251a…`）；[BASH:sp334/constant_time.py + ct_timing.sh:输出] 结构 cond 6/5/7 全公开块数/固定迭代谓词 + dudect-lite 6 轮 ratio 0.9977–1.0047 无系统偏差。**W7 失败/发现档案**：[尝试] 第16条首版变异；[错误] [BASH:sp334/mutation.py:首版输出] `REFUTED`——M1/M2 cond 恒 6 改坏仍绿；[下一步/根因] [BASH:sp334/diag_include.py:输出] W5 确证 `diff_run.c` 在 sp331、`#include "kernel_core.inc"` 优先解析同目录 sp331/inc，脚本改 sp334/inc 编译从未用变异体=**假注入**；复制 harness 到 sp334 + `assert code!=ORIGINAL` 守卫 → [BASH:sp334/mutation.py:输出] 重写后 `SP334_MUTATION=GREEN->RED->GREEN PROVEN`；M2 删 svrevb 致 `v` 未使用 `-Werror` 编译失败（[BASH:sp334/diag_m2.py:输出]）→ 补 `(void)v;` 干净红。**教训**：① 编译目录 `#include ""` 优先同目录是隐性 B1 边界，改错 inc 制造假注入（轮 333 M3 同类回灌）；② 第16条每 mutator 须 assert 命中 + rc=0 干净红，编译失败/SIGSEGV 都是探针失败；③ 「0 警告/静态结构」≠「无 UB/constant-time」，须编译矩阵 + 运行期计时双证；④ 密码库压缩须 branch-free-of-message-data（固定 64 轮 + 公开块数分支）；⑤ W10 恢复须先 W5 核实已完成产物禁止重做已验证层。5 项偏差全纠，无未纠正偏差。诚实边界：gcc13.3/qemu8.2 实证非 C 标准形式化证明、qemu 计时代理非真机 TVLA、真实树 `-fstrict-aliasing`/flag/`SVE_ROTR32`/perf/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp334_security_audit.md`。 - W3 备份 `backups/*.20261114-010000.pre-sp334`（四记忆 16-hex 锚 7e0a2e5e965cb833/252975dfa58fb8f8/234311bdc7725949/a0ab4ec31e20c9dd，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 335 是**第三方独立 oracle 交叉（非元级自审、非缺陷修复、含压缩后 W10 恢复）**：补 331–334 全部 oracle 自写/同源盲区。[BASH:sp335/run_oracle.sh:输出] 系统 x86-64 libcrypto `SHA256_Transform` 重算 aarch64 SVE2 20000 组任意链接态 `DIFF_FAILS=0`、`SP335_OSSL_ORACLE=GREEN`；[BASH:sp335/independence.py + k0_drift.py:输出] 非同源跨 ISA `SP335_INDEPENDENCE=PROVEN` / `SP335_K0_DRIFT_DIVERGES=PROVEN`。**W7 失败/发现档案**：[尝试] 独立性 + K0 drift 探针 + 第16条变异；[错误] independence 初版查小写 `0x428a2f98` 而子代理用大写/查 `/usr/lib` 而 ldd 报 `/lib`、**ok 表达式漏 `lib_ok` 却在 `links_system_libcrypto=False` 下打印 `SP335_INDEPENDENCE=PROVEN`（探针自身假绿）**；k0_drift 初版 IV drift 在 bridge_selftest 处 FAIL 致 `main return 2` 提前退出、无 DIFF_FAILS 判 REFUTED；mutation 初版把设计内 `rc=2` RED 退出误判「探针崩溃」致 `SP335_MUTATION=REFUTED`；[下一步/根因] 大小写/路径改 `.lower()` 与 `/lib/|/usr/lib`、ok 收紧 `lib_ok and cross_isa and syslink and judge_red`、k0_drift 仅弱化自测让 records 比对执行（真实 oracle 不变）、mutation rc∈{0,1,2} 且 rc=2 须 bridge=False；重跑全 PROVEN。**教训**：① 多套自写 oracle 仍可能共享同一误解，绝对正确须含非本会话自写成熟实现；② 跨 ISA 重算比同平台差分更强；③ 独立性探针自身也会假绿，须按第16条「改坏仍绿即假测试」收紧重跑；④ 设计内 RED 退出≠探针崩溃，仅编译失败/SIGSEGV 才是探针失败；⑤ 字节序桥接是隐性信任边界须 NIST KAT 锚 load-bearing；⑥ W10 恢复先核实已完成产物禁止重做。7 项偏差全纠（含收尾后 B5 路径隔离：independence 初版复用 mutation 产出的 `vec_front.bin`，cleanup 删 `vec_*.bin` 后单独重跑将 `OPEN_FAIL` 假 RED → 改自包含构造单比特伪造向量，两脚本 cleanup 后独立重跑 rc=0），无未纠正偏差。诚实边界：OpenSSL 自身正确性依赖成熟项目、桥接非形式化、仅验压缩函数、真实树/`SVE_ROTR32`/真硅片/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp335_thirdparty_audit.md`。 - W3 备份 `backups/*.20261114-030000.pre-sp335`（四记忆 16-hex 锚 48067e3e45073f4f/5b4dabef5c9db092/02fc8ab576111cbe/fc45670b7e954598，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 336 是**独立编译器交叉验证（非元级自审、非缺陷修复、含压缩+宿主错误 W10 恢复）**：补 331–335 单编译器盲区。[BASH:sp336/run_clang.sh:输出] clang18 逐字内核 0/0、qemu 20000、OpenSSL 第三方 oracle 0 失败、clang↔GCC 逐字节全等 `SP336_CLANG_EQ_GCC=GREEN`；[BASH:sp336/mutation.py:输出] `SP336_DUAL_ISA=PROVEN` + `SP336_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] `sve_stats` 双编译器 ISA 入口统计 + 第16条变异；[错误] 初版符号边界 break 写成 `ln.strip().startswith('<')`，而 objdump 真实格式 `0000000000400xxx <sym>:` → 把全库 81641/81866 行误计入「入口总数」（`SP336_DUAL_ISA` 结论虽不受影响但统计口径错误）；[下一步/根因] 解析外部输出前未观察真实格式（memory.md:50 同类）→ 改 sp331 `build_run.sh` 精确正则 `^[0-9a-f]+ <.*>:$`，重跑 272/231 精确值 PROVEN。**教训**：① 单编译器 GREEN≠编译器无关；② 跨编译器验证输入须逐字节一致（逐字 PRNG）；③ 解析 objdump 前必须观察真实分隔符格式；④ 两道独立判定防御纵深，第16条须单弱化/双弱化分别隔离；⑤ B1 逐字内核同目录 include（轮334 假注入教训应用）；⑥ W10 恢复先核实已完成产物禁止重做；⑦ 宿主错误属技术故障按第15条恢复继续、反复出现须上报用户、禁止换模型。4 项偏差全纠，无未纠正偏差。**诚实边界**：仅本机 clang18/GCC13 两套、qemu 非真硅片、真实树/`SVE_ROTR32`/真硅片 perf/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp336_dual_compiler_audit.md`。 - W3 备份 `backups/*.20261114-050000.pre-sp336`（四记忆 16-hex 锚 418bba9dfd41008b/2e60fc8ae26d1bf1/2f47ebc34d7839c9/836c8a3fdbb22f0d，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 337 是**跨编译器矩阵 + G2 归因复核（非元级自审、非缺陷修复、含 W10 恢复）**：用 clang18 复核轮331 G2/轮332 矩阵的 GCC 单编译器归因。[BASH:sp337/matrix.sh:输出] clang 六优化等级 VLA 各 3000 `DIFF_FAILS=0` 逐字节全等 `bf0ede3391d1e48c`、固定 VL2048 `clang GREEN/gcc RED 2969`（轮331 归因获证并收窄为 GCC 特有）。**W7 失败/发现档案**：[尝试] 段[C] 交叉配置 sha 比对；[错误] `clang_vl2048` sha `7d2ca25c…`≠VLA `bf0ede33…` 却两者 OpenSSL oracle 各 `DIFF_FAILS=0`（含糊态）；[下一步/根因] 6 步决定性隔离：diag_vl 域差异 `data=29 digest=29 state0=0 nb=0` → diag_overwrite padding 全 0 排越界 → iso_test 每记录重置 PRNG 差异仍在排 PRNG → timing_test 调用前后 data 快照 `data_written_reports=0` 排产品内核回写（契约实证）→ codegen_probe 固定 VL main 多 `ld1b`（覆盖循环被向量化）→ volatile_test `volatile` 禁向量化后两版逐字节全等 `VOL_DATA_DOMAIN_DIFFS=0` → **坐实 harness `c%97==5` 覆盖循环向量化谓词误算，非产品内核缺陷**；[纠正] 收窄「clang 2048 全绿」为「产品内核 GREEN、固定 VL 环境整体禁用」，VLA 约束是编译环境级（会污染同二进制任意 SVE 循环）。**教训**：① 单编译器工具链缺陷归因须第二编译器复核；② 「两版都过 oracle 但 sha 不等」必须逐层证伪禁止含糊放行；③ 决定性隔离顺序 域差异→越界→PRNG→回写→codegen→volatile；④ 产品只读 data 契约须快照实证非假设；⑤ 固定 VL 危害编译环境级非单函数级；⑥ 优化稳健性须双编译器×多等级矩阵；⑦ W10 恢复先核实已完成产物禁止重做。5 项偏差全纠，无未纠正偏差。诚实边界：NCASES=3000、固定 VL 128/256/512/1024 运行期差分未验证、真实树/`SVE_ROTR32`/真硅片/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp337_matrix_vl_audit.md`。 - W3 备份 `backups/*.20261114-070000.pre-sp337`（四记忆 16-hex 锚 59f33601e4a36766/8c095c9501609a66/47d443876a43ae31/b6798facc0c67c3c，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 338 是**全谱系矩阵 + 禁用边界证伪（非元级自审、非缺陷修复、含 W10 恢复）**：补轮337 W6 待办「固定 VL 128/256/512/1024 运行期差分未验证」、证伪轮331/337「全谱禁用」单点外推。[BASH:sp338/capability.sh:输出] qemu 实际 VL=512；[BASH:sp338/vl_matrix.sh:输出] clang18 五固定 VL 全 GREEN 且逐字节 == VLA、GCC13 仅 512 GREEN / 1024·2048 RED 1979 / 128·256 `stack smashing rc=134`；[BASH:sp338/decisive.py:输出] `SP338_DECISIVE=PROVEN`、[BASH:sp338/mutation.py:输出] `SP338_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 固定 VL 全谱 × 双编译器运行期差分；[错误] GCC 128/256 报 `*** stack smashing detected ***` rc=134（产物无完整 vec、sha 为空文件 `e3b0c442…`），初见易误判「产品差分 RED」；[下一步/根因] 按第16条分类为**探针崩溃非干净红**，排除出红绿矩阵、诚实标注代码级越界点未定位；6 个 GREEN 反例（clang 全谱 5 + GCC512 1）证伪「所有固定 VL 一律禁用」过度泛化 → 收窄为「GCC 固定 VL==硬件 VL 可、> 必 RED、< 栈破坏；clang 全谱可但编译环境级仍建议 VLA；VLA 跨 VL 可移植唯一安全选择」。[纠正] 报告/四文件统一精确边界，不推翻轮331/337 VLA 核心定案。**教训**：① 单点外推全谱须实跑首/尾/中间/边界（第5条）；② 固定 VL 正确性依赖编译期 VL==运行期硬件 VL；③ 「一律禁用」与「完全安全」双向证伪；④ 探针崩溃≠产品 RED（第16条分类先于结论）；⑤ 跨 VL 可移植性才是必须 VLA 的第一性原理；⑥ volatile harness 隔离向量化污染；⑦ W10 恢复先核实已完成产物禁止重做。4 项偏差全纠，无未纠正偏差。诚实边界：本机 qemu 单一 VL=512、真机其它 VL 未测、GCC128/256 代码级栈破坏点未定位、NCASES=2000、真实树/`SVE_ROTR32`/真硅片/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp338_fixed_vl_audit.md`。 - W3 备份 `backups/*.20261114-090000.pre-sp338`（四记忆 16-hex 锚 e0b00fee4509a07f/fb97a648485e870c/e2c32dee08caf726/5e3a88c8898abef5，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 339 是**二维 VL 矩阵 + 跨 VL 边界证伪（非元级自审、非缺陷修复、含 W10 恢复）**：补轮338 自留「真机其它 VL 未测」待办、证伪单硬件 VL 归纳。[BASH:sp339/matrix2d.sh:输出] VLA 跨 3 HW VL 全 GREEN、clang 固定 VL 在 HW128/256 下 RED（轮338「全谱 GREEN」单 VL 假象被证伪）、GCC fixed==HW 3/3 GREEN；[BASH:sp339/ptrue_probe.sh + decisive.py:输出] `SP339_DECISIVE=PROVEN`、[BASH:sp339/mutation.py:输出] `SP339_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 二维矩阵 + 决定性谓词；[错误] ① matrix2d.sh 初版 `echo` 用 printf 格式串打印原样；② **decisive.py 初版把 clang 规则简化 `fixed<=HW`，hwvq=4 下 fixed=1024/2048 实测 GREEN 判 MISMATCH → `SP339_DECISIVE=REFUTED`（谓词简化偏差非数据错）**；③ C0 cleanup 初版要删 `m_*.vec` 会破坏 decisive.py 证据留存（B5 路径隔离，轮335 同类）；④ GCC fixed<HW `QEMU_FAIL_134` 探针崩溃易误判产品 RED；[下一步/根因] 改 printf 传参、`ptrue_probe.sh` 实测 clang_vl512/1024/2048 入口 `ptrue vl2/vl16` 全同（钳到 qemu 硬件上限等价 VLA）、clang_vl256 `vl8` 在 HW128 越界、gcc_vl2048 `vl32/vl256` 折叠 → decisive v2 按 ptrue 宽度建模 30/30 OK PROVEN；cleanup 改只删 `m_*.bin` 保留向量；CRASH 按第16条排除。[纠正] 报告/四文件统一「clang 正确性=max(ptrue_lane)<=HW cntw、GCC 必须 fixed==HW、VLA 跨 VL 唯一安全选择」，不推翻轮331/337/338 VLA 核心定案反经二维矩阵强化。**教训**：① 单硬件 VL 归纳全谱 GREEN 须跨 VL 证伪；② 编译器固定 VL 策略差异须反汇编 ptrue 立即数实证禁止凭字面推断；③ 决定性探针谓词简化会造假 REFUTED；④ 第16条 CRASH≠RED；⑤ B5 路径隔离 cleanup/证据依赖须先枚举；⑥ VLA 跨 VL 可移植性是必须 VLA 第一性原理；⑦ W10 恢复先核实已完成产物禁止重做。5 项偏差全纠，无未纠正偏差。诚实边界：qemu 上限 512、真机 1024/2048 硬件 VL 未测、NCASES=1200、GCC fixed<HW 代码级栈破坏点未定位、真实树/`SVE_ROTR32`/真硅片/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp339_2d_vl_audit.md`。 - W3 备份 `backups/*.20261114-110000.pre-sp339`（四记忆 16-hex 锚 be9a2731d17d6b5a/97953c9443dabd0f/2d00193f3a0d5fb9/0286cf63bb2aa256，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 340 是**绝对效能/R12 落点验证（非元级自审、非缺陷修复、含 W10 恢复）**：补 331–339 全在正确性、效能仅 SVE2 自身 flag 相对比较的盲区。[BASH:sp340/run_bench.sh:输出] 三路同源基准 0/0 + 正确性三路 GREEN；[BASH:sp340/decisive.py:输出] `SP340_DECISIVE=PROVEN`（**SVE2 慢标量 2.5x、慢 OpenSSL 6.6x、R12 qemu 代理下不成立**）；[BASH:sp340/mutation.py:输出] `SP340_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 三路计时 harness；[错误] ① `clock_probe.c` 缺 `_POSIX_C_SOURCE 199309L` 编译失败（轮331 同类）；② aarch64 无 `sha.h`；③ `bench.c` 用 `#if IMPL_SVE2` 而命令行 `-DIMPL=1` 致 SVE2 路 75 诊断失败、编辑又误删 `#include "kernel_core.inc"`；④ 正确性记录初版把 chain 的 state/out 当 state0/digest 致三路 `DIFF_FAILS=1 RED`；⑤ decisive.py 打印 `SVE2_faster_than_OSSL=True` 语义反；⑥ M2 初版 `ignore_ck` 单弱化仍被 ossl 判定抓 RED 非假绿（单变量未隔离）；[下一步/根因] 补 POSIX 宏、x86 sha.h 提取最小 ABI 动态连 aarch64 libcrypto、改 `#if IMPL==1`+补回 include、改固定 `(state0,block)` 压缩记录三路 GREEN、打印改 `SVE2_slower_than_OSSL=True`、M2 改 `both_weak` 双判定弱化复现假绿并保留 `ignore_ck` 作 D1 防御纵深。[纠正] 诚实标注负结果（qemu 代理 SVE 软件模拟不可外推真硅片、真机 R12 未验证），禁止包装「顶级效能达成」。**教训**：① 绝对效能须与标量+OpenSSL 同环境对比；② 负结果必须诚实；③ qemu SVE 模拟不可外推真硅片；④ 效能结论正确性前置；⑤ checksum+顺序轮换+每块延迟自证三项；⑥ 第三方 control 不变是 B1 强证据；⑦ 第16条单/双弱化分别隔离；⑧ W10 恢复先核实已完成产物禁止重做。7 项偏差全纠，无未纠正偏差。诚实边界：真硅片 R12/加速比、真实树/`SVE_ROTR32`/真硅片 perf/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp340_perf_r12_audit.md`。 - W3 备份 `backups/*.20261114-130000.pre-sp340`（四记忆 16-hex 锚 2eb1207d03f04338/200692bc6e17d1c2/a0252a62a4f09a46/667a2c8674b1578c，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 341 是**内存安全根因完备性（非元级自审、非缺陷修复、含 W10 恢复）**：补轮338/339 自留「GCC fixed<HW 代码级栈破坏点未定位（仅日志级 stack smashing）」待办。[BASH:sp341/run_canary.sh + decisive_oob.sh + decisive.py:输出] `SP341_DECISIVE=PROVEN`（VLA 双保护 3/3 CLEAN、fixed<HW -fstack-protector `stack smashing rc=134` / -fno-stack-protector `SIGSEGV rc=139` 排除误报、静态 ptrue vl2/vl32 因果一致）；[BASH:sp341/mutation.py:输出] `SP341_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] guard-canary 定位固定 VL 越界写；[错误] ① 按 `<sha256_compress_sve>:` 独立符号查 ptrue 得 0（函数被内联进 `aead_arm_sve2_sha256_blocks`）；② 调用方 pre/post 2048B canary 在 fixed<HW 时 pre/post_hits=0（越界落在内联帧内部/远端，非邻接 w[64]）；③ diag 副本加 `volatile guard_pre/post` 仍 pre/post_hits=0（被编译器重排），精确字节偏移未捕获；④ decisive.py 初版把独立成行的 `SP341_CANARY=CLEAN` 当同正则匹配得 vla_can=0 假 REFUTED、v2 look-ahead 3 行跨块把 vla@hwvq2/4 误判 CRASH；⑤ mutation.py M2「只看 post_hits」依赖崩溃后 stdout 不可观测判 RED 非假绿；[下一步/根因] 改全二进制 ptrue 扫描、块边界=下一个 `tag hwvq=N rc=M` 行之前的解析、M1 恒真判唯一假绿复现 + M2 降级 D1 防御纵深；[纠正] 诚实标注精确字节偏移/被覆盖栈对象**未验证**（须 ASan/valgrind 影子内存+真机），内存 CLEAN≠正确性（fixed>HW 轮338 差分 RED）。**教训**：① 日志级崩溃≠代码级根因须双互斥保护 134/139 交叉；② static 内联函数 objdump 须枚举真实符号；③ 内存安全与正确性分别验收；④ 大范围调用方 canary 抓不到内联帧内部越界，不伪造偏移；⑤ 聚合脚本块边界/独立行口径先 W5 观察真实格式；⑥ 第16条判定弱化单变量隔离、依赖崩溃后输出是缺陷；⑦ W10 恢复先核实已完成产物禁止重做。6 项偏差全纠，无未纠正偏差。真实树/`SVE_ROTR32`/真硅片/`build-deliver*`/整库恢复仍**未验证**。报告 `.opencode/tmp/sp341_memory_safety_audit.md`。 - W3 备份 `backups/*.20261114-150000.pre-sp341`（四记忆 16-hex 锚 4c8ac2433cb4cc5b/90d0019c563a9188/0193cf6fbef423cd/e98ef6b522a20edc，按轮 292 W3 规则补登，MANIFEST 闭合）。 - 轮 342 是**集成层产品验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–341 识别缺口——331–341 全部差分/双 oracle/VL 矩阵在块压缩函数级、padding/IV 绝对 KAT 只在测试资产+软桩层，**真实 SVE2 二进制从未串成完整 SHA-256 消息摘要对第三方标准核验**。本轮 [BASH:sp342/e2e_oracle.py:输出] 双独立第三方 oracle（hashlib + libcrypto.so.3 `SHA256`）+ 3 NIST published 对 2042 消息逐字节 `SP342_E2E_ORACLE=GREEN`、双编译器逐字节相同；决定性 3 类真实缺陷（内核 σ0/padding BE→LE/IV）全 RED、RESTORE GREEN `SP342_DECISIVE=PROVEN`（19/19）；第16条真实错误产品态 `SP342_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 初版 e2e_run.c 编译；[错误] [BASH:sp342/build.sh:输出] 首版 `gcc_rc=1 printf 少 1 格式参数` + `clang_rc=1 相邻字符串拼接警告`；[下一步] 修 2 处后双编译器 0/0。[尝试] 硬编码 112-byte NIST 摘要；[错误] 值凭记忆无法 W5 确证（第6条）；[下一步] 删存疑常量改双独立 oracle 交叉。[尝试] e2e_oracle 用 `mlen in STANDARD and idx==4`；[错误] 把 padding 边界随机消息误套 NIST 固定串；[下一步] 改 `idx in STANDARD` + padding 块数对所有记录校验。[尝试] decisive M2 期望全 2042 RED；[错误] 实得 2037 RED；[下一步] [BASH:sp342/pad_le_diag.py:输出] W5 确证 5 条全是 mlen=0 空消息（bits=0 → BE=LE 对称），标 B2/B3 退化态非漏检，禁止隐瞒。ossl_probe.py 首版误把 bash heredoc 写成 .py → 改纯 Python。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp342_end_to_end_audit.md`。 - 轮 343 是**跨调用产品状态封送验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–342 识别缺口——331–342 全单次调用（内部 while 或单次 nblocks），产品 32 字节 BE↔uint32_t[8] 往返在跨多次调用间的正确性/增量 API/交错可重入从未验证。本轮 [BASH:sp343/stream_oracle.py:输出] 三模式 688 记录双独立第三方 oracle `SP343_STREAM_ORACLE=GREEN`；[BASH:sp343/decisive.py:输出] 24/24 `SP343_DECISIVE=PROVEN`（M3 流式丢块 mode1 专属隔离态证明独立价值、M4b 隐藏 static 可检测）；第16条 [BASH:sp343/mutation.py:输出] `SP343_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 初版 stream_run.c 编译；[错误] [BASH:sp343/build.sh:输出] 首版 `unused variable i` gcc/clang rc=1；[下一步] 删后双编译器 0/0。[尝试] `w5_probe.py` 正则判 5 文件「STREAM?」；[错误] 关键词命中非语义覆盖（time/timing/loop 误判）；[下一步] [BASH:sp343/inspect_calls.sh:输出] 逐个看真实调用点证伪，改统计口径先于结论。[尝试] mode2 用 `pad_sha256(padded2, mlen2, padded2)` out==in；[错误] UB 死代码 + padded2/total2 未用；[下一步] 清理重构为 bsrc→bpadded 单向。[尝试] M1 注释写「cross-call-only」；[错误] 实现改 ENTRY 解码对全 688 红、注释与代码不符（C11）；[下一步] 改注释为 ENTRY BE 解码。[尝试] M4b 注入隐藏 static；[错误] 首版 needle 缩进不符致**未注入却 GREEN**（假绿，`AssertionError` 暴露）；[下一步] W5 `cat -A` 取真实 33 空格缩进改精确 needle → 真红 686。[尝试] W8 四记忆写 `泛指轮次目录引用（散文占位，非证据语法）`；[错误] evidence-ref v5 按 ROOT 精确路径判悬空（轮 342 同类）；[下一步] 改 `tmp/spNNN/...` 可解析前缀（修语料不放宽门）。7 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp343_stream_chaining_audit.md`。 - 轮 344 是**集成层全配置稳健性 + 流式效能（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–343 识别缺口——342/343 集成层全固定 -O2 单 HW VL、历轮 -O/VL 矩阵全在压缩函数级。本轮 [BASH:sp344/matrix_oracle.py:输出] 30 格 12900 记录双 oracle `SP344_MATRIX_ORACLE=GREEN` + 流式 ratio 量化；[BASH:sp344/decisive.py:输出] 22/22 `SP344_DECISIVE=PROVEN`（M3 单元专属隔离态证矩阵独立价值）；第16条 [BASH:sp344/mutation.py:输出] `SP344_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] 初版 matrix.sh 跑 30 格；[错误] [BASH:sp344/matrix.sh:输出] 首跑 30 格全 BUILD_FAIL、`build_log_lines=465`；[下一步] W5 查 matrix_build.log = `matrix_run.c:177 printf %u/%u/%zu 传 4 参数（多 4u）` → 删多余参数后 30 格全 0/0。[尝试] M2 padding LE 期望 430 红；[错误] 实 427 红；[下一步] 3 条 mlen=0 `bits=0` BE=LE 对称退化态（轮 342/343 同类 B2/B3 诚实分类）。[尝试] M3 单元专属缺陷；[错误] 若写成全矩阵红即隐瞒 vq1/vq2 绿；[下一步] 保留 `cell_vq1/vq2 GREEN、cell_vq4 RED` 隔离态证据。[尝试] W8 四记忆写证据引用；[错误] 泛指占位/越界行号被 evidence-ref v5 判悬空（轮 325/342/343 同类）；[下一步] 改 `tmp/spNNN/...` 可解析前缀（修语料不放宽门）。5 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp344_config_vl_matrix_audit.md`。 - 轮 345 是**集成层 UBSan 实证 + 结构性限制坐实（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–344 识别缺口——UBSan 仅 sp333 压缩级、sp342/343/344 集成层零 sanitizer、轮 341 留「ASan/valgrind 未验证」。本轮 [BASH:sp345/ubsan_oracle.sh:输出] GCC UBSan 9 格 + 阳性对照活性 + 3510 记录双 oracle GREEN；[BASH:sp345/decisive.py:输出] 22/22 `SP345_DECISIVE=PROVEN`；第16条 [BASH:sp345/mutation.py:输出] `SP345_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] w3_capability.sh 首跑 UBSan+SVE；[错误] `ubsan_sve rc=124` 误判「UBSan 与 SVE 不兼容」；[下一步] [BASH:sp345/diag_ubsan.sh:输出] 证缺 qemu `-cpu max`（环境变量 QEMU_CPU 不生效→cortex-a53 无 SVE2）+ 把 timeout 退出码 124 当程序码，带 `-cpu max` 后 rc=0 零报告。[尝试] ASan 动态交叉；[错误] 编译成功但干净产品与阳性对照**双双 SIGSEGV rc=139、0 报告**；[下一步] 判 qemu-user aarch64 不支持影子内存=结构性不可用（闭合轮 341 遗留，诚实标注）。[尝试] clang UBSan 9 格；[错误] 全 BUILD_FAIL `libclang_rt.ubsan_standalone-aarch64.a` 缺失；[下一步] [BASH:sp345/diag_clang_ubsan.sh:输出] W5 坐实 runtime 缺失、`-L`/动态均无效，诚实标结构失败非假绿。[尝试] M1 产品 UB 注入 `^X|Y`；[错误] `-Werror=parentheses` BUILD_FAIL（无效 RED）；[下一步] [BASH:sp345/diag_m1.sh:输出] 定位改产品入口独立 UB 行→真红。[尝试] M2 真实 UB 态去 runtime_error 检查；[错误] `-fno-sanitize-recover=all` 下 rc 与 error 同因耦合，去 error 仍 RED 无法隔离；[下一步] 改合成态（rc0+marker+error）单变量隔离后复假绿。[尝试] W8 四记忆证据引用；[错误] 泛指占位/越界被 evidence-ref v5 判悬空（轮 325/342/343 同类）；[下一步] 改 `tmp/spNNN/...` 可解析前缀（修语料不放宽门）。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp345_ubsan_integration_audit.md`。 - 轮 346 是**API 协议层验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–345 识别缺口——331–345 产品调用 nblocks 全为字面 1/全块/常量，零任意分片、零 pthread 真并发（sp343 两流交错是同线程顺序交替）。本轮 [BASH:sp346/partition_oracle.py:输出] 三族 919 记录双 oracle `SP346_ORACLE=GREEN`（A 任意分片路径无关性/B 真并发无污染/C 故障 69/69 检测）；[BASH:sp346/decisive.py:输出] 23/23 `SP346_DECISIVE=PROVEN`（M2 仅 A 族隔离态证分片层独立价值）；第16条 [BASH:sp346/mutation.py:输出] `SP346_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] w5_probe.sh 关键词扫「partition/replay」；[错误] 命中 100+ 文件含元级 checker/计时文本，若据此断言已覆盖即假；[下一步] [BASH:sp346/w5_precise.sh:输出] 精确扫 .c 调用点 nblocks 实参形态证零覆盖（统计口径先于结论）。[尝试] build.sh 首跑；[错误] GCC `rc=139 SIGSEGV`、clang 正常、字节数固定 3321856；[下一步] [BASH:sp346/diag_gcc_segv.sh:输出] UBSan 定位 `partition_run.c:111 index 64 out of bounds for uint8_t*[64]`（mlen=4095→65 块）→ `chunks[128]`+`nc<128` 守卫，[BASH:sp346/ubsan_verify.sh:输出] 复跑 `rc=0 runtime_error=0`。[尝试] M2 分片丢块变异 `take-=1`；[错误] 只缩小分片未真丢块、语义完整→`A_wrong=0 GREEN` 假绿；[下一步] 重写为「不压缩但推进 off」真跳片→`A_wrong=226/730 B_wrong=0/120 RED`（仅 A 族隔离态）。[尝试] M3 注释写「CONCURRENCY-EXCLUSIVE」；[错误] 实现是全局 hidden static、A/B 全红，注释与代码不符（C11）；[下一步] 改注释为「hidden static shared state」并诚实定位为证伪式可检测性。[尝试] mutation.py；[错误] 编辑误删 `SP346_MUTATION` 打印行致 rc=0 但无可读证据；[下一步] 补回 verdict 落盘。[尝试] W8 四记忆证据引用；[错误] 泛指占位/越界被 evidence-ref v5 判悬空（轮 325/342/343 同类）；[下一步] 改 `tmp/spNNN/...` 可解析前缀（修语料不放宽门）。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp346_partition_concurrency_audit.md`。 - 轮 347 是**协议收敛层验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–346 识别缺口——零单调锚调用方协议、sp346 故障族是负面对照（坏协议被检测）非「拒旧后收敛同一终态」、收敛 RESULT_COUNT=0。本轮 [BASH:sp347/monotonic_oracle.py:输出] 1582 记录 226 组×7 调度双 oracle `SP347_MONOTONIC_ORACLE=GREEN`（全收敛/恰好一次/拒旧/崩溃/156 退化态）；[BASH:sp347/decisive.py:输出] 23/23 `SP347_DECISIVE=PROVEN`（M1 锚专属隔离态、M3 崩溃持久化专属隔离态）；第16条 [BASH:sp347/mutation.py:输出] `SP347_MUTATION=GREEN->RED->GREEN PROVEN`。**W7 失败/发现档案**：[尝试] build.sh 首跑；[错误] [BASH:sp347/build.sh:输出] 首跑 `for...; break;` 同行 GCC `-Wmisleading-indentation` 32 行诊断 BUILD_FAIL（clang 反而 0/0）；[下一步] 改花括号块+独立 break 后双编译器 0/0。[尝试] oracle 初版断言 `n_accept==n_events`；[错误] `exactly_once FAILS=200` 全 crash_mid sched5；[下一步] [BASH:sp347/diag_oracle.py:输出] W5 证 `ne=2 acc=3 applied=3` 是崩溃恢复后未完成块重做的**正确收敛语义**，改不变式 `applied==nb_total`+digest 收敛（不放宽恒真）。[尝试] `reject FAILS=83`；[错误] 混合「ne=1 单 chunk 无法构造超前（输入退化态）」与「[BASH:sp347/diag_reject.py:输出] sched3 ne<4 走 else 未注入超前（探针构造缺陷）」；[下一步] [BASH:sp347/diag_reorder.py:输出] W5 分类，oracle 对 ne>=2 仍要求 rej>0、156 退化态诚实标 B2/B3、修 harness case3 N>=2 注入 idx=1 → 31 条转 rej>0。[尝试] `distinct_msg=225≠226`；[错误] 误判缺消息；[下一步] W5 证空  KAT 与 mlen=0 边界是同一空消息正确去重，改验 226 记录组。[尝试] W8 四记忆证据引用；[错误] 泛指占位/越界被 evidence-ref v5 判悬空（轮 325/342/343 同类）；[下一步] 改 `tmp/spNNN/...` 可解析前缀（修语料不放宽门）。5 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp347_monotonic_convergence_audit.md`。 - 轮 348 是**物理持久化层验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–347 识别轮 347 诚实边界点名的「真机掉电/fsync 物理落盘」空白——W5 [BASH:sp348/w5_probe.sh:输出] 证 sp347 SAVE/CRASH 纯内存、零 open/fsync/rename。本轮 [BASH:sp348/persist_oracle.py:输出] 1784 记录 223 组×8 调度双 oracle `SP348_PERSIST_ORACLE=GREEN`；[BASH:sp348/decisive_analyze.py:输出] `SP348_DECISIVE=PROVEN` 6 变异专属隔离态；第16条 [BASH:sp348/mutation.py:输出] `SP348_MUTATION=GREEN->RED->GREEN PROVEN`（σ0 真实产品损坏全红）。**W7 失败/发现档案**：[尝试] 能力探针首跑；[错误] [BASH:sp348/cap_diag.sh:输出] `unused parameter 'argc'` 触发 `-Werror=unused-parameter` BUILD_FAIL；[下一步] 加 `(void)argc;` 后 qemu 下 9 syscall 全 rc≥0 `final_bytes=0123456789abcdef`。[尝试] 首次 build；[错误] [BASH:sp348/build.sh:输出] `unused variable 'k'` + `ignoring return value of 'write'` 双 `-Werror` 失败；[下一步] 删 `k`、write 返回值临时变量接收后双编译器 0/0。[尝试] M3_no_rename 决定性；[错误] [BASH:sp348/decisive_analyze.py:输出] `MUTANT_FALSE_GREEN M3_no_rename (no observable change)`；[下一步] W5 诊断探针盲区（直接写 final 与 rename 内容完整时等价、无中途崩溃态），新增 S7 `final_torn` + `final_exists` 字段 → M3 专属 S7 红。[尝试] mutation 首跑；[错误] [BASH:sp348/mut_diag2.sh:输出] restore 记录 `struct FAILS=1338`；[下一步] W5 诊断根因 mutation.py 未建 `kd/dir` 子目录致 persist 的 open 失败 → 建目录后 RESTORE GREEN。[尝试] M1/M2 假绿证明；[错误] 初版断言写反（弱化单判定不足以假绿，多判定冗余仍红）；[下一步] M1 弱化全部 3 项 digest 判定、M2 用 M4 记录+弱化全部 struct 判定+M2-control 对照 → 假绿 PROVEN。5 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp348_crashsafe_persist_audit.md`。 - 轮 349 是**组合故障/溢出层验证（非元级自审、非缺陷修复）**：第3条全程反思覆盖 270–348 识别轮 348 诚实边界点名的「故障组合态」「单调锚 uint32 溢出」空白——W5 [BASH:sp349/w5_probe.sh:输出] 证组合关键词 0 命中、锚无溢出守卫。本轮 [BASH:sp349/combo_oracle.py:输出] 2676 记录 223 组×12 调度双 oracle `SP349_COMBO_ORACLE=GREEN`；[BASH:sp349/decisive_analyze.py:输出] `SP349_DECISIVE=PROVEN` 5 变异专属隔离态；第16条 [BASH:sp349/mutation.py:输出] `SP349_MUTATION=GREEN->RED->GREEN PROVEN`（σ0 真实产品损坏全红）。**W7 失败/发现档案**：[尝试] 首次 build；[错误] [BASH:sp349/build.sh:输出] `unused variable 'pr2'` 触发 `-Werror`（调试残留）；[下一步] 删调试块后双编译器 0/0。[尝试] `P_FINAL_TORN` 映射；[错误] [BASH:sp349/diag7.sh:输出] 映射在 `crc` 计算后且 records 陈旧（加映射前）；[下一步] 映射移函数最前+重跑 build 取新证据（第16条改产品同步探针）。[尝试] `case 7`；[错误] [BASH:sp349/diag8.py:输出] `sched==7` 落 `default` 静默 P_FULL；[下一步] 补 `case 7`（torn+torn+CRC+stale）。[尝试] oracle 收敛；[错误] [BASH:sp349/diag10.py:输出] overflow 调度（S8/S9 故意 got=IV）被错误纳入「== one-shot」收敛；[下一步] 收敛排除 S8/S9，独立断言 S8 `got==IV`、S9 `applied==min(2,nb)`。[尝试] M2_no_crc 决定性；[错误] [BASH:sp349/decisive_analyze.py:输出] `MUTANT_FALSE_GREEN M2_no_crc`（CRC 篡改被 stale 重写掩盖）；[下一步] 新增 S11 commit+CRC-only 专属调度 → M2 专属 S11 红。[尝试] M1/M2 假绿；[错误] 初版断言写反（弱化单判定不足以假绿）；[下一步] M1 弱化全部 digest 族判定、M2 弱化 struct+overflow+exactly_once+M2-control 对照 → 假绿 PROVEN。6 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp349_combo_overflow_audit.md`。 - 轮 350 是**产品内核并发层验证（非协议层、非元级自审）**：第3条全程反思覆盖 270–349 识别 347–349 连续 3 轮协议层 harness 滑向同构风险，换向到产品内核本身。W5 [BASH:sp350/w5_probe.sh:输出] 证产品内核无非-const static 可变状态、前轮未测真多线程内核。本轮 [BASH:sp350/reentr_oracle.py:输出] 32 二进制双 oracle `SP350_REENTR_ORACLE=GREEN`；[BASH:sp350/decisive_analyze.py:输出] `SP350_DECISIVE=PROVEN`（M1/M3 专属隔离态）；第16条 [BASH:sp350/mutation.py:输出] `SP350_MUTATION=GREEN->RED->GREEN PROVEN`（σ0 真实产品损坏全红）。**W7 失败/发现档案**：[尝试] pthread 探针；[错误] [BASH:sp350/pt_diag.sh:输出] `unused parameter 'a'` 触发 `-Werror=unused-parameter`；[下一步] 加 `(void)a;` 后 `PTHREAD_OK`。[尝试] 首版 `make_blocks`；[错误] [BASH:sp350/diag.py:输出] 用 `i*7+1` 填充非标准 SHA-256 padding，oracle 用 `hashlib.sha256(msg)` 全红；[下一步] 改 `pad_blocks` 标准 FIPS 180-4 padding 后一致。[尝试] worker 初态；[错误] [BASH:sp350/reentr_oracle.py:输出] M0 `got!=one`（`a->state` 未 `iv_store`，从全零开始）；[下一步] 压缩前 `iv_store(a->state)` 后全 GREEN。[尝试] M2 线程隔离决定性；[错误] [BASH:sp350/decisive_analyze.py:输出] `MUTANT_FALSE_GREEN M2`；[下一步] W5 [BASH:sp350/race_probe.sh:输出] 证 qemu-user 串行化（INTERLEAVED=NO），M2 诚实标注工具边界、不计门；加 M3 state 污染为可观测代理。[尝试] M2 BUILD_FAIL；[错误] [BASH:sp350/decisive.sh:输出] `unused variable 'per_thread_state'`；[下一步] `(void)per_thread_state;` 后编译通过。[尝试] M1/M2 假绿；[错误] 初版弱化单判定不足以假绿；[下一步] M1 弱化全部 digest 族判定、M2 改非恒真对照（删 baseline 保留终态 digest 仍 RED）→ PROVEN。5 项偏差全纠，无未纠正偏差。报告 `.opencode/tmp/sp350_reentr_audit.md`。
+[尝试] 轮次 726 之前的测试对 `aead_alg_info.flags` 只断言了 `AEAD_ALG_AEAD` 一位，且只在 `if` 里单向使用。
 
-## [D-461] 覆盖门 check-tree-coverage 双假绿（轮 461 修复）
-- 症状：`check-tree-coverage.sh` 报 7 树全 GAP，而各树 ctest 实际全绿。
-- 根因：① 计数模式 `Test #[0-9]+` 与 ctest 3.28.3 真实格式 `1/67 Test: ` 不符；② 门用 `ctest -N` 计数，
-   ctest 每次调用重写 LastTest.log → 门抹掉待读证据；③ selftest 夹具无 `build-` 前缀 → 恒假绿。
-- 修复：计数改 CTestTestfile `add_test`；夹具改 `build-*` + `restore_logs` 环绕 + 断言区分 GAP/OK/NOTESTS。
-- 证据：`--selftest` PASS；全门 7/7 0 gap；变异 GREEN→RED→GREEN PROVEN；d8b7322（sha e02fe2eb…/184L）。
-- 教训：门读证据前不得改写证据源；夹具名必须匹配被测选择器；计数器模式须从真实输出采样。
+[错误] 这些位是调用方决定「用哪个 API、怎么准备密钥」的依据。从 CCM 去掉 `VAR_TAG`、从 SIV 去掉 `TWO_KEY`、从 CCP 去掉 `RAW_KEY`、给 GCM 加上 `DETERMINISTIC`，四种错误声明都让 10 个测试全绿。**只断言「该有的位存在」会漏掉「不该有的位被加上」，只断言「不该有的不存在」会漏掉「该有的被删」。**
 
-## [D-462] qemu-cross-suite verdict 误判 0 测试（轮 462 修复）
-- 症状：`--selftest` 6 例中 `zero-tests` 恒 FAIL。
-- 根因：ctest 0 测试输出 `No tests were found!!!`（rc=0），verdict 未识别 → 误报「无摘要」；
-  selftest 期望 `zero tests` 子串（verdict 从不产生）。
-- 修复：verdict 增 0 测试分支；夹具改真实格式。证据：selftest 6/6 PASS + 变异 PROVEN；c407bcb。
-- 教训：selftest FAIL 即缺陷信号；判定须覆盖真实工具全部输出形态（含 rc=0 的 0 测试）。
+[下一步] 能力位一律写成双向等价：`((flags & BIT) != 0) == (该模式确实具备该能力)`，右侧用可独立求值的谓词（模式分类、长度域计数），而不是再抄一遍表。
 
-## [D-463] doc 门禁四坏门（轮 463 修复）
-- 症状：check-doc-gates.sh 5 项不可用/FAIL（FileNotFoundError、缺失文件、无 DEFERRED、旧版正则、`.` 假阳）。
-- 根因：① db 恢复副本乱序；② 恢复树为 SP263/269/270/284 前版本；③ 根 README 拆分后硬编码未跟随；
-  ④ SP250 的 `.` 跳过在恢复中丢失。
-- 修复：db 完整分片恢复 3 门 + docgate_common 递归 docs/ + commands `.` 跳过 + zh 笔误。
-- 证据：变异 M1/M2/M3 PROVEN；23cfbb2。
-- 教训：db 恢复脚本须**实跑**验证（py_compile≠可运行）；硬编码路径是多点故障源。
+## [D-backend-property-vs-table-property] 后端能力不能写进 per-pair 注册表
 
-## [D-464] 内部注释门盲区（轮 464 修复）
-- 症状：门 PASS 报告仅计 13/56 个内部 inline 函数；真实树缺 7 处 SP286 注释。
-- 根因：门为 SP286 前旧版（逐行匹配、`{` 须同行），整类函数不可见。
-- 修复：恢复 SP286 语义（跨行签名 + 体/指令跳过 + 空行合法）+ 补 7 处注释。
-- 门缺陷自纠：初版体块吞掉成员注释（删注释不红）→ 覆盖止于注释 + 紧邻体规则。
-- 证据：M1 PROVEN；C0 0/0；ctest 70/70；70a3a0a。
-- 教训：门 PASS 可能源于扫描盲区，须核对扫描总数；覆盖规则不得吞掉被覆盖物。
+[尝试] 轮次 726 留下 `AEAD_ALG_SIMD` 未验证，理由是「取决于当前构建启用了哪些后端」。轮次 727 一度想用「`aead_cpu_has(...)` 推出该行是否有 SIMD」来做双向断言。
 
-## [D-465] doc-signatures 漂移与衰减顺序回归（轮 465 修复）
-- 症状：signatures 报 44 不匹配；check-doc-gates 自轮 463 起未全绿。
-- 根因：① 门 canon 先剥名后衰减（数组参数误判）；② 文档为 SP261 前旧版 + header 演进新增参数。
-- 修复：衰减先行；4 文档 en/zh 按 header 对齐 40 处。
-- 证据：17/17 门 PASS；M1/M2 PROVEN；3053e11。
-- 教训：文档/头文件签名是持续漂移源；门正则顺序即判定，恢复版可回归。
+[错误] `SIMD` 的文档定义是「has a SIMD backend」，但同一 `(cipher, mode)` 行在 x86 走 VAES、arm64 走 NEON、soft 构建走纯软——它**不是行的属性**。用后端查询去断言行的 flag，会在 x86 构建通过、在 soft/交叉构建失败，制造跨平台脆弱断言。注册表 30 行从头到尾就没设过该位，这本身就是设计事实。
 
-## [D-467] qemu 矩阵 test_aead_diff TIMEOUT 判定为负载噪声
-- 症状：build-all 的 qemu matrix 报 x86_64 qemu64/Westmere auto test_aead_diff TIMEOUT。
-- 判定 [BASH]：单跑该测试 qemu64 95.2s / Westmere 76.7s / Haswell 79.6s，均 < 120s 门限；
-  矩阵串行但与 build-all 并行阶段争用 CPU → 超时。非产品缺陷。
-- 下一步：矩阵空闲复跑该两项确认；或按 SP 惯例登记 SLOW。
+[下一步] 审计描述性表的字段时，先分类：**静态属性**（与构建无关，可精确断言）、**构建相关属性**（同一行在不同构建下有不同真值，只能断言「表不宣称」或改用能力查询 API）、**运行时属性**。构建相关字段若要断言，必须限定 `#ifdef` 到具体后端，否则必然某一平台误报。
 
-## [D-469] 矩阵 aarch64 constant_time FAIL（D-492 同型）
-- 症状：build-all qemu matrix 报 aarch64 cortex-a72 auto test_constant_time FAIL(1)。
-- 判定：计时噪声（D-492 已知；qemu-user 放大计时敏感测试）。本轮无计时改动。
-- 下一步：矩阵完成后单独复跑该项确认非回归。
+## [D-predicate-must-precede-assertion] 判据不明时先推导判据，不要先写断言
 
-## [D-470] constant_time FAIL 判定为统计噪声（证据化）
-- 症状：矩阵 22 组合中 1 个 FAIL(1)（aarch64/cortex-a72/auto）。
-- 证据：21/22 PASS；测试源码 :60-65 自载抢占污染可致假超限且均值差符号翻转＝非泄漏。
-- 判定：统计噪声（D-492 同型），非产品缺陷。
+[尝试] 轮次 726 把 `STREAMING`/`SIMD` 标为「未验证」而跳过，理由是「判据不明，留待后续」。
 
-## [D-472] MSVC 三处编译失败（轮 472 修复）
-- 症状：cl.exe /W4 /WX 下 aria(__builtin_memcpy)、camellia((short)常量 C4310)、seed((char)超范围 C4310) 失败。
-- 修复：memcpy+string.h；cam_set1_epi16(int) 隔离窄化；等位模式负数常量。native 70/70。
-- 自纠：camellia 掩码改 _mm_set1_epi32 语义错误，测试 RED 自曝后回滚。
-- 遗留：ctr_vaes512.c（VAES512+GCC 属性）MSVC 不兼容，待设计决策。
+[错误] 这个处理是对的，但执行顺序值得记下：轮次 727 的正确做法是**先**逐个核对公开头文件，确定「有没有增量 API」这一客观事实（`aead_aead.h:555-616`、`aead_modes.h:314/374`、`aead_stream.c:817-822`），**再**写断言。若顺序反过来（先写「有 STREAMING 的模式列表」，再去找证据），就会把自己的假设当成契约固化进测试。
 
-## [D-473] MSVC ctr_vaes512.c 裸 __attribute__（轮 473 修复）
-- 症状：cl.exe 不解析 `__attribute__((always_inline))/(noinline)`（C2143/C2159），MSVC 阶段失败。
-- 根因：仓库已有 portable 宏 AEAD_ALWAYS_INLINE（aead_common.h），该文件遗漏未用。
-- 修复：改用 AEAD_ALWAYS_INLINE + 新增 AEAD_NOINLINE；MSVC 分支去 static。bf29021。
-- 证据：MSVC RESULT: PASS 0 警告；GCC/MSVC 跨编译器差分一致；变异 RED。
+[下一步] 新增任何「双向等价」断言的右侧谓词，必须先在实现/头文件里找到独立于注册表的事实来源，并记录其位置。谓词来源不能是注册表自身（那是同义重复），也不能是文档表格（文档可能与实现漂移，见阶段 4bq 的两处不一致）。
 
-## [D-474] 矩阵/backend 门 FAIL 根因定位（轮 474，既有非回归）
-- 症状：旧 build-all（07:01，早于 MSVC 修复）报 qemu matrix FAIL + backend verification FAIL。
-- 定位 [BASH:qemu Westmere 探针]：
-  ① FORCE=soft 时测试内强制加速后端返回 -7（BACKEND_REFUSED）→ 矩阵 soft 列失败；native 不设 FORCE 全可用故 PASS。
-  ② SIGILL 是 CPU 模型 ISA 能力（单跑复现：qemu64/Nehalem aria=132，Westmere=0）。
-  ③ backend verification 静态扫描 libaead.a（8660 命中，含加速内核）——设计如此，非产品缺陷。
-- 判定：既有门/清单设计缺口（FORCE 语义 + expect 清单空 + 静态扫描设计），非本轮 MSVC 修复引入。
-- 证据：w474_be.sh/w474_xtsprobe.sh 探针；native ctest 70/70。
+## [D-bit-trick-domain-error] 位运算恒等式必须标注成立域，否则只在半边正确
 
-## [D-476] 矩阵门两缺陷（轮 476 修复）
-- 症状：build-all qemu matrix FAIL（SIGILL unexpected + soft 列 FAIL）。
-- 根因①：expect 清单空（无 SIGILL 规则）；根因②：xts parity 请求后端与 force 契约冲突。
-- 修复：6 条 SIGILL 规则 + force 守卫。cfff759。变异 RED→GREEN。
+[尝试] `aead_ct_is_zero_u32` 用 `(v - 1u) >> 31 & 1u` 判断「v 是否为零」，注释写的是「1 when v == 0, else 0, no branch」。
 
-## [D-477] build-all backend 门静态扫描误用（轮 477 修复）
-- 症状：阶段 FAIL（静态 8660 命中）。根因：默认静态扫描含未执行内核（dispatch 表引用全后端）。
-- 修复：阶段加 --no-static（动态扫描判安全属性）。646f3d2。
-- 变异：无 flag RED / 修复 PASS / 动态非空转（AES 执行 13 命中）。
-- 修正 D-474：定性（设计预期）正确，但阶段模式选择错误须修。
+[错误] 该公式只在 `v <= 0x80000000` 时成立：从 `0x80000001` 起，`v-1` 的第 31 位仍然为 1，于是函数对 `v ≥ 0x80000001` 全部报「是零」——覆盖 `uint32` 域的约三分之二。三个调用点的实参恰好都 ≤ 0xFF，所以整套测试从未暴露；**「当前不可达」不等于「正确」**。正确写法 `((v | (0u - v)) >> 31) ^ 1` 依赖的是「非零数与其相反数按位或后符号位必为 1」，该性质对全域成立。
 
-## [D-478] 矩阵 aarch64 树旧构建致 xts parity FAIL（轮 478，非缺陷）
-- 症状：aarch64 矩阵 soft 列 test_api_xts_backend_parity 全 4 CPU FAIL(1)。
-- 取证 [BASH]：二进制 mtime 05:01 早于修复提交 cfff759 10:31 → 旧构建（不含 force 守卫）。
-- 修复：重建 aarch64（build-wsl.sh release aarch64，二进制 mtime 12:15）；复跑 rc=0 PASS。
-- 附带实证：native test_aead_diff qemu64 单跑 71-99s < 120s 门限 → 矩阵 TIMEOUT 为负载噪声（D-467 复核）。
-- 判定：矩阵 aarch64 树须与源码同步重建；本轮为构建陈旧非产品缺陷。
+[下一步] 审计任何位运算恒等式（`>>31`、`&1`、`|`/`^` 组合）时，必须写出它的**成立域**并检查实参是否可能越域；注释里「no branch」这类实现描述不能替代正确性证明。即使当前调用点不可达，违反自身注释契约仍按缺陷处理，而不是按「无影响」放过。
 
-## [D-479] aarch64 pq_slhdsa 超时定性（轮 479 闭环）
-- 症状：build-wsl.sh aarch64 在 Test #18 pq_slhdsa 处被工具 600s 截断（rc=124）。
-- 实证 [BASH:后台 ctest]：pq_slhdsa 703.83s < 900s 预算（tests/pq/CMakeLists.txt:28）→ 固有开销。
-- 结果：aarch64 全量 ctest **66/66 PASS**（CTEST_RC=0，755.25s）。
-- 判定：非缺陷；长测试须后台跑（sleep 工具豁免硬时限，进程不受工具钳制）。
+## [D-public-surface-clean-hides-internal-gaps] 公开面全绿会掩盖内部 helper 的零覆盖
 
-## [D-480] aarch64 矩阵全量 PASS + 工作区清理（轮 480）
-- aarch64 矩阵全量：512 例 / 0 failed / 8 SLOW(expected) / RESULT: PASS。
-- 清理：git 未跟踪 Testing/ 与 __LOCK__ 删除；.opencode/tmp 1.3GB→374MB（保留证据脚本）。
-- 清理判据：只删可再生构建树/二进制，含 .py/.sh 的目录一律 SKIP（402 证据文件保全）。
-- 清理后校验器：mem_hash GREEN / liveness GREEN / evidence-ref DANGLING=0。
+[尝试] 轮次 728 先扫 CPU 公开面 10 个符号，全部有测试，一度准备换方向。
 
-## [D-481] sp292 MANIFEST 24 个 ORPHAN 补登（轮 481 修复）
-- 症状：轮 480 清理后 sp292_manifest DIRTY，24 个 W3 备份未在四记忆声明（轮 461-476 W8 漏记）。
-- 取证：24 备份全部可解析非空（4 py/2 sh/18 doc，parse 0 失败）；补登精确 sha256 于 process.md。
-- 结果：parse_fail=0 orphans=0 duplicates=0 **MANIFEST=CLEAN**。
-- 第16条：注入未声明备份→ORPHAN RED；删除→CLEAN GREEN（非空转）。
+[错误] 同一套扫描扩到内部头部（`aead_internal.h`）后，立刻露出 11 个无测试符号，其中 4 个参与 counter 递增与 tag 比较。**公开面覆盖率是必要条件，不是充分条件**：`aead_ct_is_zero_u32` 被三个函数间接调用，那三个函数都有测试，但 helper 自身的错误行为从未被直接断言，而间接调用点的实参范围恰好避开了错误域。
 
-## [D-483] x86+aarch64 矩阵全量单次跑完（轮 483）
-- 结果：1506 例 / passed 1482 / traps 22 / **failed 2**（test_constant_time Nehalem-soft、Skylake-Server-soft）。
-- 定性：与 D-492-c/D-469/D-470 同型（计时统计噪声）；决定性证据 = 失败断言 pkcs7_unpad t2=18/79/106/72
-  但 mean 差 0.1 cycles（抢占污染），测试源码 :62-73 自载同型假阳。复跑 10 次 9 PASS/1 FAIL。
-- 判定：非产品缺陷（SP237 决策：勿据此改产品代码）。
-- 遗留：矩阵门对计时噪声型测试无 SLOW/重试声明，偶发 FAIL 使 RC=1（既有门设计缺口，非回归）。
+[下一步] 覆盖率扫描必须同时跑「公开 API」与「内部头部导出的 helper」两层。内部 helper 的测试价值不在于再测一遍上层行为，而在于**独立校验其数学契约**（边界值、全域性质），这正是上层测试因实参范围受限而做不到的。
 
-## [D-484] 矩阵 NOISY 类修复（轮 484）
-- 缺口：矩阵门无统计噪声型声明 → test_constant_time 偶发 FAIL 致 RC=1（轮 483 遗留）。
-- 修复：qemu-matrix.sh 加 NOISY 期望类（重试 1 次吸收噪声；真缺陷仍 FAIL）+ expect 规则行。
-- 变异：ELF 替身 8 场景 PROVEN（NONE 不误吞 / NOISY fail_once 吸收 / fail_always+segv 仍抓）。
-- 真实：--only test_constant_time RESULT: PASS rc=0；native ctest 67/67。
+## [D-mutation-batch-timeout-leaves-source-dirty] 变异脚本超时会静默留下已改坏的源码
 
-## [D-485] NOISY 重试加延迟（轮 485）
-- 缺口：轮 484 NOISY 无间隔立即重试，抢占污染可致连续失败。
-- 修复：--noisy-delay（默认 2s）重试前 sleep；变异 8 场景全态保持；真实 constant_time PASS。
-- 偏差：edit 误删 fi 致语法错误，已补回。
+[尝试] 一次调用里跑 N 条变异（每条 改源码 → 全仓重编译 → 跑测试 → 恢复），期望拿到 N 条结论。
 
-## [D-486] 文档同步 NOISY + 同类噪声测试排查（轮 486）
-- 排查：全库仅 test_constant_time.c 含统计计时断言；无其他同类噪声敏感测试。
-- 文档：docs/build.md 第 4 条 + 脚本表补齐 SIGILL/REFUSED/SLOW/NOISY；doc 门 17/17。
-- 判定：轮 483 门缺口已由 484/485 修复，本轮闭环文档一致性。
+[错误] 工具调用被硬超时杀掉时，进程死在「已写入变异、尚未执行恢复」的窗口里，源码留在变异态。本轮**连续发生两次**：一次留下 `H2`（丢了 abi 项，sha c3564962），一次留下 `H5`（magic 多了 `^ 1u`，sha e5350749）。两次都没有报错——脚本只是在超时处被摘掉，Shell 返回空输出，"no output" 看起来像"还没跑完"，实际是"跑了一半并被杀死"。若后续直接构建通过，就会把变异态当成实现基线继续工作。
 
-## [D-487] NOISY selftest 新建（轮 487）
-- 缺口：NOISY 期望类（轮 484）无 selftest，SIGILL/REFUSED 均有。
-- 新建 qemu-noisy-selftest.sh：4 probe 三态（flaky 吸收 / always+crash still-fail / pass 正常）+ 无 manifest 对照。
-- 变异：M1 禁重试 RED、M2 无条件吸收 RED、RESTORE GREEN；接入 build-all + docs。
+[下一步] (1) 变异脚本必须**一条一调用**，并在写入前用 `sha256 == 基线` 做准入（不匹配就 REFUSE），恢复放在 `finally`；(2) 每次工具调用结束后必须 `sha256sum` 复核源文件等于基线，不等即视为事故并按 `diff <备份>` 定位复原；(3) 绝不用「改头文件 + 全仓重编译」的变异做批量——头文件改动会让几十个目标全部失效，单条就要 40 秒以上。改测 `.c` 实现文件或用最小 target 才可批量。
 
-## [D-488] SLOW selftest + SLOW 过度吸收修复（轮 488）
-- 缺口：SLOW 类无 selftest；且 SLOW 声明若覆盖 crash 会被误吸收。
-- 修复：qemu-matrix.sh SLOW 分支改为「只吸收 timeout」，SIGILL 分支恢复；
-  新建 qemu-slow-selftest.sh（A/B/C 三组，C 组证 crash 不被 SLOW 吸收）。
-- 变异：M1 禁吸收 RED、M2 无条件吸收 RED（C 组 3 断言）、RESTORE GREEN。
+## [D-inline-python-through-powershell-quoting] 双层引号必然吃掉内联 Python
 
-## [D-489] clang 构建 constant_time 高假阳率（向量化根因，轮 489）
-- 症状：build-all --quick 的 clang 阶段 FAIL；clang constant_time 9/15 FAIL（gcc 0/20）。
-- 根因 [BASH:objdump]：aead_ct_memcmp 逐字节循环被 clang 向量化（SSE2 8B/迭代 ≈17 cycles）
-  vs gcc 逐字节（64 迭代 ≈400 cycles）→ dudect 分辨率不足 → t2 噪声爆炸。
-- 判定：非产品缺陷；测试口径 vs 编译器优化设计决策。
-- 待办：用户决策（测试加分辨率守卫 / 接受 clang 偶发 / 其他）。
+[尝试] `wsl -d Ubuntu-24.04 -- bash -c "cd /mnt/f/AEAD && python3 -c "import io; ...""`。
+
+[错误] PowerShell 先解析一层，bash 再解析一层，`io.open(p,'w',encoding='utf-8',newline='\n')` 的引号被剥掉，报「参数列表缺少参数」。这类失败在输出里表现为一堆 PowerShell 解析错误而非 Python 错误，很容易误读成"工具坏了"。
+
+[下一步] 任何超过一行的 Python（尤其含引号、反斜杠、`\n`）必须先落到 `.opencode/tmp/*.py` 再用 `python3 <文件>` 调用；shell 内联只允许无引号歧义的单行命令。这条已在 memory 中记录过，本轮复发一次，说明**规则记忆不等于执行习惯**——写命令前必须先判断"这行里有没有第二层引号"。
+
+## [D-w8-trim-deletes-manifest-declarations] W8 裁剪会静默制造 ORPHAN，门禁必须紧跟裁剪运行
+
+[尝试] 按 W8 把 process.md（2201 行）和 discover.md（967 行）裁剪到「保留最近 10 轮 + 标题索引」，依据是「锚 token 一个不丢，全文在备份里」。
+
+[错误] 裁剪后 `MANIFEST` 从 `CLEAN(910)` 变成 `DIRTY`，`orphans` 从 0 涨到 **226**。原因：sp292 的 ORPHAN 判据是「备份的 sha256/前缀是否出现在四记忆文件里」，而**备份声明就写在被裁掉的轮次正文里**——每轮记录开头的「W3 备份锚：`xxx` = `<sha>`」正是唯一声明点。锚块（`==ANCHORS-BEGIN/END==`）是校验器用的另一套 token，跟备份声明毫无关系，所以「锚 token 434→434 不变」给了我一个假的通过信号。
+
+[下一步] (1) 裁剪与门禁必须成对：裁完立即跑 sp292，禁止以「锚计数不变」代替；(2) 备份声明要独立于轮次正文——已改为在 process.md 中插入 `<!-- BACKUP-DECLARATIONS-BEGIN/END -->` 围栏块，由 `w729_decl.py` 从真实备份目录枚举并按 sp292 报告的 ORPHAN 列表机器生成，**禁止手工维护**；(3) 后续裁剪脚本必须把该围栏块列为「不可裁区域」，与锚块同等。机器生成后 orphans 归零、MANIFEST=CLEAN(915)。
+
+## [D-out-of-range-id-resolves-instead-of-failing] 越界枚举值被「查表兜底」静默吞掉，测试钩子因此形同虚设
+
+[尝试] `aead_cpu.h` 声明 poison 后端：「A test that forces it must observe `AEAD_ERR_INTERNAL` on the first call, which proves the dispatch path is live and not bypassed」，测试只验证了 force_poison 返回 OK 与计数表可读。
+
+[错误] 实测 armed 后 `aead_gcm_seal` / `aead_ccm_seal` / `aead_eax_seal` / `aead_ocb_seal` **全部返回 `AEAD_OK`**。`aead_ops_for()`（`aead_dispatch.c:533`）的判据是 `id >= AEAD_BACKEND_TABLE_LEN || table[id] == NULL` 就返回 `&aead_soft_ops` —— 这个兜底对「AUTO/未编译后端」是正确设计，但它同时把 **poison(255) 这个从未打算可用的 id** 变成了「可用」。四个模式走 `aead_cipher_ref_init_raw()` 拿表，那条路径上没有闸门，于是钩子只在 block/MAC/CCP 三个家族生效。更糟：把 `aead_backend_is_poison()` 改成恒返回 0，整套 90 个测试仍全绿 —— **没有任何测试处于 armed 状态调用过入口**。
+
+[下一步] (1) 测试钩子必须在实现处留一个「唯一闸门」而不是散落在各模式：`aead_cipher_ref_init_raw()` 是四个 AEAD 模式拿内核表的唯一路径，闸门放这里一处即可覆盖全部；(2) 凡「查表兜底」的 form，必须区分「回退到安全默认」与「拒绝非法 id」——越界/哨兵值必须拒绝，只有 AUTO 才允许兜底；(3) 断言钩子契约时必须调用真实入口并断言状态码，只断言钩子自身的返回值（`force_poison() == OK`）等于没测。
+
+## [D-latch-in-header-vs-global-arm] 钩子状态若 latch 进上下文，disarm 后旧上下文必须仍然被拒
+
+[尝试] 补测时先写 disarm 后「服务恢复」，打算断言旧上下文重新可用。
+
+[错误] 实测 disarm 后同一上下文仍返回 `AEAD_ERR_INTERNAL` —— 这是**正确行为**：poison id 在 `aead_hdr_init()` 时被写进上下文 header 的 `backend` 字段，它描述的是「这个上下文是用哪个后端构造的」，与当前全局是否 armed 无关。若 disarm 后旧上下文突然可用，说明判定读的是全局标志而非 latch，那就存在「同一上下文在不同时刻行为不同」的状态不一致。
+
+[下一步] 两条都要测：disarm 后**旧上下文仍拒**、**新建上下文恢复服务**。只测后一条会放过「判定读全局而非读上下文」的实现。
+
+## [D-fastest-backend-vs-forced-backend] 「本机最快」查询不读钩子状态，钩子契约在它之上必然失效
+
+[尝试] W730 修好 `aead_cipher_ref_init_raw()` 后，我以为 poison 契约已经全覆盖，因为它「是所有 AEAD 模式的唯一路径」。
+
+[错误] 不是唯一路径。`aead_ops_for()` 有 **18 个**调用点，逐个核对后 12 个没有闸门。GHASH 家族走的是另一条：`aead_ghash_init()` 用 `aead_backend_best()` 决定 latch 的后端，而 `aead_backend_best()`（`aead_cpu.c:851`）只返回全局最优 id，**从不查询 arm 状态**。于是 armed 后 `ghash_init` 照常成功，`ghash_update` 照常算出结果（实测两者 rc=0）。原代码把这个差异写成「KNOWN LIMITATION，只影响 AEAD_FORCE_BACKEND」，但 `aead_cpu.h` 对 poison 的措辞是「every context created afterwards latches it」——**两条契约冲突时，只有被测试覆盖的那条会被执行**。
+
+[下一步] (1) 修复钩子契约时禁止凭「找到了唯一汇聚点」收工，必须用「枚举所有资源获取点 × 检查是否读钩子状态」的矩阵，`aead_ops_for()` 这类底层 primitives 的每个调用者都要过一遍；(2) 「查询最优 X」与「查询被强制/被毒化的 X」必须是两个不同的函数，且前者的每个调用点都要显式判断「这里是否应该受钩子影响」——本例 `aead_init.c:55` 的特性上报确实不该受影响，而 `ghash_init` 该受影响。
+
+## [D-guard-without-assertion-is-gone-with-next-edit] 加了闸门但没写断言 = 下次改动必被删
+
+[尝试] 给 `aead_ghash_update` / `update_strict` / `final` 三处都加了 poison 闸门，测了 `update`，认为三处形态相同、测一处即可。
+
+[错误] 变异 R4（只删 `update_strict` 的闸门）首轮判 **GREEN**——测试对这条路完全没有感知。三处闸门是三次独立的「有人改这里时会不会被发现」的机会，测一处等于把另外两处的存活押在「没人会碰」上。补测后同一变异转 RED。这类假测试比没写测试更危险：它让覆盖率报告显示已覆盖。
+
+[下一步] 闸门修复的验收判据不是「闸门存在」，而是「逐个闸门被单独删除时都有一条第它名字的断言变红」。一次改 N 处就至少要有 N 条能分别命中的变异（或一条能分别命中 N 处的断言组合）。
+
+## [D-printf-arg-order-fakes-a-defect] 同一实参列表里既改状态又读状态，会凭未定义求值顺序造出假缺陷
+
+[尝试] 用探针验证「armed 时 key 上下文是否 latch 到 poison」：`printf("[armed] key_init rc=%d backend=%d\n", (int)aead_key_init(&k, ...), (int)aead_key_backend(&k));`
+
+[错误] 打印出 `key_init rc=0 backend=0`。我据此推断「armed 时 latch 了 `AEAD_BACKEND_AUTO`，违反 `aead_dispatch.c:7` 的 D2 规则」，差点把它记成第四个真实缺陷。实际是 C 标准不规定实参求值顺序，`aead_key_backend(&k)` 先于 `aead_key_init()` 执行，读到的是刚 `memset` 的零值。改成「先 init、存局部、再打印」后得到正确值 255。**探针本身产生了它要测量的那个错误**。
+
+[下一步] 探针里任何「调用 → 读回」的验证，必须显式分成两条语句并用局部变量承接返回值；禁止把状态变更与状态读取写进同一个函数调用的实参列表（printf/assert/宏皆然）。这条在 C 里适用于所有 API，不只是本库。
+
+## [D-implicit-range-check-as-guard] 隐式防线能挡住 bug，但「为什么安全」必须写下来并测出来
+
+[尝试] W731 把 `aead_stream.c` 的 5 处无 poison 闸门的 `aead_ops_for()` 调用点列为「待验证可达性」。
+
+[错误] 它们其实**是安全的**，但不是因为闸门：`aead_stream_init()`（`aead_stream.c:872`）先问 `aead_backend_has_table(backend)`，而 `aead_dispatch.c:523` 对 `id >= AEAD_BACKEND_TABLE_LEN` 返回 0，poison=255 越界即被拒（实测 -7）。这是一条为别的目的（「该后端是否编译进本构建」）写的范围检查，顺带挡住了 poison。问题在于：**没有任何测试说出这个依赖**。任何一次「`has_table` 与 `aead_ops_for` 的兜底重复了，删掉前者」这类合理化重构，都会让 poisoned key 静默穿过全部块模式。
+
+[下一步] 判「某路径安全」时，必须区分三种安全：①有显式闸门 ②有隐式防线 ③靠调用方自觉。第 ②种必须补一条断言把防线钉住（本例：R7 删 has_table → 三条断言 RED），否则它在下一轮重构里就等于不存在。第 ③种不得判为安全。
+
+## [D-forged-header-reachability] 「正常 API 不可达」不等于「不会发生」，但修复优先级取决于谁能构造它
+
+[尝试] 为确认 `aead_stream.c` 的 5 处无闸门调用点是否真会用到 poison 后端，复制一个合法上下文、只改 header 的 `backend` 字节为 0xFF 再调 `aead_stream_update`。
+
+[错误] 返回 **rc=0**，即那 5 处确实会正常使用 poison 表（`aead_ops_for` 越界兜底到 SOFT）。但这条路径要求调用方自己写坏 header：`magic`/`abi`/`kind` 三项仍须保持合法才有意义，正常的 `aead_stream_init` 永远产生不了这个状态。
+
+[下一步] 对「仅能由调用方破坏不变量才可达」的缺口，处理方式是**记录并给判据**，不是立即补闸门：①在 SPEC/注释里写明「header 的 backend 字段被视为由 init 独占写入，调用方不得改写」；②若要防御，闸门应加在唯一读取点（`stream_encrypt_block` 等），而不是在 5 个上层入口重复。本轮选择只钉住 init 侧的隐式防线，因为公开 API 无法构造该状态，加了闸门也无测试能证伪（不可证伪的代码不写）。
+
+## [D-guard-copies-refusal-not-bookkeeping] 照抄一道闸门时只抄了「拒绝」，漏抄了「记账」
+
+[尝试] W730/W731 修 poison 缺口时，照着库里既有闸门的形状写：`if (is_poison(b)) { return AEAD_ERR_INTERNAL; }`。
+
+[错误] 既有闸门其实都是两行——`aead_backend_note_use((aead_backend)h->backend); return AEAD_ERR_INTERNAL;`（`aead_block_api.c:69`、`aead_mac_api.c:139`、`aead_chacha20.c:369`、`aead_poly1305.c:276/356`、`aead_xts.c:125/151`）。我把「拒绝」抄全了，「记账」整条漏掉。后果：`aead_cpu.h:158` 承诺 poison 的「every kernel increments its counter」，实测 7 条路径（4 个 AEAD seal + ghash_update + cmac_update + ctr_crypt）的 `counts[AEAD_BACKEND_AUTO]` delta **全为 0**。这个计数不是装饰：它是「这次失败来自分派路径」与「这次失败来自更早的参数检查」的唯一区分手段，正是钩子存在的理由。
+
+[下一步] 复制一份既有实现时，必须先完整读出它的**全部**语句（含副作用调用），再逐句决定是否保留；禁止按「语义骨架」重写。判据：新增代码里每个 `return <error>` 前，必须核对源实现同一位置是否也有副作用调用。本轮反例的具体形态是「只看了 if 的主体是否为 return，没看 return 之前还有什么」。
+
+## [D-same-shape-3x-only-one-asserted] 第三处同形态闸门、第二次只写了一处断言
+
+[尝试] 给 `aead_ghash_update` / `aead_ghash_update_strict` / `aead_ghash_final` 三处加了**逐字相同**的闸门，补测时在 `update` 上加了计数断言，认为另外两处「文本一样，肯定一样」。
+
+[错误] 变异 S3b（只删 `ghash_final` 的 `note_use`）首轮判 **GREEN**。这是**同型错误的第二次**：W731 的 R4 已经因为「只断言了 update、没断言 update_strict」被我判过一次假测试。两次都是「三处同形态 → 只测一处」。根因不是记性差，而是这类闸门的复制成本极低、断言成本也极低，于是「测一处」永远显得划算。
+
+[下一步] 定一条机械判据并写进验收流程：**一次改动 N 处同形态代码，就必须产生 N 条能分别命中的断言**（用「删掉第 k 处、只有第 k 条断言变红」验证）。禁止用「文本相同」作为省掉断言的理由——文本相同恰恰是变异无法区分它们的原因。
+
+## [D-test-pinned-the-defect] 测试把 bug 钉成了契约
+
+[尝试] `tests/soft/test_core_utils.c` 原有一行 `AEAD_CHECK_EQ_U64(aead_backend_selftest((aead_backend)99), AEAD_ERR_BACKEND_UNAVAILABLE);`，看起来是「越界 id 返回不可用」的合理断言。
+
+[错误] 它把缺陷固化成了契约。三处文档都写「未编入 → `NOT_SUPPORTED`」，而实现因为分支顺序（先 available 后 NOT_SUPPORTED）把一切未编入的 id 都报成 UNAVAILABLE。这条断言不但没发现，还**主动要求**这个错误答案——修好实现后它立刻变红，看起来像「修复破坏了测试」。凡「断言的具体值与文档不符」时，必须回查文档而不是回退实现。
+
+[下一步] 新增/修改断言前必须确认它的**期望值来源**：①文档明文；②可推导规则（如本例改为由 `compiled()`/`available()` 推导）；③实测快照（最弱）。第③种必须标注「当前实现行为，非契约」，否则下一个人会把快照当契约维护。
+
+## [D-two-error-codes-need-a-reachable-discriminator] 两个错误码的区分若不可达，测试就永远只能证明其中一个
+
+[尝试] 修好 `aead_backend_selftest` 的分支顺序后，用变异 U2（把 `UNAVAILABLE` 与 `NOT_SUPPORTED` 对调）验证新测试。
+
+[错误] U2 判 **GREEN**。原因不是测试弱，而是**本构建里这两个分支不可能同时可达**：本机 `compiled=1` 的后端（SOFT/AESNI/AVX2/VAES/AVX512/GFNI）恰好全部 `available=1`，所以「编入但跑不了」这一支永远不走。测试能覆盖该分支的唯一前提是构造出 `compiled=1 && available=0` 的状态，而 `available()` 由真实 CPU 决定。
+
+[下一步] 判「变异 GREEN」时必须先分类：①假测试（断言缺失）②等价变异（改动无行为差异）③**不可证伪**（分支在当前环境不可达）。只有①需要补测。②③要写进报告并给出「什么条件下可证伪」（本例：在缺少 AES-NI 的 x86 机器上跑，或提供可伪造 CPU feature 的测试钩子）。禁止把②③笼统记成「已通过」。
+
+## [D-reference-wording-defeats-error-code-diffing] 文档用「as above」引用时，任何差集脚本都会误报
+
+[尝试] 用脚本比对「文档 Errors 单元格列出的错误码集合」与「实现 `return` 语句里出现的错误码集合」，想自动找出双向遗漏。152 个函数命中 27 个候选。
+
+[错误] 25 个是误报，全部因为文档用了引用式措辞：`as above, plus AEAD_ERR_LENGTH_LIMIT`（`aead_keywrap.en.md:67`）、`the same as the corresponding pure variant`（`aead_pq_sig.en.md:206`）、`plus backend errors from aead_key_init`。这些单元格**本身不列举**完整的码集，脚本读到的是空集或子集，于是实现里的一切都成了「文档没写的」。
+
+[下一步] 这类差集脚本必须先分类单元格形态：①完全列举 → 可比；②含 `as above` / `the same as` / `plus …` → 必须沿引用链解析到被引用的那个函数，否则**跳过并计数**，不能当空集处理。跳过数必须打印出来，否则「25 个误报」会被读成「25 个真缺陷」。人工复核 27 个候选花了整轮，其中 92% 是脚本噪声——**先做形态分类再比对，比事后人工筛便宜一个数量级**。
+
+## [D-same-type-check-stopped-one-branch-short] 同一张契约表有多个分句时，只核了第一条就等于没核
+
+[尝试] 上一轮（734）核对 `aead_backend_selftest` 的三处描述，确认「未编入 → NOT_SUPPORTED」这条与实现不符并修复了它。当时把这张表视为「已核对」。
+
+[错误] 同一张表还写了另外两个返回码。其中 `AEAD_ERR_INTERNAL`（内核不匹配）被 734 的 V1 变异证明了，但 `AEAD_ERR_INVALID_ARG`（AUTO 走该码，`aead_core.c:422`）**三处描述全都漏写**，直到本轮换维度扫描才暴露。我把「核对过这张表」当成「这张表的每一条都核对过」。这是本轮之前已存在的偏差，不是新引入的。
+
+[下一步] 核对一张多分句契约表时，必须逐分句建索引并逐条打勾（返回码 A/B/C/D 各自对应实现行号与测试断言），禁止以「这张表看过了」收口。凡表格单元格含多个逗号分隔的错误码，逐个码都必须能追到：①实现里一处 `return` ②一条会真正触发它的测试。缺任一即为未核。
+
+## [D-sentinel-equals-mutant-value] 「输出不被改写」的哨兵若等于变异会写入的值，断言就是瞎的
+
+[尝试] 为 `aead_backend_from_name` 补「失败时 `*out` 不被改写」的断言，用 `aead_backend parsed = AEAD_BACKEND_AUTO;` 作初值，断言失败后 `parsed` 仍是 `AEAD_BACKEND_AUTO`。
+
+[错误] 变异 N3 在拒绝前插入 `*out = AEAD_BACKEND_AUTO;` 后，测试判 GREEN。原因不是断言缺失，而是哨兵值与变异写入值**恰好相同**，两者不可区分。`AEAD_BACKEND_AUTO` 是最自然的初值（它就是 0），也因此是最差的哨兵——它同时是「未初始化」、「典型错误写入值」和「合法返回值」。
+
+[下一步] 「输出参数不被改写」的断言必须选一个**实现绝不可能在错误路径写入**的值作哨兵：①若枚举有哨兵语义，用「最后一个合法 id」；②更稳妥的是用两个不同哨兵各测一次（本轮改为「枚举中最后一个非 AUTO/SOFT id」+ `SOFT`），任一被改写都会红。判据：问自己「变异最可能写什么值」，哨兵必须不是它。
+
+## [D-edit-anchor-matched-two-places] 用一行裸 `return X;` 当替换锚串会改错函数
+
+[尝试] 用 `edit` 把 `aead_cpu.c` 里 `aead_backend_from_name` 的 `return AEAD_ERR_INVALID_ARG;` 改成 `NOT_SUPPORTED`，oldString 就是那一行裸 return。
+
+[错误] 该文件里 `aead_backend_force` 也有一行 `return AEAD_ERR_INVALID_ARG;`（上轮刚加的边界闸门）。工具匹配到**另一处**，把 `aead_backend_force` 的闸门体替换成了大段注释加 `return NOT_SUPPORTED`，于是该函数在 `switch` 前就无条件返回 `NOT_SUPPORTED`——`aead_backend_force(AUTO/SOFT)` 全部失效。构建仍然零警告，只有测试变红才暴露。
+
+[下一步] `edit` 的 oldString 必须自带**唯一上下文**（至少包含函数名或上下 3–5 行）；禁止用裸 `return`/裸赋值/裸 `}` 当锚串。改完必须 `read` 回目标区域确认，并 grep 一次「该模式还剩几处」，数量与预期不符即停。
+
+## [D-delegated-check-invisible-to-body-scan] 检查被委托给子函数时，扫函数体永远看不见它
+
+[尝试] 写脚本扫「文档 `Parameters` 单元格声明的约束，函数体是否有对应守卫」，用「函数体内是否出现 `%=` / `>=` / 字面量 16|24|32」作判据。命中 158 条候选。
+
+[错误] 158 条**全是误报**。典型：`aead_aes_kw_wrap` 的文档说 `kek_len` 必须是 16/24/32，函数体里确实没有这三个字面量——但它在 `:194` 调 `kw_cipher(kek_len) == AEAD_CIPHER_NONE`，而 `kw_cipher()`（`:36-44`）正是 `case 16u/24u/32u` 的 switch。检查存在，只是被**委托**了一层。同类还有 `aead_aes_kw_wrapped_len` 的长度换算、`aead_pkcs7_pad_len` 的块对齐。
+
+[下一步] 静态扫「参数约束是否被执行」时，判据不能只看函数体直属文本，必须**沿一层调用展开**：收集函数体里调用的所有本地 helper，把它们的函数体并入搜索范围。等价地：搜「该参数是否被 pass 给任何接受它的本地函数」。只做单层扫描时，任何「校验函数/换算函数/查表函数」模式都会变成假阳性。这条同时也是上一条 `[D-reference-wording-defeats-error-code-diffing]` 的同族：**静态分析的每一次"没找到"都必须先问"我是不是没看该看的地方"**。
+
+## [D-diagnostic-only-path-never-tested] 只用于诊断输出的映射表，在非本机架构上永远测不到
+
+[尝试] 审计后端名字表，发现 `core_backend_names_and_parse` 的 `names[]` 只有 8 项，而 `aead_backend_name()` 实现了 13 个 case。
+
+[错误] 五个 SP4 后端（RISCV64/PPC64LE/S390X/MIPS64/LOONGARCH）的拼写从未被任何断言检查过。它们在本机 `compiled=0`，不会被调度，`aead_backend_selftest` 也走不到它们——**整个测试套件对它们的存在是"沉默"的**。这些名字唯一的消费者是 `aead_dispatch.c:643` 的诊断打印，所以一旦拼错，行为完全正常、日志静默失真。
+
+[下一步] 对「纯枚举映射」型函数（name↔id、status→string、mode→string），即使本机只走其中一条分支，也必须①遍历**全部枚举值**②断言条目数 == 枚举上界③断言两两不同④断言没有一项映射到 fallback 值（如 `"unknown"`）。这四条合起来才能在单机上把「非本机分支」固定住。判据：函数里出现 `switch (enum)` 且含 `default:` 时，就该有这样一个覆盖全枚举的测试。
+
+## [D-case-name-in-tests-is-a-weak-judge] 「常量名在测试里出现过」不等于「该分支被断言过」
+
+[尝试] 用「`case` 标签的常量名是否出现在 tests/ 全文」判断枚举映射表的分支覆盖，11 张表全部 `missing=(none)`，据此得出「无缺口」。
+
+[错误] 判据太弱。常量名出现在测试里可能只是：①作为参数传给别的函数（`aead_digest_name(k->alg)` 出现在 CHECK_MSG 的格式化参数里，根本没断言返回值）②出现在注释或数组初始化里 ③被断言了但只断言「非 NULL」而非「等于期望字符串」。这三点下判据都判「已覆盖」。
+
+[下一步] 「分支被覆盖」的判据必须看**该分支的返回值是否被比对**：`strcmp(f(X), "expected")` 或 `== 0` 形式，且期望字符串必须能追溯到文档/头注释。弱判据（名字出现过）只配用来排除「完全零覆盖」，结论里必须写明「已排除零覆盖，未证明断言强度」，禁止升格成「无缺口」。
+
+## [D-passed-as-a-message-is-not-asserted] 返回值只作为失败消息的参数出现时，它从未被断言
+
+[尝试] 审计 `aead_extra_name()` 的覆盖。`grep aead_extra_name tests/` 有 20 处命中，`test_aead_extra.c` 里还有一个 `for` 循环遍历全部 8 个算法并断言「非 NULL」「不等于 fallback」，看起来覆盖充分。
+
+[错误] 20 处全是 `AEAD_CHECK_MSG(st == AEAD_ERR_OK, aead_extra_name(alg))` —— 名字是**失败时打印的消息**，不是被检查的对象。循环里的两条断言对**任何**非 fallback 的拼写都成立：8 个算法全叫 `"AEGIS-128L"`、或叫 `"xyz"`、或尾部带空格，测试都绿。更糟的是这种写法**看起来比实际强**：它遍历了全部枚举值，给人一种「全枚举已覆盖」的印象。
+
+[下一步] 判据必须是「该调用的返回值进入了断言的真值位置」（`strcmp(f(x), "...") == 0`、`== expected`），而不是「字符串 f(x) 出现在文件里」。`AEAD_CHECK_MSG(cond, f(x))` 是**诊断装饰**，一律不计入覆盖。用脚本统计时，必须区分「作为 `strcmp`/`==` 的左值或右值」与「作为最后一个参数」。
+
+## [D-unique-and-nonfallback-cannot-see-whitespace] 「唯一 + 非 fallback」抓不到尾部空白这类污染
+
+[尝试] 为 `aead_extra_name()` 设计结构性断言，因为文档没有承诺具体拼写。用「8 个名字两两不同」+「没有一个等于 fallback」两条，认为足以覆盖所有错误模式。
+
+[错误] 变异 Q5 把 `"AEGIS-256X2"` 改成 `"AEGIS-256X2 "`（尾部一个空格）→ 仍然唯一、仍然不是 fallback，**测试全绿**。这类「内容对但被污染」的错误在日志里完全看不见（`printf("[%s]")` 才看得出来），却会让任何精确比较失败。
+
+[下一步] 显示名称/标识符型字符串的结构性断言至少四条：①枚举完整（条目数 == 枚举上界）②两两不同 ③不等于 fallback ④**无首尾空白**（`nm[0]` 与 `nm[len-1]` 都不是空格/制表符），外加 `len != 0`。第④条是「唯一 + 非 fallback」的必然盲区，且它可以从「这是个给人看的名字」直接推导，无需硬编码拼写。
+
+## [D-three-lists-one-truth] 同一份事实被三处独立维护时，必然已经分叉
+
+[尝试] 审计 `aead_digest_name` 的拼写覆盖。以为问题只是「测试没断言字面量」，于是去看实现表与文档。
+
+[错误] 实际上有**三份清单**各自独立存在：`include/aead/aead_digest.h` 的枚举（18 项）、`src/soft/digest_api.c:43` 的实现表（18 项，顺序一致）、`docs/api/aead_digest.*.md` 的算法表（**17 项**）+ 同一文件 Returns 行的名称列表（**18 个名字，但含 none/unknown，真实算法名只有 16 个**）。三者已经分叉：文档算法表漏 SM3，文档名称列表漏 SM3 与 Ascon-Hash256，而底部的「17 algorithms」连数都是错的。现有门禁 `check-doc-enums.py` 只校验**代码块里内联的 typedef**，对 Markdown 表格形式的三份清单无任何约束。
+
+[下一步] 发现「枚举 + 实现表 + 文档表」同时存在时，必须把它当作**同一份事实的三个副本**，先写脚本做三方差集（本轮 `w739_count.py`：解析 enum / 解析表项 / 解析文档表格与 Returns 行），再做任何断言。只补测试是治标的——测试钉住了实现，文档仍会漂移。根治办法是加一个门禁：文档表格的行集合必须等于枚举的成员集合（这正是 `check-doc-enums.py` 对代码块做的事，只是没人给它加表格形态）。
+
+## [D-order-assertion-caught-my-own-table] 「下标必须等于枚举值」的断言先抓住了我自己写错的表
+
+[尝试] 为 `aead_digest_name` 写全枚举断言表 `kn[]`，同时断言 `kn[k].alg == k`，目的是钉住「表必须按枚举值升序、无遗漏」（任何遗漏都会让后续下标错位）。
+
+[错误] 第一次提交时我把 `AEAD_DIGEST_NONE`（值为 0）排在数组**最后**，于是从 k=0 起连续 7 条 `kn[k].alg == k` 全红。实现完全正确，是我的表写错了。若没有这条断言，测试依然全绿——因为它只 strcmp 名字，顺序无所谓。
+
+[下一步] 全枚举断言表除了「每项 strcmp 到期望值」，必须再加一条「`table[k].id == k`」。它同时钉住三件事：没有遗漏、没有重复、顺序即枚举值。这样「补表时忘了某一行」和「补表时插错位置」都会立刻红，而不是靠人眼数行数。附带的好处：它能抓住写表的人（本例是我自己）。
+
+## [D-new-gate-must-be-tested-against-the-old-bug] 新门禁必须先跑一遍「它本该抓到的那个历史缺陷」
+
+[尝试] 新增 `check-doc-enum-tables.py` 后跑出 `RESULT: PASS -- 44 tables agree`，我据此认为门禁可用。
+
+[错误] PASS 什么也证明不了——它可能只是因为规则写得太松（甚至永远返回 0）。真正的验收是：把轮次 739 修掉的那个缺陷**重新注入**，看门禁是否红。变异 T1（删掉 `aead_digest.en.md` 的 SM3 行）确实 RED，而且同时命中「缺成员」和「en/zh 分歧」两条独立规则。若不做这一步，一个恒真门禁会和真门禁长得一模一样。
+
+[下一步] 任何新门禁的验收清单：①对**当前树**必须 PASS；②对**它声称能抓的历史缺陷**注入后必须 RED（最好用真实发生过的那一个，而不是自己编一个）；③对**合法但风格不同的写法**必须 PASS（本轮首版的 8 处误报就是这个的反例）；④接入聚合脚本后，聚合输出里的门数要变化。四条缺一即未验收。
+
+## [D-gate-fires-on-legit-style] 门禁的假阳性比没有门禁更糟
+
+[尝试] 首版 `check-doc-enum-tables.py` 的规则是「表格若含某枚举成员，就必须列全该枚举的所有成员」。跑出 8 处 FAIL。
+
+[错误] 8 处全是正确的文档写法：`aead_aead_extra` 用 `AEAD_EXTRA_AEGIS128X2` / `_X4` 合并行、`aead_pq_slhdsa` 用 `A` … `_256F` 区间、`aead_ecc`/`aead_pubkey` 故意不列 `_NONE`/`_COUNT` 哨兵。若就这样接入，它会把「用心写的文档」判成错误，逼后续维护者要么改坏文档、要么加白名单——两者都会腐蚀门禁。
+
+[下一步] 写「完整性」类门禁时，必须先枚举**合法的省略写法**并显式豁免：合并行（`A` / `_B`）、区间（`A` … `_B`）、哨兵（`*_NONE`/`*_COUNT`）。豁免要基于**形态**（行内是否出现 `...`/`…`/` / `），不能基于文件名白名单——白名单会随着文档增加而腐烂。判据：门禁 PASS 必须对「人写的、正确的文档」无条件成立。
+
+## [D-lost-memory-block-detected-by-audit] 记忆裁剪丢的不只是正文，还有别的脚本依赖的结构块
+
+[尝试] 轮次 740 运行 `scripts/audit_delivery_gaps.py` 作为附带检查，发现 2 条长期 FAIL，指向 `plan.md` 的「诚实边界（长期）」块。
+
+[错误] 该块在轮次 628 的记忆压缩中整块消失，之后 100 多轮无人发现——因为 W8 的自检只查「锚 token 数」「备份声明 MANIFEST」，不查**其他脚本是否依赖某个具体段落**。更隐蔽的是恢复时的两个坑：①门禁用 `find("\n### ", b0)` 定块尾，块后无 `###` 时 `b1=-1`，块被读成 0 字符；②恢复的块里若出现「真机 ASan」字样，会触发另一条「该桶不得含此类词」的判据。
+
+[下一步] W8 裁剪前必须跑一遍所有**会读取记忆文件**的脚本（`audit_delivery_gaps.py` 就是其中之一），把它们的 FAIL 当作「裁剪契约」而非「无关告警」。恢复丢失块时，必须先用备份确认它当年存在、再复核块内断言今天是否仍成立（本轮三个桶都用 `grep` 复核过），最后**复跑依赖它的脚本**直到 FAIL 归零。
+
+## [D-control-needs-the-other-rules-silenced] 对照实验里没消掉的规则会冒充你的证据
+
+[尝试] 想证明「门禁只检查第一个枚举」是真实漏洞。做法：往 `aead_pq.en.md` 注入一张混装表（`aead_pq_kem` 完整 + `aead_ecc_curve` 只列 X25519），然后用**旧逻辑**跑门禁，期望 GREEN（漏检）。
+
+[错误] 旧逻辑判 **RED**，输出里只有一条 `aead_pq.en.md vs aead_pq.zh.md: table rows differ`。失败原因是**规则 4（en/zh 一致性）**——我只改了 en，没改 zh。若我只看「RED/GREEN」这个总判定，结论会是「旧逻辑本来就能抓到，不用修」，而这条 FAIL 与「多枚举」毫无关系。门禁有四条规则，任何一条都能让总判定变红。
+
+[下一步] 做对照实验时，必须先把**除被测规则外的所有规则**的影响消掉（本例：把同一张表同时注入 en 和 zh，使一致性规则恒成立）。判定时必须读**具体的 FAIL 行**，确认它是你研究的规则产出的；只看 exit code 会被别的规则冒充。改完后第二次实验给出决定性证据：新逻辑 RED（点名 `omits AEAD_ECC_X448...`），旧逻辑 GREEN。
+
+## [D-zero-occurrence-defect-still-worth-fixing] 「当前零触发」不等于「不该修」
+
+[尝试] 扫描全部 58 份文档后得出「横跨多个枚举的表格为 0 张」，因此这个门禁漏洞今天是**不可触发**的。
+
+[错误] 差点据此判定「无需修复」。但「今天没有这种表」与「门禁在遇到这种表时会漏检」是两件事：后者是逻辑缺陷，前者只是暂无输入。文档会增长，混装表是自然写法（TLS 版本 + 记录上限、PQ 算法 + 曲线）。修复成本只有一行，而漏检的代价是一整类缺陷无声通过——轮次 739 的 SM3 就是这么漏的（当时也是「没人写过这种表」）。
+
+[下一步] 判据：结构性的漏检（某条分支永不检查）即使当前零输入也应修复，并用**构造输入**证明修复有效；纯风格问题、无输入可能的分支才可以用「不可达」结案。区分开这两者，别把「暂无输入」写成「无需处理」。
+
+## [D-green-mutation-may-be-partial-not-weak] 变异 GREEN 的第五种解释：变异只覆盖了部分路径
+
+[尝试] 毒化 `aead_xts_ce_bulk`（aarch64 XTS 内核）。X2 让 8-lane 主循环永不进入（`while (0 && ...)`），跑 parity 测试 → **GREEN**。按以往分类，GREEN 意味着「假测试」或「等价变异」。
+
+[错误] 两者都不对。该内核有**两段循环**：8-lane 主循环 + 尾部单块循环 `while (off + 16u <= len)`。关掉主循环后，尾部循环仍把所有块逐块处理完，输出完全正确——所以 GREEN 是**实现正确**的结果，测试没有缺陷，变异也只破坏了一条路径。若不看内核结构就下结论，会误判测试并去「修」一个不存在的假测试。
+
+[下一步] 变异仍绿时必须先读被改函数的结构，确认变异是否真的**改变了对外行为**：①有兜底路径吗（尾部循环/标量回退/分派 fallback）②变异后走的是哪条。判据是补一个**互补变异**：X2 关主循环（GREEN）、X4 关尾部循环（RED）——两者对照才能证明「主循环被禁时由尾部正确兜底」，而不是测试瞎了。
+
+## [D-archive-note-goes-stale] 档案里写的「已知缺口」会随着修复而悄悄变成假信息
+
+[尝试] 审计 `AEAD_CHECK(1)` stub 时读到 `tests/arm/RECOVERED_TESTS.md`：「真实缺口 #1：`aead_xts_ce_bulk` 已接入分发但无真实测试」，并据此准备补测试。
+
+[错误] 该结论早已过期——SP157 就把 `AEAD_BACKEND_NEON` 加进了 `test_xts_backend_parity.c:44` 的 `k_backends[]`。档案文件是「恢复时的静态记录」，没有任何门禁校验它随代码演进而更新；后续轮次修好了缺口却没回头改档案，于是档案继续声称「无人测试」。若直接照它去补测试，会写出一套重复覆盖。
+
+[下一步] 读到「已知缺口 X」类档案记录时，必须先 grep **当前树**确认 X 是否仍然成立（本轮：`grep aead_xts_ce_bulk tests/` 立刻看到 parity 测试的注释），再决定是否动手。缺口一旦修复，必须回写档案并标注轮次与取证方式——否则下一个人（或下一轮的我）会重复整段工作。
+
+## [D-test-name-does-not-imply-kernel] 差分测试全绿，不代表被测内核被执行过
+
+[尝试] 毒化 `aead_gcm_ce_fused`（aarch64 融合 GCM 内核）后跑 `test_arm_kat_diff`，输出 `GCM vectors compared: 15` + `[ OK ]`，判 GREEN。差点据此认为「这是假测试」。
+
+[错误] 真正原因是**调用条件**：`src/aead/aead_gcm.c:383` 只在 `fused_len = nbytes & ~511u != 0` 时调用融合内核，即输入必须 >= 512 字节。而 `tests/vectors/kat_gcm.h` 的 18 条向量最长只有 64 字节，`test_arm_kat_diff.c:36` 的 `DIFF_MAX` 也只有 256——**结构上永远进不去**。「15 vectors compared」是真实的，但它们全部走另一条路径。测试名里有 GCM、有 NEON、有差分，抵不过一条 512 的门槛。
+
+[下一步] 判「测试覆盖某内核」必须同时满足：①测试确实用该后端；②输入落在该内核的**启用区间**（阈值/对齐/最小长度）。做法：读分派点的条件表达式，把阈值抄下来，再查测试的最大输入。本轮阈值 512 vs 测试最大 64 —— 差 8 倍。补测时按阈值上下取点（511/512/513）而不是随便取个大数。
+
+## [D-shell-heredoc-eats-source-code] shell heredoc 写源码会被宿主 Shell 先吃掉一层
+
+[尝试] 用 `wsl bash -c "cat >> tests/arm/test_arm_kat_diff.c << 'ENDOFTEST' ... ENDOFTEST"` 追加一段 C 代码。
+
+[错误] 命令从 PowerShell 传给 WSL 的过程中，`$`、反引号、引号被 Windows 侧先解释了一遍，heredoc 分隔符也没被识别，结果文件被写到一半就截断（sha 从 b617e7e0 变成 b0c7cea0，行数 336→365 且内容破损）。若没有 W3 备份和动手前的 sha 记录，这段 336 行的差分测试就丢了。
+
+[下一步] **向源码追加内容一律用 write 工具写独立片段文件，再用 `cat 片段 >> 目标`**，禁止把 C/C++ 代码塞进 shell heredoc（双层引号 + 变量展开 + 分隔符识别三重风险）。动手前先记 sha，写完立刻复核 sha 与行数；变更后先编译，编译失败优先怀疑写入损坏而不是代码逻辑。
+
+## [D-table-slot-without-caller] 表里接了内核，不等于有人会调它
+
+[尝试] 毒化 `aead_poly1305_neon` 后跑全部六个相关测试，期望至少一个变红。
+
+[错误] 六个**全 GREEN**。真正原因不是测试假，而是这个内核**根本没有调用者**：`aead_poly1305()` 走 init/update/final（`init` 里硬编码 `AEAD_BACKEND_SOFT`），ChaCha20-Poly1305 用自己的增量状态，全仓只有 `src/sp4/sp4_selftest.c` 读 `ops->poly1305`，而 SP4 在 x86-64/AArch64 上不编译。`aead_arm_selftest()` 也只查 aes/ctr_cbc/sm4/ghash。于是 `aead_ccp.c` 那句「`ops->poly1305` remains reachable for the one-shot Poly1305 API」是**不成立的断言**——没有任何路径经它算 Poly1305。
+
+[下一步] 判「内核有测试」不能只看「它被登记进 ops 表」。必须再查一层：**表槽有没有调用方**。做法：`grep -rn -- '-><slot>' src/`，逐个确认调用点是否在目标架构的编译单元里（SP4/x86/arm 各是 `#if` 隔开的）。若只有自检读、而自检不查该槽，就等于零调用。补测时直接调 `ops-><slot>` 是最诚实的覆盖方式（不走公开 API，因为公开 API 可能根本不经过表），并配一个绝对向量防止「内核与便携实现同错」。
+
+## [D-equivalent-mutation-overwritten-store] 在函数开头插 return 可能是等价变异
+
+[尝试] 毒化 Poly1305 内核用「函数体开头 `if (len != 0u) { return; }`」。
+
+[错误] GREEN，一开始误以为又是覆盖率问题。实际是内核末尾有 `aead_store_le32(tag + 0..12, ...)` 把 tag 全部重写，头部 return 之后的代码仍然执行了并写满输出——这个变异**行为等价**，改了等于没改。
+
+[下一步] 选变异点必须落在**唯一决定输出的语句**上：最后写入结果的 store、决定分支的谓词、或语义常数（如 clamp 掩码）。判据是「这条语句改动后，若测试不红，则说明测试看不到该输出」，而不是「函数开头塞个 return 最省事」。验证方法：变异后看反汇编或用两个不同变异点交叉确认。
+
+## [D-length-only-assertion] 断言了输出长度，就以为验证了输出
+
+[尝试] 毒化 `aead_sha1_ce_blocks`（每块后翻转 state 一位），跑六个 digest 测试，期望至少一个变红。
+
+[错误] 全 GREEN。反汇编确认变异确实进了目标代码（`eor w3, w3, #0x1` 就在 `aead_sha1_ce_blocks` 循环里），所以不是变异没应用。真正原因是两层叠加：①`aead_md_blocks()`（`digest_api.c:1145`）**只在 `buffered == 0 && len >= 64` 时**被调用，`digest_sha1_fips180` 的三条向量最长 56 字节，全走缓冲路径；②唯一够长的 `digest_million_a`（1 MB）对 SHA-1 只断言 `n == 20u`——**长度对了就通过**。一个只查长度的断言，等于什么都没查。
+
+[下一步] 看到 `AEAD_CHECK(n == 20u)` 这类断言必须立刻问：这个分支的**内容**由谁验证？如果只有长度，就是零覆盖。补测要挑「能走到目标路径的最长输入」并校验完整摘要，期望值必须来自独立实现（本例用 Python hashlib），不能抄被测库自己的输出。查路径是否真被走到的方法：读分派函数的启用条件（这里是 `len >= d->block`），把测试输入按那个阈值排序。
+
+## [D-test-file-never-compiled] 测试文件存在，但没有任何构建引用它
+
+[尝试] 审 SVE2 覆盖时打开 `tests/arm/test_arm_sve2_chacha20.c`，发现 360 行、8 个用例、三个进程负控（`AEAD_SVE2_TEST_HIDE`），看起来是全项目最完备的 SVE2 验证。
+
+[错误] 它**从未被编译过一次**。文件调用 `aead_chacha20_xor_arm()`，而该符号在当前树不存在（`grep -c` 在 `src/arm/chacha20_neon.c` 与 `src/arm/aead_arm_internal.h` 上都是 0），只活在 `.opencode/recovered/files/` 快照里。编译会失败，于是也没人注册它，于是失败永远不被发现——这是一种自我维持的沉默。`tests/arm/RECOVERED_TESTS.md` 其实记过「引用的 `aead_chacha20_xor_arm()` 已移除…直接注册会编译失败」，但档案归档案，没人据此扫全仓。
+
+[下一步] 每个迭代周期必须跑一次「测试源文件 vs CMake 引用」的集合差：遍历 `tests/**/test_*.c`，检查文件名是否出现在任何 `CMakeLists.txt` 里。本轮脚本（`w746_scan.py`）扫描 95 个源文件、发现 6 个未引用：4 个是自带 `main` 的 bench/探针（合理豁免），2 个是真问题（`test_arm_sve2_chacha20.c` 编译不过、`test_arm_xts.c` 是 2 行 stub）。**「测试存在」和「测试运行」是两件事，只有集合差能分辨。**
+
+## [D-comment-describes-nonexistent-implementation] 注释描述的分组结构，内核里不存在
+
+[尝试] 读 `aead_arm_sve2_chacha20_group_bytes()` 的头注释：「One SVE block group in bytes: svcntw() * 64」，据此以为 ChaCha20 内核按 SVE 向量宽度分组处理。
+
+[错误] 内核是纯标量：`awk 'NR>=136 && NR<=172' src/arm/sve2_kernels.c | grep -cE 'sv[a-z]+_|svcntw'` = **0**，它按 64 字节逐块调用 `chacha20_block_core()`，没有任何分组。`group_bytes()` 返回的 `svcntw()*64` 是 CPU 向量宽度，与内核的分组方式无关，而且库内**无人使用**该函数（只有测试打印它）。文件名带 `sve2`、函数名带 `group`，都不构成实现证据。
+
+[下一步] 判断「函数是否真的按某结构处理」必须读函数体并数向量指令，不能读注释、不能读函数名。`grep -cE 'sv[a-z]+_'` 是便宜可靠的判据（0 = 标量）。同时：一个返回「组大小」却不被任何消费者使用的函数，其契约本身就是可疑的——先查调用方，再看它承诺什么。
+
+## [D-tautological-assertion] 三元表达式把断言化简成了 `n == n`
+
+[尝试] 审「只查返回码不查数据」的测试，认为 `AEAD_CHECK(n == (...))` 这种带比较的写法至少校验了长度。
+
+[错误] `tests/digest/test_digest_dispatch.c` 里写的是：
+`AEAD_CHECK(n == (aead_digest_out_bytes(alg) != 0u ? aead_digest_out_bytes(alg) : n));`
+当 `out_bytes == 0` 时，右式就是 `n`，整个断言变成 `n == n`——**恒真**。而 `out_bytes == 0` 恰好是 SHAKE128/SHAKE256 两个 XOF，它们都需要按调用方给的 `out_cap` 决定输出长度，正是最需要校验的一类。这个写法看起来「有比较、有函数调用、有分支」，实际上对关键分支什么都没断言。
+
+[下一步] 看到条件断言必须对**每个分支**分别展开检查：写出 `a == (c ? x : y)` 后，分别代入 `c=true` 与 `c=false` 化简，若任一分支化简成 `p == p` 之类恒真式，该分支就是零覆盖。本轮做法是把它拆成显式的 `if (want == 0u) { want = sizeof(out); }`，两个分支各有具体期望值。对照实验（旧断言 GREEN / 新断言 RED）是证明修复必要性的唯一硬证据，不能只声称「更严谨」。
+
+## [D-invariant-documented-never-tested] 文档承诺的不变式，可以完全没人测
+
+[尝试] 审 `aead_common.h` 顶部的 11 条设计不变式（I1..I10），逐条找对应测试。
+
+[错误] **I2** 写得非常明确（`:13-14`「No pointer inside a public context; a context may be memcpy'd and used at the new address」，en/zh 文档各一份），但全仓只有两处真的搬移了上下文：`tests/soft/test_aria.c:642`（一个 key 上下文）和 digest 上下文。**四个流式上下文（GCM/CCM/EAX/OCB）从未被 memcpy 过**——而它们恰恰携带最多状态（缓冲的 AAD 尾部、待输出的 keystream、计数器、flags）。一个在 init 时把 `st` 存进全局、之后只用缓存的指针的缺陷，能让全部 6 个既有用例继续通过。
+
+[下一步] 「文档里写了」不等于「有测试」。做法是把不变式逐条抄成检查项，对每条问两个问题：①哪个测试会因为它被破坏而变红？②那个测试有没有真的把上下文搬走/清零/跨线程用？答不上来就是零覆盖。补测时搬移要**把源对象清零**，否则残留在源对象里的数据会掩盖「用了旧地址」的缺陷。
+
+## [D-update-need-not-emit-everything] update() 不保证输出全部输入
+
+[尝试] 写 I2 搬移测试时，每次 `aead_any_stream_update(...)` 之后断言 `out_len == 输入长度`。
+
+[错误] 7 个检查全红。原因是 GCM/CCM 会缓冲不满一块的尾部，`out_len` 可以小于输入——这是**正常契约**，不是缺陷。我把自己对「流式 API 应该立即吐出所有字节」的错误预期写成了断言。
+
+[下一步] 流式 API 的断言只能落在**最终**输出上：累加每次 `out_len` 到 `written`，在 `final` 之后断言 `written == 总输入长度`，再比对最终密文与 tag。不要对中间某次调用的输出长度下断言，除非契约明确写了「每次 update 必须输出它消费的全部字节」。
+
+## [D-invariant-scope-too-wide] 「任何地方都不分配」跨不过可选模块
+
+[尝试] 审不变式 I1（`aead_common.h:10`「No allocation anywhere. Every context is a fixed published size.」），准备直接判它成立——核心代码看起来完全无分配。
+
+[错误] 核心确实干净（八个目录、136 个文件零分配），但 `src/net` 有 13 处 `calloc/free`。那个目录由 `AEAD_BUILD_ASIO` 控制（默认 OFF），默认构建根本不编译它——于是**两件事同时成立**：默认库真的无分配，而「anywhere」这个措辞是假的。`aead_net_ctx.h` 是公开头文件，它用不透明句柄 + create/destroy，本来就不是「固定大小上下文」，I1 描述的对象根本不包含它。
+
+[下一步] 审不变式先划清**它描述的是哪一层**：把所有实现目录列出来，逐目录查，而不是抽查核心几个。发现某个目录违反时，先问它是「缺陷」还是「不在该不变式的范围内」——本轮答案是后者，处理方式是收窄措辞（点名例外）而不是改实现。收窄之后必须补门禁，否则下一轮又会退化成口说无凭：`check-no-allocation.py` 用**显式短豁免表**（只有 `net`），新目录默认纳入扫描，这样「豁免」本身也要被审查。
+
+## [D-invariant-without-gate] 写下不变式却没写门禁，等于没写
+
+[尝试] 假设 I1 有某种自动守护（毕竟它在头文件里以「testable contract」列出，en/zh 各写一份）。
+
+[错误] 全仓 **没有**任何测试或脚本检查分配调用（`grep -rln malloc scripts/` 为空，`grep -rn 'I1|no allocation' tests/` 只命中 `test_des.c` 里一句提到 I10 的注释）。也就是说这条不变式此前完全靠人工自觉。
+
+[下一步] 每条声称「testable contract」的不变式都要有对应门禁或测试；没有就是文档在自我表扬。补门禁时必须同时给出：①正例（当前树 PASS）②反例（注入违规必须 RED）③对照（豁免目录里的违规必须仍然 PASS，证明豁免范围精确）。
+
+## [D-gate-exists-but-not-in-gates] 脚本存在、能跑通，却不在门禁数组里
+
+[尝试] 审「文档示例是否会被验证」，找到 `scripts/check-doc-snippets.sh`，单独运行：`compiled=11 run=0 failed=0` 全通过。
+
+[错误] 它**不在 `scripts/check-doc-gates.sh` 的 `GATES` 数组里**。全仓只有 `scripts/build-all.sh:558` 一处调用它，那是独立 stage，不是日常门禁。也就是说日常跑 `check-doc-gates.sh` 时，11 个文档片段的编译状态完全未知——改了 API 却没改示例，日常检查不会红。
+
+[下一步] 审「某类检查是否存在」不能只看脚本文件在不在，要看它**是否被门禁入口调用**。判法：`grep -rn '<脚本名>' scripts/check-doc-gates.sh`；不在数组里就是没接入。接入后必须补变异（改坏一个片段 → 门禁必须 RED），否则无法区分「接入了但从不失败」与「没接入」。
+
+## [D-false-unverified-record] 把「编译期断言」误记成「未建测」
+
+[尝试] 748 把 I3（ILP32/LP64/LLP64 尺寸一致）与 I8（一次性操作对 key 只读）都记进「未验证」清单。
+
+[错误] 两条其实都有守护，只是形态不是 `tests/*.c`：I3 由 `src/modes/*.c` 里的 `AEAD_STATIC_ASSERT(sizeof(<layout>) == AEAD_*_BYTES, ...)` 与 `include/aead/aead.h:238-254` 的 16 条 C++ `static_assert` 保证，编译期无条件成立，比运行时测试更强；I8 有 `tests/aead/test_thread_safety.c` 用真 pthread + TSan。我按「有没有对应测试文件」去找，漏掉了「编译期断言」这种形态。
+
+[下一步] 判某不变式是否被守护，要枚举**四种**形态：①运行时测试 ②编译期断言（`AEAD_STATIC_ASSERT` / `static_assert`）③门禁脚本 ④构建失败（如 `-Werror`）。只看 ① 会系统性低估覆盖率，并制造假「未验证项」——这已经是同类错误第二次出现（747 的 XOF 也是结论过窄）。
+
+## [D-compile-only-gate] 门禁只编译不执行，等于只检查了拼写
+
+[尝试] 750 把 `check-doc-snippets.sh` 接进门禁后，认为文档示例已被验证——因为该脚本跑出 `compiled=11 run=0 failed=0`。
+
+[错误] `run=0` 不是因为「没有片段需要运行」，而是因为门禁**没传 `--run`**。脚本支持 `--run`（实测 `compiled=11 run=9 failed=0`，9 个带 `main()` 的片段确实执行），但 `check-doc-gates.sh` 统一用 `bash "scripts/$g"` 调用，参数传不进去。于是「示例编译通过、运行却返回非零」这类缺陷完全不可见。
+
+[下一步] 接入一个带可选模式的检查脚本时，必须确认**门禁传了哪个模式**：`grep -n '<脚本名>' check-doc-gates.sh` 看调用行有没有参数。`run=0` 这种读数要追问「为什么是 0」——是没东西可跑，还是没让它跑。变异也要专门造「编译通过 + 运行失败」的形状（本例把 `if (st != AEAD_OK)` 反转），因为编译失败会被更早的分支抓住，证明不了运行阶段被检查。
+
+## [D-tool-script-is-not-a-gate] 零引用脚本不等于缺口，要先分清工具与门禁
+
+[尝试] 扫出 3 个「零引用脚本」（`audit-a-fixdiff.sh`、`audit-a-fixsetup.sh`、`oracle-selfcheck.sh`），第一反应是「都该接进门禁」。
+
+[错误] 逐个看内容后结论相反：前两个硬编码 `/home/jay/audit-a-iso`、`.opencode/backups/perf-floor-gate-fix-20261025-120510` 这类一次性路径，是**历史审计取证脚本**，接进门禁会立刻失败；`oracle-selfcheck.sh` 验证的是 **oracle 工具自身**是否可靠（`FAIL=0`），而产品对 OpenSSL 的差分已由 3 个 ctest 覆盖，`oracle-diff.sh` 还需要 `--candidate` 参数、是通用工具。三者都是**按需工具**。
+
+[下一步] 判零引用脚本是否为缺口，必须打开看三件事：①有没有硬编码的一次性路径 ②它验证的对象是产品还是工具本身 ③产品是否已被别处覆盖。三者任一成立就归类为「按需工具」，只在档案里记录，不强行接入。**「没被调用」是事实，「应该被调用」是判断，两者之间要读代码。**
+
+## [D-gate-red-may-be-a-crash] 「门禁变红」必须先验红是谁判的
+
+[尝试] 752 给 `check-doc-snippets.sh` 加超时，首版写成 `timeout "${RUN_TIMEOUT}" "${out}" >... 2>&1` 然后 `rc=$?`。脚本头是 `set -euo pipefail`。跑 F1（死循环片段）得到非零退出，我据此写下「门禁 RED 且被限时，已修复」。
+
+[错误] 那个非零**不是门禁的判决**，是 `timeout` 返回 124 触发 `set -e` 把整个脚本打死，`rc=$?` 与后面所有 `RUN FAIL` 分支全是死代码。F3（`--run-timeout 2`，同一片段）预期 rc=1 实得 rc=124 才暴露：脚本自己崩了，不是它判了失败。两种情形在退出码上都非零，**不可区分**。
+
+[下一步] 断言「门禁变红」必须同时检查输出里有没有门禁自己的判决行（本例 `RUN FAIL <name> timed out after Ns`、`RESULT: FAIL`）。只有退出码没有判决行，一律按「脚本自身崩溃」处理，不计为红证。写 `set -e` 下的命令必须用 `rc=0; cmd || rc=$?` 形式捕获非零，禁止 `cmd; rc=$?`。反证方式：另设一个**更小**的超时参数跑同一变异，崩溃型会再次给出 124，判决型会给出 1 + 判决行。
+
+## [D-gate-checks-nothing] 门禁扫描集合为空时照样报 PASS
+
+[尝试] 753 审「门禁是否有零项守卫」，扫 20 个门禁，全部没有。再查「当前是否已经在空跑」，发现 `check-doc-structs.py` 报 `RESULT: PASS -- 0 struct declaration(s)` 已经不是一天两天了。
+
+[错误] 它用 `os.listdir(docs)` 扁平列举，只看到 `docs/README.en.md`（0 个 struct）；真实的 16 个 struct 全在 `docs/api/`。把 `aead_buf` 的 `len` 改名成 `length` 后门禁仍报 PASS——**它是彻底失效的，不是"覆盖不足"**。同类问题在 `check-doc-args.py`：注释写「walked recursively below」，代码是 `os.listdir`。
+
+[下一步] 每个「扫描某类对象」的门禁都必须有零项守卫：扫描数为 0 即 FAIL，并在输出里打印实际扫描数。判一个门禁是否在工作，最低成本是看它打印的计数——`checked: 0` / `scanned 0 files` 一律视为失效。就算计数非 0 也要抽查：`check-doc-args.py` 修好范围后计数从 22 涨到 31，但其中对 `build-wsl.sh` 的检查全被 `accepts_unknown=True` 短路，**计数正常也可能全是空转**。
+
+## [D-parse-shadowed-by-nested] 用非锚定正则抓 shell case 块，会连嵌套 case 一起吞掉
+
+[尝试] `check-doc-args.py` 用 `re.search(r'case "\$1" in(.*?)\nesac', txt, re.S)` 取参数解析器。`build-wsl.sh` 里有 4 个 `esac`（`:59`/`:96`/`:101`/`:157`），只有 `:59` 是行首无缩进，于是非贪婪匹配一路吞到 `:157`。
+
+[错误] 被吞进来的三个嵌套 `case "${MODE}" in` / `"${ARCH}" in` / `"${COMPILER}" in` 各有自己的 `*)` 分支，逐行解析时后一个覆盖前一个，最后 `accepts_unknown` 变成 `True`：`build-wsl.sh` 从此对任何参数都放行，门禁形同虚设。`perf-floor-gate.sh` 更隐蔽——它的第一个 `case "$1" in` 在 `valid_floor()` 辅助函数里（`:144`），真解析器在 `:168`。
+
+[下一步] 抓 shell 块不能只看 `
+esac`：必须以**同缩进**收尾（`^(<indent>)esac$`），并且优先选 `while [ "$#"` 循环之后的那个 `case "$1" in`。分支行匹配 `^([^)]+)\)(\s|$)`：`\s` 必须可省，因为 `--build-dir)` 这类分支模式独占一行。抓完必须打印解析结果自检（flags/位置字面量/accepts_unknown 各是多少），否则错了也看不出来。
+
+## [D-regex-whitespace-crosses-lines] `\s` 在 `re.S` 下会吃掉换行，把下一条命令当成参数
+
+[尝试] 文档里连续两行：
+```
+bash scripts/build-wsl.sh release native
+bash scripts/check-cxx-matrix.sh
+```
+参数捕获组是 `((?:\s+[^\s#`]+)*)`。
+
+[错误] `\s` 匹配换行符，于是第一个脚本的参数列表变成 `release native bash scripts/check-cxx-matrix.sh`。修好扫描范围后一次性炸出 238 个假 FAIL，全是这个形状。
+
+[下一步] 抓「单行的命令行」必须把空白限定为 `[ \t]`，或用 `[^\n;|&<>`#]*` 明确排除换行与 shell 分隔符。判据：一个「参数列表」正则里出现裸 `\s` 就审查一遍，问它是否可能跨越行边界。
+
+## [D-report-claims-not-in-code] 报告声称已修，代码里根本没有
+
+[尝试] 753 发现 `check-doc-commands.py` 用扁平 `os.listdir`。去 `docs/reports/` 找历史记录，翻到 SP274 与 SP294 两份报告，各自详述了修复方法、自测项、变异 KILLED 结果、「17 个门禁全部 PASS」。
+
+[错误] 核对代码后：`documented_files()` 仍是 `os.listdir(d)`，`known_targets()` 仍单返回集合，`:84` 仍是 `if targets and ...`（空集即静默跳过）。**两份报告描述的修复一行都不在 `scripts/` 里**，实现只存在于 `.opencode/recovered/files/`。同一模式在 `docgate_common.py` 上重复：SP303 声称三个门禁已改为 import，实测零个导入。
+
+[下一步] 报告可以当作**线索**，绝不能当作**证据**。任何「某轮已修复」的说法，落地前必须 `grep` 到具体代码行（本例 `grep -n 'os.walk\|known_targets' scripts/check-doc-commands.py`）。报告里的「变异 KILLED」尤其不可信——它证明的是**当时那份代码**被杀，不证明当前代码含该修复。判据：报告 → 代码指纹（函数签名、关键字面量）→ 运行输出，三者都对上才算修复存在。
+
+## [D-scope-shrink-is-silent] 扫描范围缩水不会让门禁变红
+
+[尝试] 754 变异 M7：把共享 `documented_files()` 从 `os.walk`（332 文件）改回 `os.listdir`（6 文件），想看三个消费者是否报警。
+
+[错误] **三个门禁全部仍 `PASS`**，只是计数悄悄下降：`check-doc-args` 31→8、`check-doc-values` 6→1。范围缩水在退出码上完全不可见。这正是 753 那两个缺陷能潜伏多轮的原因——「扫 0 个」和「扫全部」都打印 `RESULT: PASS`，只有数字不同，而没人读数字。
+
+[下一步] 共享的「扫描集合」函数必须有**结构存在性守卫**：本例 `MIN_NESTED = 1`，统计非顶层文件数，低于阈值直接 `sys.exit`。这样 `os.walk` 退化成 `listdir`、或 docs 目录被移动，都会立刻失败而不是安静地少检查。推导：任何真实文档树都有子目录，所以「没有任何嵌套文件」必然是扫描失效。守卫的判据要选**结构性质**（有无嵌套）而不是**数量阈值**（`>= 300` 会在删文档时误报）。
+
+## [D-crash-looks-like-red] 崩溃与守卫失败在退出码上不可区分
+
+[尝试] 755 给 14 个门禁批量补零项守卫。守卫条件用了五个凭印象写下的变量名：`rows`、`decl_count`、`nstructs`、`table_count`、`compared`。
+
+[错误] 五个变量**全都不存在**于对应脚本。门禁在真语料上直接 `NameError` 崩溃，退出码 1。而当轮我用的验收夹具只看「真语料 rc=0 / 空语料 rc≠0」——崩溃恰好让空语料那一侧给出非零，**看起来守卫生效了**。差一点就用一堆崩溃的门禁宣布「18/18 全部修好」。另有两处守卫插进 `main()` 却写成 0 缩进，`IndentationError`，同样是「崩溃冒充 RED」。
+
+[下一步] 判「守卫是否生效」必须**两侧都对**：真语料 rc=0 **且** 输出含 `RESULT: PASS`；空语料 rc≠0 **且** 输出含新守卫的判决行（如 `zero ... scanned`）。只有退出码没有判决行，一律按崩溃处理。这与 [D-gate-red-may-be-a-crash] 是同一条规律第二次出现，区别是这次发生在我**新增**的代码上，而不是既有脚本。补守卫前必须先 `grep` 出真实的计数变量名，禁止凭印象命名。
+
+## [D-guard-must-target-the-scan] 守卫要守「扫描是否工作」，不是「结果是否为空」
+
+[尝试] 给 `check-doc-orphans.py` 补守卫时写 `if not orphans: FAIL`。
+
+[错误] 这个门禁的正常正解就是**零孤儿**，守卫把正确状态判成故障。同理 `check-doc-macro-usage.py` 的正常正解是「零未使用公共宏」。正确的守卫对象是**被扫描的总体**：orphans 要守 `hdr`（头文件里扫到的宏总数），macro-usage 要守 `macro_defs()` 是否为空。
+
+[下一步] 写零项守卫前先回答：这个脚本的「健康状态」是哪一个计数为 0？如果是结果集为 0，那就要守它的**输入集**。判据：守卫的条件变量必须是「扫描到了多少东西」，不是「其中有多少不合规」。
+
+## [D-snapshot-overwrites-accumulator] 声明索引被 ORPHAN 快照整体覆盖
+
+[尝试] 756 收尾跑 `w729_decl.py` 重新生成 process.md 的备份声明块。脚本逻辑：向 sp292 要当前 ORPHAN 列表 → 对每个孤儿算 sha256 → **用这批孤儿行拼出整块** → 定位 `BACKUP-DECLARATIONS-BEGIN/END` 后整体替换。
+
+[错误] 输出 `declaration block replaced with 4 rows`，紧接着 `orphans=226 MANIFEST=DIRTY`。原因：ORPHAN 只报告**当前未声明**的备份，是一个差值快照；用它重建整块就等于把此前 226 行声明全部删掉。这正是第 18 条 D4「禁止快照覆盖累计数据」。更糟的是脚本**自己**在末尾调用 sp292，把 `orphans=226` 打印出来却仍以 rc=0 退出——失败是可见的，只是没有被当作失败。
+
+[下一步] 声明索引是**累计集合**：`rows = parse_rows(existing)` 再 `rows.update(new_orphans)`，禁止 `rows = new_orphans`。已按此改写 `w729_decl.py`（kept=230 added=2 total=232），并做探针验证（临时造一个备份文件 → 跑脚本 → 期望合并而非覆盖 → 删除探针 → 复核 `orphans=0`）。判据：任何「重新生成索引/清单」的脚本，先问「源数据是全量还是增量」，源数据是增量就必须 merge。
+
+## [D-permutation-spreadsheet-must-match-input] 夹具的 allowed 清单必须来自代码输入映射
+
+[尝试] `w756_sanity.py` 按「删除哪个语料 → 哪些门禁允许 PASS」做断言，allowed 集合是我按门禁名手写的。
+
+[错误] 首轮报 3 个违规，其中 `check-doc-enum-comments.py` **不是缺陷**——该门禁 `grep -c docs` = 0，只读 `include/aead`。我按「名字带 doc」推断它读 docs，错了。修掉这一条后剩 2 个，都是真缺陷。
+
+[下一步] 夹具的允许集合必须由**代码里实际出现的路径常量**推导（`grep -nE "ROOT,\s*'(docs|include|src)'"`），不能按名字猜。判据：任何「X 应该读 Y」的断言，先 grep 出 X 里的路径常量再下笔。
+
+## [D-conclusion-before-evidence] 两次先下结论后取证
+
+[尝试] 756 写 process.md 时，对「两个门禁在 docs 缺失时仍 PASS」先写成「判定方向反了」，随后又改成「docs 覆盖是死代码」，两次都直接落盘。
+
+[错误] 两次描述都不准确或未经取证：真实情况是 473 个声明**全部有头注释**，所以「无头注释时才查 docs」这条分支从未执行——docs 侧确实是死分支，但没有任何「方向反了」的成分。此后又误以为文档缺 16 个函数，实测 `docs/api/aead_aead.en.md:546` 有 `*_stream_aad` 小节以 `/* same shape: ... */` 覆盖，文档是完整的。
+
+[下一步] 结论必须写在证据之后。本项目已多次出现「报告先于取证」，判据：任何形如「它其实是……」的句子，必须先有一条 `[READ:]`/`[BASH:]` 支撑，否则只能标注「未验证」。
+
+
+## [D-fixture-creates-empty-input] 夹具造空目录，掩盖了被测门禁的真实判决
+
+[尝试] 756 的 `w756_sanity.py` 用 `build(keep)` 造部分清空语料，对 `scripts/` 分支只执行 `os.makedirs(dst)`，不复制任何脚本，然后断言 args/values/commands 三个读 `scripts/` 的门禁的判决。
+
+[错误] 这三个门禁在**每个**场景都因为「`scripts/check-doc-*.sh` 不存在」而失败，与「被删掉的语料」毫无关系。它们三者的断言于是从未真正执行——夹具通过，但通过的理由是错的。同类错误还有：`build/` 不参与夹具，导致 `check-doc-commands.py` 因 `build.ninja` 缺失而在三个场景全都 FAIL。
+
+[下一步] 夹具的每个输入目录都必须按真实内容构造（复制或 symlink），并显式记录「这个目录是否参与被测判定」。判据：夹具里出现 `os.makedirs` 而后续不写入任何文件的目录，就是可疑的空输入，必须让它要么被完整填充，要么从被测集合中排除。
+
+## [D-isdir-accepts-empty-dir] isdir 守卫放过「存在但为空」的目录
+
+[尝试] 756 给 12 个门禁补了 `if not os.path.isdir(HDR): FAIL` 形式的守卫，测了「目录删除」与「目录存在」两种情况。
+
+[错误] `os.path.isdir` 对空目录同样返回 True。实测 `src/` 存在但为空时 `check-doc-macro-usage.py` 仍 `rc=0 PASS`，扫描了 573 个文件却一个源码都没看到——扫描范围归零而判决是绿的。截断的 checkout 正是这种形态（目录树存在、文件缺失）。
+
+[下一步] 守卫必须检验「这个根目录贡献了多少个文件」而不是「路径是否存在」。可用形态有两种：扫描后统计 `covered` 集合（本轮采用），或在进入扫描前检查目录非空。判据：任何 `os.path.isdir` 守卫，问一句「空目录会让它通过吗」，会就换成内容计数。
+
+## [D-required-roots-must-match-walk-scope] 必需根目录清单必须与实际扫描范围一致
+
+[尝试] 给 `check-doc-macro-usage.py` 加「必需根目录必须贡献文件」守卫时，我把 `include` 和 `bench` 也列进去。
+
+[错误] 两个都是误伤：`include/` 根本不在 `all_text()` 的 walk 范围（它只走 `SOURCE_DIRS + ['docs','scripts']`，头文件通过 `HDR` 单独读取）；`bench/` 在本仓库是空目录（`git ls-files bench` 为空、`ls bench` 为空）。两次改动都让真语料 `rc=1`。
+
+[下一步] 「必须存在」的清单必须从「实际被扫描的清单」派生，不能从「仓库里看起来重要的目录」派生。判据：写任何 `required = [...]` 之前，先 grep 出遍历循环的输入表达式，逐项对上。
+
+
+## [D-shell-gates-not-in-corpus-tests] Python 门禁测完了，shell 门禁漏在外面
+
+[尝试] 755/756/757 连续三轮给「空语料」建档，每轮都按 `*.py` 枚举门禁，测了 18 个。
+
+[错误] `scripts/check-doc-gates.sh:13-33` 的数组里共 20 项，另两个是 shell 脚本。`check-doc-snippets.sh` 在空 `docs/snippets/` 下打印 `compiled=0 run=0 failed=0` 然后 **rc=0**——纯绿灯、零检查，和 755 抓到的 14 个 Python 门禁是同一类缺陷，只是语言不同所以被枚举方式漏掉了。
+
+[下一步] 枚举被测对象必须以其**注册清单**为准（此处是 `check-doc-gates.sh` 的 `GATES=` 数组），不能以「我惯用的文件后缀」为准。判据：任何「全部 N 个 X 都测过了」的结论，先 grep 出 X 的权威列表并逐项点名，数量对不上就是漏了。
+
+## [D-bash-glob-fakes-a-red] 空目录下未展开的 glob 会伪造 RED
+
+[尝试] 观察 `check-header-self-containment.sh` 在空 `include/aead/` 下的行为，看到 `rc=1` 就准备判为「守卫已生效」。
+
+[错误] 该脚本用 `for h in include/aead/*.h` 遍历。空目录时 bash 不展开 glob，循环体执行一次、`h` 就是字面量 `include/aead/*.h`，于是 `total=1`、三次编译全部因「文件不存在」而失败，最终 `headers: 1, failing: 3` + `rc=1`。判据（`total==0`）从未触发，`rc=1` 是编译崩溃的副产物。这是「崩溃冒充 RED」的第五次出现，这次是 bash 而非 Python。
+
+[下一步] bash 里任何 `for f in dir/*.ext` 都必须配 `shopt -s nullglob`（或显式 `[ -e "$f" ] || continue`），再用独立的计数变量做零项判定。判据：看到 `rc!=0` 先找 `RESULT:` 行；找不到判决行就是崩溃。
+
+
+## [D-verdict-line-missing-on-failure] 判据只在成功侧存在
+
+[尝试] 755-758 四轮都用「输出含 `RESULT:` 行」来区分「门禁判定」与「门禁崩溃」。759 抽查 20 个门禁在空语料下的失败输出，本以为三行 `FAIL+RESULT` 就够。
+
+[错误] `check-doc-args.py` / `check-doc-values.py` / `check-doc-commands.py` 失败时 **stdout 一个字都没有**。根因在共享的 `docgate_common.documented_files()`：守卫写成 `sys.exit('...')`，而 `sys.exit(str)` 把消息写到 **stderr**。三个门禁的失败在只看 stdout 的检测器里和崩溃完全无法区分——我前四轮用来判定的那把尺子，对这 15% 的门禁是失明的。
+
+[下一步] 判据必须**两侧都验证**：既检查 PASS 时是否打印 `RESULT: PASS`，也检查 FAIL 时是否打印 `RESULT: FAIL`。判据：任何「用某字符串是否存在来区分两种状态」的检测，必须造出两种状态各跑一次，确认该字符串在两种状态下都有定义（且可区分）。
+
+## [D-fixture-missing-shared-module-again] 夹具漏拷共享模块，第三次同型
+
+[尝试] 759 的 `w759_bothdir.py` 把每个门禁复制到空夹具里跑，ROOT 改指向夹具。
+
+[错误] args/values/commands 三个门禁在文件头 `sys.path.insert(0, dirname(__file__))` 后 `from docgate_common import documented_files`。夹具里没有这个模块，三者全部 `ModuleNotFoundError` 崩溃，被我的脚本归类为「NO RESULT LINE」——看起来正好像 759 要证明的那个缺陷。补上 `docgate_common.py` 后三者正常输出判决行。
+
+[下一步] 夹具必须复制**被测对象的全部运行期依赖**，不只是被测文件。已知的第三次同型：①757 夹具只建空 `scripts/` 不拷脚本；②757 夹具不含 `build/` 导致 `check-doc-commands` 全场景失败；③本轮漏拷共享模块。判据：夹具跑出的 red 必须先手工看一遍原始 stderr，`ModuleNotFoundError` / `FileNotFoundError` 是夹具缺陷信号，不是被测缺陷。
+
+
+## [D-stale-build-tree-is-silent] 过期构建树不会让任何门禁变红
+
+[尝试] 760 审计「构建产物新鲜度」，此前多轮把 `build/wsl-release-native freshness` 标为未验证。
+
+[错误] 该目录的对象文件停在 11-30 03:38，而源码更新到 12-01 12:57——旧 20 小时。但 `check-doc-snippets.sh` 拿它跑完整门禁仍 `rc=0 PASS`，两份归档（新鲜 vs 过期）判决完全一致（11 编译 / 9 运行）。符号也完整（473/473）。**结论：这条「未验证」项的真实风险远低于账面**——不是「可能全绿是假的」，而是「全绿是真的，只是验证的是旧库与旧库行为一致的子集」。
+
+[下一步] 审计「构建新鲜度」要先分清两件事：①产物是否与源码同步；②不同步是否改变判定。本轮分别测了两者（前者 STALE、后者判决相同）。判据：不要看到 mtime 陈旧就假设结论失效，必须做**对照实验**（同一组用例分别对新鲜/过期产物跑一遍）才能判定影响。
+
+## [D-warning-invisible-to-tail] 只看输出尾部会看不到前置警告
+
+[尝试] 给 `check-doc-snippets.sh` 加了过期库警告，验证时用 `out=$(cmd 2>&1); echo "$out" | tail -6`。
+
+[错误] 警告打在脚本很靠前的位置，`tail -6` 只剩末尾的 COMPILE 行，我一度判定「守卫没生效」。改用 `grep -c 'warning:'` 得到 3，确认存在。这是「只看尾部」同型错误的又一次（前有 `cmd | tail; echo rc=$?` 取错退出码）。
+
+[下一步] 验证「某输出是否存在」必须用 `grep -c`/`grep -q` 精确探测，禁止用 `tail`/`head` 抽样代替。判据：只要问题是「有没有」，就不能用只保留部分输出的命令。
+
+
+## [D-cmakecache-is-not-a-build-timestamp] CMakeCache.txt 不代表构建新鲜度
+
+[尝试] 给 `perf-floor-gate.sh` 加陈旧检测，判据用 `find src include -newer "$BUILD/CMakeCache.txt"`——直觉上「缓存比源码旧就说明该重配」。
+
+[错误] 新鲜的 `build/` 树也报了 3 条警告。实测：`build/CMakeCache.txt` = **11-22 06:26**（只在 cmake configure 时改写），`build/libaead.a` = **12-01 12:59**，源码 = **12-01 12:57**。缓存比产物老 9 天，任何「缓存 vs 源码」的比较都会误报。
+
+[下一步] 判断构建树是否陈旧，基准必须取**产物**（`.o`/`.obj`/静态库）的最新 mtime，不能取配置文件。判据：`CMakeCache.txt`、`build.ninja`、`compile_commands.json` 都是 configure 的产物，它们的 mtime 反映「上次配置时间」，不反映「上次编译时间」。
+
+## [D-backup-without-hash-check] 备份前不比对已有备份，制造重复条目
+
+[尝试] 761 改 `perf-floor-gate.sh` 前按惯例备份为 `perf-floor-gate.sh.20261201-223000.pre-w761`。
+
+[错误] sp292 报 `duplicates=1 MANIFEST=DIRTY`：新备份与 `perf-floor-gate.sh.20261123-134334.floor2-w587` **sha256 完全相同**（`a52d4f12…`，59898 字节）——该文件自 11-23 起一个字节都没变。白占一份备份，还让 MANIFEST 变脏。
+
+[下一步] 备份前先 `sha256sum` 目标文件，并在备份目录里查同名文件的历史 sha256；命中则跳过备份（内容相同，旧备份已足够）。判据：备份的价值在「能回滚到某个内容」，不在「有 N 个文件名」，内容相同的第二份是噪声。
+
+
+## [D-line-oriented-grep-misses-wrapped-decls] 行导向的正则漏掉跨行声明
+
+[尝试] `check-missing.sh` 要列出「头文件里声明了但库里没定义」的函数，用 `grep -oE 'AEAD_API[^(]*\b(aead_[a-z0-9_]+)\('` 逐文件提取声明名。
+
+[错误] 该正则按行匹配，跨行书写（`AEAD_API aead_status` 换行后才是 `name(`）的声明一条也提取不到。夹具实测：文件中同时放单行与跨行声明，原正则只返回单行那个。对审计工具而言，**少报比多报危险**——它会把「声明了但没实现」的缺陷藏起来。
+
+[下一步] 解析 C 声明必须先归一化换行（`re.sub(r'\n\s*', ' ', text)` 并处理 `\<newline>` 续行）再做匹配，不能逐行 grep。判据：任何「从源码里抽取结构」的正则，先问「如果它跨行写还会匹配吗」。
+
+## [D-invented-symbol-in-test-fixture] 在测试夹具里凭印象编造符号名
+
+[尝试] 给 `check-missing.sh` 做变异测试的对照组 M3：放一个**真实存在**的符号，断言脚本应当 PASS。
+
+[错误] 我写了 `aead_aes256_gcm_encrypt`，运行得到 FAIL，我一度以为对照组设计失败。`nm -g --defined-only build/libaead.a | grep gcm` 显示真实名字是 `aead_gcm_any_aad` / `aead_gcm_any_clear` / …，**`aead_aes256_gcm_encrypt` 从来不存在**，是我编的。改用实测存在的 `aead_any_stream_aad` 后 PASS。
+
+[下一步] 夹具里出现的任何符号名都必须先用 `nm`/`grep` 核实存在性再写入——这是 755「五个变量名全不存在」的同一类错误（凭印象造标识符）。判据：写进测试的标识符，必须能指到它的定义处。
+
+## [D-fixed-tmp-path-in-audit-tool] 审计脚本写死 /tmp 共用文件名
+
+[尝试] 阅读 `check-missing.sh` 原始实现，它把中间结果写到 `/tmp/defined.txt` 和 `/tmp/missing.txt`。
+
+[错误] 同一台机器上并发跑两个实例（或不同仓库各跑一次）会互相覆盖中间结果，输出可能混入另一个仓库的符号集，而脚本仍报 `missing count: N`。这种污染是静默的，退出码不会变红。
+
+[下一步] 脚本内所有临时文件都走 `mktemp -d` + `trap 'rm -rf "$TMP"' EXIT`。判据：固定路径的中间文件 = 并发不安全 + 可残留；凡是「先写临时文件再比较」的脚本都要检查这一点。
+
+
+## [D-fixture-needs-the-full-runtime-tree] 夹具必须镜像运行期依赖的全部目录
+
+[尝试] 763 验证 `check-doc-gates.sh` 的退出码传播。夹具复制了 `scripts/`、`docs/`、`include/`、`src/`、`tests/`、`bench/`，然后跑基线，期望 `RESULT: PASS`。
+
+[错误] 基线返回 `RESULT: FAIL -- at least one gate failed`。原因：漏了 `build/`。`check-doc-commands.py` 需要 `build/wsl-release-native/build.ninja` 解析 `--target`，`check-doc-snippets.sh` 需要 `build/wsl-release-native/libaead.a` 链接文档示例。两者在夹具里找不到输入，于是失败——与被测的运行器毫无关系。我一度准备把它读成「运行器有缺陷」。
+
+[下一步] 夹具必须镜像**被调用链读取的所有路径**，不只是「看起来相关的源码目录」。611/757/759/763 已四次同型（空 `scripts/`、缺 `build/`、漏共享模块、缺 `build` 镜像）。判据：夹具基线必须先跑到全绿，跑不绿就先查夹具缺什么，禁止把基线红当成被测缺陷证据。
+
+
+## [D-fail-message-without-counter] 失败消息必须伴随失败计数
+
+[尝试] 764 审计 `aead-mutation.sh` 的退出码语义。这份脚本有好几类失败输出：`MUTATION-SETUP-FAILED`、`NOT DETECTED`、`STILL RED`、`no mutations ran`。
+
+[错误] 没有发现缺陷——但值得记录的是**检查方法**：只看「脚本有没有打印 FAIL 字样」是不够的，因为打印了 FAIL 却不增加计数器、最终仍 `exit 0` 的脚本比比皆是。正确的判据是「每条失败消息之后必须有 `fails=$((fails + 1))` 或 `exit 1`」。
+
+[下一步] 审计任何带聚合计数的脚本，都要做这项静态检查：把失败消息行与其后的计数器自增行配对。本轮实现（`w764_mutation_audit.sh`）用「失败消息后 8 行窗口内找 `fails++`」的方式扫描，0 处缺失。判据：`echo FAIL` 不等于失败；只有计数器/退出码才算。
+
+## [D-mutation-must-prove-it-changed-something] 变异守卫必须证明「确实改了东西」
+
+[尝试] 阅读 `aead-mutation.sh` 的 `mutate()`，看它如何防止「改坏实现」这一步本身失效。
+
+[错误] 这里没有缺陷，反而是一个值得推广的正确做法：内嵌的 Python 守卫在写回前检查 `if out == s: exit 2`——变异表达式没有实际改变文件时立刻判 `MUTATION-SETUP-FAILED`。没有这道守卫，一个写歪的 `replace()` 会让「变异后的实现」与原文相同，测试当然仍然通过，于是被误报成「红证缺失」（其实什么都没测）。
+
+[下一步] 任何自动化变异工具都必须在写回前验证内容已改变。判据：变异的成功标准是「diff 非空」，不是「命令返回 0」。同一脚本里还有一条注释明确说某处「改成 `blocks - 1` 是语义等价的，任何正确测试都无法区分，所以不那样变异」——对假变异的自觉是这类工具可信的前提。
+
+
+## [D-modified-file-is-not-mutation-residue] 「文件被改」不等于「变异没恢复」
+
+[尝试] 765 实跑完两套变异脚本后，用 `git status --porcelain src/` 检查恢复情况，看到 44 个改动文件、其中 `src/aead/aead_gcm.c` 正是 `gcm-sm4-fused-guard` 变异的编辑对象，准备判定「恢复失败」。
+
+[错误] 打开 `git diff` 后，该文件的改动是 **256→512 的注释与常量修正**（`const size_t fused_group = 512u;` 及其说明），与变异模式（删掉 `!is_sm4` 守卫）完全无关。这是工作树里既有的未提交内容。真正的判据是：变异特征串在 diff 中出现次数为 0、变异锚点在文件中仍然唯一。
+
+[下一步] 审计「临时修改是否已回滚」必须比对**具体改动的特征**，不能只看 `git status` 是否显示 modified。判据：对每个变异，列出它引入/删除的确切字符串，检查这些字符串在最终文件里是否处于原始状态；文件整体是否 dirty 是无关信号（工作树本来就可能有其他未提交改动）。
+
+
+## [D-cleaning-by-age-deleted-live-tools] 按时间清理删掉了仍在使用的验证器
+
+[尝试] 766 用户要求清理本地垃圾。方案是「`.opencode/tmp` 里 3 天前的中间档删除」，用一个 KEEPLIST 保护当前每轮在用的 10 个脚本，其余按 mtime 一律删除（11613 个文件 / 411 MB）。
+
+[错误] 清理后跑 `w699_gates.sh`，**sp302 报 `can't open file '.opencode/tmp/sp302/mem_hash_anchor.py'`**——我把它当成「3 天前的中间档」删了，实际它是**长期验证器**。连带 `sp287_check.py`（sp302 的依赖）也丢了。我的 KEEPLIST 只列了 10 个 `w7xx_*.sh|py`，完全没覆盖 `sp292/`、`sp302/`、`sp287/` 这类按 SP 编号组织的目录。
+
+[下一步] `.opencode/tmp` 里同时存在**一次性中间档**和**长期工具**，按 mtime 清理必须先建立「长期工具清单」而不是「一次性清单」。判据：清理的保留规则应当基于「被哪些脚本引用」（反向依赖查询），而不是基于文件名白名单——本轮只要先 `grep -rl 'sp302\|sp287' .opencode/tmp/*.sh` 就能发现它们是活依赖。**恢复方法**：`backups/` 里有 `sp287_check.py.*.post-sp319` 与 `mem_hash_anchor.py.*.post-sp320`，恢复后 sp302 立即 GREEN。
+
+## [D-cleanup-must-verify-after] 破坏性操作后必须立即跑全套验证
+
+[尝试] 766 清理完先跑了 20 doc gates 与 ctest，两者都 PASS，我几乎据此宣布完成。
+
+[错误] 那两项**不覆盖** sp292/sp302 校验器——它们在 `w699_gates.sh` 里。直到单独跑 `w699_gates.sh` 才暴露 sp302 文件缺失。如果只跑前两项就收工，会留下一个「看起来干净、实际被破坏」的工作树。
+
+[下一步] 删除类操作的验证必须覆盖**所有依赖本地产物的检查**，尤其是：①引用 `.opencode/tmp` 的验证器（`w699_gates.sh`）；②引用 `build/` 的构建/门禁（`w738_build.sh`、`w740_final.sh`）。判据：清理名单涉及哪个目录，就要跑所有读该目录的检查，不能只跑「最常跑的那两项」。
+
+
+## [D-prefix-match-makes-everything-look-referenced] 前缀匹配让所有树都显示"被引用"
+
+[尝试] 767 给 45 棵构建树分类（ACTIVE / DOC-only / UNREFERENCED），用 `grep -F "build/$base"` 统计引用数。
+
+[错误] **每一棵树都显示 ACTIVE**。原因：`build/wsl-release-native` 是 `build/wsl-release-native-clang`、`build/wsl-release-native-shipped` 的前缀，`grep -F` 把它们全都算上；同理 `build/wsl-gcc` 前缀匹配 `build/wsl-gcc-xxx`。前缀匹配对「目录名」这种有层级语义的字符串完全不适用。
+
+[下一步] 路径类字符串必须用**边界正则**：`build/${base}([^A-Za-z0-9_.-]|$)`。改后真实分布才显现（有多棵树的引用数从 19 降到 1~3）。判据：凡是用 `grep -F`/`grep -q` 匹配「目录名或变量名」的场合，先问「它会不会是别名的前缀」。
+
+## [D-32bit-only-compile-errors] 32 位平台的测试编译错误在 64 位上永远看不见
+
+[尝试] 767 重建 `build/arm32-check` 与 `build/i686-check`，两者都 `build FAILED rc=2`。
+
+[错误] 4 个错误，全是 32 位特有：①`test_aead_any.c` 传 `0x100000000ull` 给接受 `size_t` 的参数，32 位 `size_t` 下转换即溢出（`-Werror=overflow`）；②`test_aead_ccp.c` 与 `test_aead_gcm.c` 把 `aead_*_stream s;` 声明在 `#if SIZE_MAX > 0xFFFFFFFFu` 块**外面**，32 位下该块被编译掉，变量未使用（`-Werror=unused-variable`）。这两类在 64 位构建里恒为绿。
+
+[下一步] 跨位宽代码的守卫必须同时覆盖**断言**与**变量声明**——只守卫语句、不守卫声明，就会在窄位宽上留下 unused 变量。判据：写了 `#if SIZE_MAX > ...` 之后，检查该块内是否用到了块外声明的变量；有则把声明一并移入。已验证的修法：声明移入守卫内 + `#if` 包裹超范围断言，变异测试 M1/M2 分别产生 2 个与 1 个错误。
+
+## [D-stale-cache-blamed-on-toolchain] 陈旧缓存被误判为工具链环境限制
+
+[尝试] 767 重建 `build/riscv64-check` 失败，报 `unrecognized opcode 'aes64esm'`, extension `zkne` required。当时检查发现 `build/sp4-riscv64` 的 `CMAKE_C_FLAGS=-march=rv64imafdc_zkn_zknd` 而 `riscv64-check` 为空，于是判定「工具链缺扩展，环境限制，非代码缺陷」。
+
+[错误] 769 直接对已有缓存跑 `cmake --build` 仍失败，但 `rm -rf build/riscv64-check` 后重建**立即成功**，flags 正确继承为 `-march=rv64imafdc_zkn_zknd`。真因是 **CMake 的 `CMAKE_C_FLAGS_INIT` 只在缓存首次生成时生效**：`cmake/toolchain-riscv64-linux-gnu.cmake` 后来才加上 `set(CMAKE_C_FLAGS_INIT ...)`，而该树的 `CMakeCache.txt` 是加之前生成的。
+
+[下一步] 判据：toolchain 文件里有 `CMAKE_C_FLAGS_INIT`/`CMAKE_CXX_FLAGS_INIT` 但树缓存的 `CMAKE_C_FLAGS` 为空 → **陈旧缓存**，不是环境缺陷。`rm -rf <tree>` 后重建即可，不要先归因到工具链。同类：`rebuild-known-trees.sh` 不清理缓存，任何 toolchain 的 INIT 变更都不会传播到既有树。
+
+## [D-two-branch-semantics-drift] 同一函数两个分支对同一输入给出不同错误码
+
+[尝试] 769 重建 `riscv64-check` 后 `soft_core` 测试失败：`test_core_utils.c:994` 期望 `AEAD_ERR_NOT_SUPPORTED`(-6)，实得 `0xfffffff9`(-7 `BACKEND_UNAVAILABLE`)。同型在 `sp4-ppc64le` 也出现。但 `sp4-riscv64`（旧产物）一直绿。
+
+[错误] `src/core/aead_core.c` 的 `aead_backend_selftest()` 里，SP4 分支（RISC-V/PPC64LE/S390X/MIPS64/LOONGARCH 五个 id 共用一个 case 块）先查 `aead_backend_available()`，而 `default` 分支（同轮刚加的 19 行）先查 `aead_backend_compiled()`。一次构建只定义一个 `AEAD_ARCH_*`，其余 4 个 SP4 id 是「未编译」，`available()` 对它们返回 false → 得到 `UNAVAILABLE`；测试按 `compiled()` 判据期望 `NOT_SUPPORTED`。
+
+[下一步] 修复：SP4 分支与 `default` 分支采用同一顺序（`compiled` → `NOT_SUPPORTED`，再 `available` → `UNAVAILABLE`）。**教训**：给一个分支修语义时，必须检查同一 `switch` 里是否有并列分支处理同一类输入；`default` 与「列举多个 id 的非 default 分支」尤其容易漂移。判据：把每个分支当作同一函数的部分定义，任何一对 (分支, 输入) 都应给出同一错误码。
+**为何长期没暴露**：旧构建产物（缺陷引入前编译）一直绿，只有用最新源码新建的树才红。旧的「重建后跑测试」流程因构建失败跳过了测试，掩盖了缺陷。
+
+## [D-find-exec-plus-wrong] find -exec + 对多文件产生错误结果
+
+[尝试] 769 用 `find "$tree" -name CTestTestfile.cmake -exec grep -hoE 'add_test\([A-Za-z0-9_]+' {} + | ...` 统计注册测试数。
+
+[错误] 对 `w534-*` 三棵树返回 `registered=0`，而 `ctest -N` 明确报 73 个测试。同一命令对 `build-deliver-aarch64` 却正常。`-exec ... +` 把多个文件合并成一次调用，`grep -h` 的输出行为与被测文件数、大小相关，结果不稳定。
+
+[下一步] 统计 CMake 生成的 CTest 注册表时，直接 `cd <tree> && ctest -N` 让 CTest 自己报数，不要用文本扫描复现。文本扫描只在 `ctest` 不可用时作为兜底，且必须校验「注册数 > 0」否则报错而非静默返回 0。
+
+## [D-ctest-r-rewrites-log] ctest 任何调用都会重写 LastTest.log
+
+[尝试] 769 在 `w534-seedonly-aarch64` 跑 `ctest -R '^aead_gcm|...'` 三个测试做可行性试点。
+
+[错误] 该树原本 80 条记录的 `LastTest.log` 被缩成 6 条，一度以为制造了覆盖回归。门禁 `check-tree-coverage.sh` 第 551 轮已记录「ctest REWRITES LastTest.log on every invocation -- including `ctest -N`」，但我没把这条记忆用在操作上。
+
+[下一步] 判据：`LastTest.log` 是**最后一次调用**的快照，`CTestCostData.txt` 才是**累计**见证。单跑子集前先备份 Log，或干脆接受它的快照语义（门禁判据是 `log ∪ CostData`，CostData 累计，所以跑子集反而能补齐见证）。禁止在需要「完整运行证据」的场景下只跑子集。
+
+## [D-gate-never-compared-witness-to-binaries] 门禁只看「有没有见证」，不看「见证是否对应当前二进制」
+
+[尝试] 769 把 `check-tree-coverage` 的 GAP 从 10 清零并报完成。770 逐树比较 `libaead.a` 与 `LastTest.log` 的 mtime，发现 **25/27 棵树 STALE**：产物重建于 12-03，测试见证仍停在 11-24。
+
+[错误] `scripts/check-tree-coverage.sh:765-783` 只检查「`libaead.a` 是否比源码旧」。重建会让 lib 变新，该条件从此恒假，门禁再不追问「跑过的新二进制吗」。受控实验证明判据是**缺失**而非宽松：`wsl-o0-constant-time` 产物比见证新 8 天仍报 `OK`；把 lib 推到未来（差距 9 天），**仍报 `OK`**。
+
+[下一步] 已在源码新鲜度检查后追加「见证新鲜度」：取 `LastTest.log` 与 `CTestCostData.txt` 较晚者为 `wit`，`tests/` 下最新可执行文件为 `newest_bin`，`wit < newest_bin` 即 GAP。变异（`w770_mut.sh`）`23 gaps → 0（禁用）→ 22（恢复）`，判据是活代码。判据：凡「重建后仍报 OK」的门禁，都必须检查它是否比较了产物与见证的时序，而不是只看见证存在。
+
+## [D-i686-ran-under-qemu-unnecessarily] 同架构宿主仍套模拟器，把 326 秒的正确运行拖成超时
+
+[尝试] 770 重跑 `build/i686-check`，`pubkey` 报 `***Timeout 1200.02 sec`，停在 `pubkey_dsa_sign_verify`。
+
+[错误] `cmake/toolchain-i686-linux-gnu.cmake` 末尾**硬编码** `CMAKE_CROSSCOMPILING_EMULATOR="qemu-i386"`。本机是 x86-64 且 `/lib/ld-linux.so.2` 在位，32 位 ELF **可原生运行**。同一个 `test_pubkey`：原生 **326 s / rc=0 / 31-31 全通过**，qemu 下超 1200 s。约 4 倍差距，且超时掩盖了真实结果（看起来像缺陷，实际测试是好的）。
+
+[下一步] toolchain 内加运行时探测（写真实 `int main(void){return 0;}`、编译、执行），成功则不设 emulator 让 `tests/CMakeLists.txt:68` 的非交叉分支接管，失败回退 `qemu-i386`。变异（`w770_mut2.sh`）验证回退路径是活代码。判据：**跨架构 toolchain 的 emulator 不能硬编码**，必须先问「宿主能否原生运行该目标 ABI」。唯一例外是 ABI 与宿主相同的情形（x86-64 宿主上的 i686），其余异架构（aarch64/arm32/loongarch/mips64/ppc64le/riscv64/s390x）仍然必须模拟。
+
+## [D-probe-with-empty-stdin] 探测程序用空 stdin 编译，链接失败被当成「宿主不支持」
+
+[尝试] 770 首版 i686 原生探测：`execute_process(COMMAND gcc -march=i686 -m32 -x c -o probe - INPUT_FILE /dev/null)`。
+
+[错误] 编译出的目标没有 `main()`，`ld` 报 `undefined reference to 'main'`，`_i686_cc_rc` 非零 → `AEAD_I686_NATIVE=FALSE`，修复完全不生效。而手工用真实 `main()` 编译运行 `rc=0`，证明宿主完全支持。
+
+[下一步] 探测程序必须自己写源文件（`file(WRITE ... "int main(void){return 0;}\n")`），不能用空 stdin。判据：任何「编译+运行探测」都必须给被探测程序一个完整的、能成功链接的最小实现；把编译失败等同于能力缺失会得到系统性假阴性。
+
+## [D-buildcache-keeps-emulator] CMAKE_CROSSCOMPILING_EMULATOR 是 CACHE，改 toolchain 不生效
+
+[尝试] 770 改完 `toolchain-i686-linux-gnu.cmake` 后直接 `rebuild-known-trees.sh --only build/i686-check`，探测仍报 `AEAD_I686_NATIVE=FALSE`，且 `CMAKE_CROSSCOMPILING_EMULATOR:STRING=qemu-i386` 还在缓存里。
+
+[错误] `set(... CACHE STRING ...)` 只在缓存无该键时写入；已存在的值不会被新版 toolchain 覆盖。`rebuild-known-trees.sh` 本身不清理缓存（769 已记录 `CMAKE_C_FLAGS_INIT` 同源问题）。
+
+[下一步] 改任何 `CACHE` 变量后必须 `rm -rf <tree>` 再重建。判据：toolchain 里 `set(... CACHE ...)` 的参数变更，与 `*_FLAGS_INIT` 一样，都只对**新缓存**生效。

@@ -5,8 +5,8 @@
  * library with -march=armv8.2-a+sve2 but is a KNOWN_DEAD entry: the digest
  * dispatcher never selects it for SHA-256 because the SHA-CE kernel
  * (aead_sha256_ce_blocks) is the wired acceleration and is faster (SP90;
- * see the KNOWN_DEAD table in scripts/isa-dead-kernel.py and
- * build/DELIVERY.md gap #3).  A kernel that is compiled into the shipped
+ * see the delivery-gap triage in docs/reports/DELIVERY-GAP-AUDIT.md).
+ * A kernel that is compiled into the shipped
  * object yet never executed is exactly the "compiled but never selected"
  * blind spot: a wrong SVE message schedule or a wrong rotate constant would
  * sit in libaead.a with no test able to see it.
