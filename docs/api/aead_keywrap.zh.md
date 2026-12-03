@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 AES Key Wrap（RFC 3394）与 AES Key Wrap with Padding（RFC 5649）。密钥加密密钥
 （KEK）可为 16、24 或 32 字节；内部使用 AES-ECB 完成包装。

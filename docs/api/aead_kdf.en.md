@@ -4,7 +4,7 @@ English | [简体中文](aead_kdf.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 SHA-256 is included because HKDF-SHA256 cannot exist without it, and because
 every AEAD consumer that derives keys needs at least one digest. Exposing it is

@@ -4,7 +4,7 @@ English | [简体中文](aead_aes.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 The key schedule lives in `aead_key` (`aead_common.h`), so one
 `aead_key_init()` serves every AES mode and every AES-based AEAD. The functions

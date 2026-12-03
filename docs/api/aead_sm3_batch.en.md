@@ -4,7 +4,7 @@ English | [简体中文](aead_sm3_batch.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 This header is **additive**: it does not change any of the frozen 1.x headers.
 It hashes **n independent messages together**, one SIMD lane per message, which

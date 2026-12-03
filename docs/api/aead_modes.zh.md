@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 覆盖 AES-128/192/256 与 SM4 的：ECB、CBC、CFB128、OFB、CTR、XTS，外加
 CMAC、GHASH 与 POLYVAL。
@@ -253,7 +253,7 @@ aead_status aead_xts_init(aead_xts_ctx *ctx,
 
 | 项目 | 说明 |
 | --- | --- |
-| 参数 | `key1`、`key2` — 两个独立的、同一 128 位密码的已初始化 `aead_key`。相同的调度是 `AEAD_ERR_INVALID_ARG`（常数时间比较）；用同一个密钥做两半会使 XTS 崩溃（IEEE 1619 5.3.5）；`dir` — 方向；`unit_idx` — 128 位数据单元号的**低 64 位**。**这就是 tweak**：它被小端编码进 16 字节 tweak 值。没有不透明 tweak 参数，这是设计；`unit_idx_high` — 数据单元号的**高 64 位**，几乎总是 0；`unit_len` — 本数据单元总长度。必须 ≥ 16 且 ≤ `AEAD_XTS_MAX_BYTES`。**必须事先给出**，因为密文窃取会改变最后两个块；`flags` — 必须是 `AEAD_FLAG_NONE` |
+| 参数 | `key1`、`key2` — 两个独立的、同一 128 位密码的已初始化 `aead_key`。相同的调度是 `AEAD_ERR_INVALID_ARG`（常数时间比较）；用同一个密钥做两半会使 XTS 崩溃（IEEE 1619 5.3.5）；`dir` — 方向；`unit_idx` — 128 位数据单元号的**低 64 位**。**该值即 tweak 输入**：它被小端编码进 16 字节 tweak 值。无独立的 tweak 参数，tweak 由 unit_idx 唯一确定；`unit_idx_high` — 数据单元号的**高 64 位**，几乎总是 0；`unit_len` — 本数据单元总长度。必须 ≥ 16 且 ≤ `AEAD_XTS_MAX_BYTES`。**必须事先给出**，因为密文窃取会改变最后两个块；`flags` — 必须是 `AEAD_FLAG_NONE` |
 | 返回 | `AEAD_OK` |
 | 错误码 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_DATA_UNIT_LEN`、`AEAD_ERR_INVALID_ARG`、`AEAD_ERR_STATE`、`AEAD_ERR_NOT_SUPPORTED`、`AEAD_ERR_BACKEND_UNAVAILABLE` |
 | 失败时 | 上下文被清零 |
@@ -444,7 +444,7 @@ void aead_cmac_clear(aead_cmac_ctx *ctx);
 长度 8 | 填充 8。
 
 **256 字节表是 16 项 × 16 字节**：表驱动的 soft 后端与 PCLMULQDQ 用于短输入的
-标准 4 位窗口表。它在 init 时填一次，之后永不改变，这正是 GHASH 可以按上下文
+标准 4 位窗口表。它在 init 时填一次，之后永不改变，GHASH 因此可按上下文
 重入的原因。
 
 ### `aead_ghash_init`
@@ -476,7 +476,7 @@ aead_status aead_ghash_update(aead_ghash_ctx *ctx,
 | 线程安全 | 每对象安全 |
 | 常数时间 | 是 |
 
-**这是 GCM 自己使用的入口点。** 想要"恰好这些块的 GHASH，否则报错"的调用方
+**GCM 自身使用此入口点。** 想要"恰好这些块的 GHASH，否则报错"的调用方
 必须用 `aead_ghash_update_strict()`，因为在一个原语上静默补零正是"对错误的东西
 做 GHASH"这类缺陷存活的方式。
 
@@ -541,7 +541,7 @@ aead_status aead_ghash(const uint8_t h[16],
 
 **性能说明（当前状态）**：本函数走 `aead_mac_api.c` 中的 `aead_ghash_soft()`
 路径，实测约 326 cpb。后端分派表里有 GHASH 项（AVX-512/GFNI 约 0.24 cpb），
-但本一次性入口没有使用它。**这是当前实现的缺口。**
+但本一次性入口没有使用它。**当前实现存在此缺口。**
 
 ### `aead_ghash_mul`
 

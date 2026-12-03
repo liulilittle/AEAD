@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 ML-DSA 是从 CRYSTALS-Dilithium 派生的模格签名方案。密钥生成从 32 字节种子
 确定性派生，签名提供确定性（`rnd = 0^32`）与 hedged（`rnd` 来自 CSPRNG）两种

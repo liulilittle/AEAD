@@ -4,7 +4,7 @@ English | [简体中文](aead_idea.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 IDEA (International Data Encryption Algorithm) is a 64-bit block cipher with a
 128-bit key and 8.5 rounds, designed by Lai and Massey. It appears in TLS only in

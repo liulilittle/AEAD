@@ -4,7 +4,7 @@ English | [简体中文](aead_digest.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 This header is **additive**: it does not change any of the frozen 1.x headers.
 All algorithms share one 512-byte context so a caller can select an algorithm at

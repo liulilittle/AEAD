@@ -4,7 +4,7 @@ English | [简体中文](aead_rc4.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 RC4 with a copyable streaming state. **RC4 is broken**: its keystream has
 statistical biases (most famously the Fluhrer-McGrew biases) and its use in TLS

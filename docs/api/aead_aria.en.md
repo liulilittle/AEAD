@@ -4,7 +4,7 @@ English | [简体中文](aead_aria.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 ARIA (Academy, Research Institute, Agency) is a Korean 128-bit block cipher with
 128/192/256-bit keys, standardised in RFC 5794. It appears in TLS suites

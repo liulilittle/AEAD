@@ -4,7 +4,7 @@ English | [简体中文](aead_pq_sig.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 ML-DSA is the module-lattice signature scheme derived from CRYSTALS-Dilithium. Key
 generation is deterministic from a 32-byte seed, signing is available in both the

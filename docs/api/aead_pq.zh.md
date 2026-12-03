@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 ML-KEM 只提供 KEM：Encaps() 产生 32 字节共享密钥与一个密文，Decaps() 恢复同一
 共享密钥。**把这个密钥喂给对称 AEAD 是调用方的责任**（混合组合器刻意不在范围
@@ -91,7 +91,7 @@ aead_status aead_pq_mlkem_keygen(aead_pq_kem k,
 | 常数时间 | 否 |
 
 **CSPRNG 钩子**：库不内置 RNG。`src/` 中有一个内部钩子，测试可以替换它；
-生产构建需要调用方提供系统熵源（本库默认不提供，这是设计：一个密码库不该
+生产构建需要调用方提供系统熵源（本库默认不提供：一个密码库不应
 自己猜熵从哪里来）。如果钩子未被填充，本函数返回 `AEAD_ERR_INTERNAL`。
 
 ---
@@ -156,8 +156,8 @@ aead_status aead_pq_mlkem_decaps(aead_pq_kem k,
   输出组合起来（例如 HKDF 两者）是调用方的工作，本库刻意不代劳，因为组合器
   的正确性取决于协议上下文。
 - **没有本地参考实现可对比**。正确性依据是官方 FIPS KAT
-  （`post-quantum-cryptography/KAT`）。这意味着：一个只在自洽性测试（encaps
-  然后 decaps 得到相同密钥）上通过的实现可能仍然完全错误。
+  （`post-quantum-cryptography/KAT`）。只在自洽性测试（encaps 然后 decaps 得到
+  相同密钥）上通过的实现可能仍然与任何其他实现都不互通。
 - **未做 Montgomery/Barrett 优化**。实测比优化实现慢约 2 倍。
 - **私钥必须清零**。本库不替你做（没有上下文对象可以自动清零）。用
   `aead_secure_zero()` 显式清零。

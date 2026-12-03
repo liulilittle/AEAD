@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 IDEA（International Data Encryption Algorithm）是 Lai 与 Massey 设计的 64 位
 分组密码，128 位密钥、8.5 轮。在 TLS 中仅出现在已过时的 `0x0007`

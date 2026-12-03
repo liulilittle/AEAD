@@ -4,7 +4,7 @@ English | [简体中文](aead_sm4.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 SM4 is a 128-bit block cipher with a 128-bit key and 32 rounds. The schedule
 lives in `aead_key`, so one `aead_key_init()` serves every SM4 mode and both SM4

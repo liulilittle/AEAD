@@ -4,7 +4,7 @@ English | [简体中文](aead_camellia.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Camellia with 128/192/256-bit keys, 16-byte blocks. Designed by NTT and Mitsubishi
 and standardised in RFC 3713; it appears in TLS suites `0x0041/0x0042/0x0084/

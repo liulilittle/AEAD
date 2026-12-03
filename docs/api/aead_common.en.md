@@ -4,7 +4,7 @@ English | [简体中文](aead_common.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 This header defines the **contractual foundation** of the library: status codes,
 flags, identity enums, the key context (`aead_key`), byte spans (`aead_buf`),

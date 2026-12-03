@@ -4,7 +4,7 @@ English | [简体中文](aead_seed.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 SEED is a Korean 128-bit block cipher with a 128-bit key and 16 rounds,
 standardised in RFC 4269. It appears in TLS suites `0x0096`/`0x0097` (SEED-CBC)

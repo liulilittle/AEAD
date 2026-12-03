@@ -4,7 +4,7 @@ English | [简体中文](aead_modes.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Covers, for AES-128/192/256 and SM4: ECB, CBC, CFB128, OFB, CTR, XTS, plus
 CMAC, GHASH and POLYVAL.

@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 单 DES 与两种 3DES 变体，各自独立密钥上下文。这些算法已**过时**，仅为遗留互操作
 与 KAT 合规而提供。新协议禁止使用（RFC 8996 在 TLS 中退役 DES/3DES；NIST
@@ -85,8 +85,8 @@ aead_status aead_des_ede3_decrypt_block(const aead_des_ede3_key *ctx, const uint
 ### 常数时间警告
 
 **便携 DES 路径使用 S 盒查表，不是常数时间。** 表索引依赖秘密中间状态。x86-64 与
-AArch64 均无 DES 硬件后端。禁止在攻击者可观测缓存时序的场景使用 DES；正确答案是
-根本不用 DES。
+AArch64 均无 DES 硬件后端。禁止在攻击者可观测缓存时序的场景使用 DES；DES 的 56 位
+密钥空间不足以抵抗穷举。
 
 ---
 

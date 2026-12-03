@@ -4,7 +4,7 @@ English | [简体中文](aead_ecc.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Four curves and three operations: key generation, ECDH, and ECDSA. X25519/X448
 are Montgomery curves supporting only Diffie-Hellman; P-256/P-384 are Weierstrass

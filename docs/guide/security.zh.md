@@ -122,7 +122,7 @@ aead_key_clear(&key);                   /* C 的密钥上下文 */
 void aead_secure_zero(void *ptr, size_t len);
 ```
 
-使用 **volatile 存储**，优化器无法消除。这就是为什么不能直接用 `memset`：
+使用 **volatile 存储**，优化器无法消除。原因在于不能直接用 `memset`：
 一个后续不再读取的缓冲区，`memset` 会被优化器删除。
 
 `NULL` + `0` 是空操作。
@@ -252,7 +252,7 @@ assert(memcmp(tag1, tag2, 16) == 0);
 **影响**：观察者能看出"这两条消息相同"。**不影响**：真实性（伪造仍然需要
 密钥）。
 
-**这就是为什么当 nonce 唯一性无法保证时，SIV 是推荐构造。**
+**原因在于当 nonce 唯一性无法保证时，SIV 是推荐构造。**
 
 ---
 

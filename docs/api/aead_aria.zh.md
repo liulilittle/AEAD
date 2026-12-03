@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 ARIA（Academy, Research Institute, Agency）是韩国 128 位分组密码，支持
 128/192/256 位密钥，RFC 5794 标准化。出现在 TLS 套件 `0xC03C`-`0xC03F`（CBC）

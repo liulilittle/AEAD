@@ -4,7 +4,7 @@ English | [简体中文](aead_aead.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Constructions: AES-GCM (SP 800-38D), AES-CCM (SP 800-38C), AES-EAX, AES-OCB
 (RFC 7253), AES-SIV (RFC 5297), AES-GCM-SIV (RFC 8452), SM4-GCM, SM4-CCM,

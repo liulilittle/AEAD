@@ -4,7 +4,7 @@ English | [简体中文](aead_tls_handshake.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 `aead_tls_handshake.h` is the L2 layer of the Boost.Asio integration
 (`docs/superpowers/specs/2026-10-24-tls-async-design.md` §3.1). It is **pure

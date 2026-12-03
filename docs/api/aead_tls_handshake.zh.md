@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 `aead_tls_handshake.h` 是 Boost.Asio 集成的 L2 层
 (`docs/superpowers/specs/2026-10-24-tls-async-design.md` §3.1)。它是**纯内存、

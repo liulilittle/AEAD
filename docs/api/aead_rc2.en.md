@@ -4,7 +4,7 @@ English | [简体中文](aead_rc2.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 RC2 is a variable-key-length 64-bit block cipher by Ron Rivest, specified in
 RFC 2268. Its distinguishing feature is a separate **effective key length**: the

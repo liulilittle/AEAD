@@ -4,7 +4,7 @@ English | [简体中文](aead_des.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Single DES and both 3DES variants, with separate key contexts. These ciphers are
 **obsolete** and are provided for legacy interoperability and KAT compliance

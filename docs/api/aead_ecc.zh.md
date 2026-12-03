@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 四条曲线、三种操作：密钥生成、ECDH、ECDSA。X25519/X448 是 Montgomery 曲线，只支持
 Diffie-Hellman；P-256/P-384 是 Weierstrass 曲线，同时支持 ECDH 与 ECDSA。

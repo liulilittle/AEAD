@@ -118,7 +118,7 @@ int main()
 CBC、CTR、XTS、CMAC 都可以用同一个 `key`。不需要为每个模式重新展开。
 
 原因：密钥调度在 `aead_key` 里，而 `aead_key` 在 init 时**立即**计算了每个模式
-需要的常数（GCM 的 H、OCB 的 L_*、CMAC 的 K1/K2）。这就是为什么
+需要的常数（GCM 的 H、OCB 的 L_*、CMAC 的 K1/K2）。原因在于
 `const aead_key *` 真正不可变，可以跨线程共享。
 
 ### 2. SIV 与 ChaCha20-Poly1305 需要不同的密钥类型
@@ -159,7 +159,7 @@ if (st == AEAD_ERR_AUTH_FAILED) {
 清零的是 `out_cap` 而不是 `in_len`，因为同一缓冲区里可能有上一次操作残留的
 明文，观察者可能恢复它。
 
-**其他错误不清零**，因为所有验证都在第一次写入之前完成，`out` 根本没被碰过。
+**其他错误不清零**，因为所有验证都在第一次写入之前完成，`out` 未被写入。
 
 ### 5. 认证失败就是 `AEAD_ERR_AUTH_FAILED`，不要细分
 

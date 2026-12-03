@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 构造：AES-GCM（SP 800-38D）、AES-CCM（SP 800-38C）、AES-EAX、AES-OCB
 （RFC 7253）、AES-SIV（RFC 5297）、AES-GCM-SIV（RFC 8452）、SM4-GCM、
@@ -13,7 +13,7 @@ SM4-CCM、ChaCha20-Poly1305 与 XChaCha20-Poly1305（RFC 8439）。
 ### 三层结构
 
 1. **`aead_seal()` / `aead_open()`** 加参数结构：一个签名覆盖每个模式，包括
-   两密钥 SIV 构造。这是通用代码和运行时选择 AEAD 的协议引擎的入口。
+   两密钥 SIV 构造。通用代码与在运行时选择 AEAD 的协议实现调用这两个入口。
 2. **`aead_<alg>_seal()` / `aead_<alg>_open()`**：统一的 11 参数形状，所以
    一个函数指针 typedef 描述整个家族，参数转置在多数情况下是编译错误。
 3. **每模式流式上下文**，因为 4 GiB 消息无法装进一个缓冲区。每个模式有自己的
@@ -63,7 +63,7 @@ GCM 集合**恰好**是 SP 800-38D 第 5.2.1.2 节的定义。接受 4..16 会�
 - **一次性解密返回 `AEAD_ERR_AUTH_FAILED`**：调用方的**整个** `out[0 ..
   out_cap)` 范围在返回前被清零（除非 `AEAD_FLAG_VERIFY_ONLY`，此时没有写入
   任何东西）。清零 `out_cap` 而不是 `in_len`，也清除了同一缓冲区中上一次操作
-  残留的明文，否则观察者可能恢复它。
+  残留的明文，否则观察者可能从残留字节恢复明文。
 - **任何其他错误**：`out` 不被触碰，一个字节都不写，因为所有参数与上限验证都
   发生在第一次写入之前。
 - **流式解密无法清零已经输出的内容。** 它的 final 调用是权威的；调用方必须在
@@ -74,7 +74,7 @@ GCM 集合**恰好**是 SP 800-38D 第 5.2.1.2 节的定义。接受 4..16 会�
 
 - 每个一次性函数都支持 `out == in`（不变式 I4）。
 - 部分重叠是 `AEAD_ERR_OVERLAP`，在第一次写入之前检测。
-- AAD 可以与 `in` 重叠（两者都只读），但**不得**与 `out` 或 `tag` 重叠；这一
+- AAD 可以与 `in` 重叠（两者都只读），**不得**与 `out` 或 `tag` 重叠；这一
   点被检查。
 - `tag` 在解密时必须指向至少 `tag_len` 个可读字节，在加密时至少 `tag_len` 个
   可写字节，且不得与 `out` 重叠。
@@ -191,7 +191,7 @@ aead_status aead_seal(const aead_aead_params *params);
 
 **多 AD 分量的限制**：非 SIV 模式在拼接多分量 AD 时使用一个 1024 字节的栈缓冲
 （`AEAD_AD_FLAT_MAX`）。总量超过它是 `AEAD_ERR_LENGTH_LIMIT`——另一种选择是
-分配内存，而不变式 I1 禁止分配。SIV 不受此限，因为它把分量作为分量处理。
+分配内存，不变式 I1 禁止分配。SIV 不受此限，因为它把分量作为分量处理。
 
 ### `aead_open`
 
@@ -205,7 +205,7 @@ aead_status aead_open(const aead_aead_params *params);
 | 返回 | `AEAD_OK` 时 `out` 持有 `in_len` 字节 |
 | 错误码 | 同 `aead_seal`，外加 `AEAD_ERR_AUTH_FAILED` |
 | 失败时 | 见"失败时的输出缓冲区状态" |
-| `AEAD_FLAG_VERIFY_ONLY` | `out` 可为 NULL 且 `out_cap` 为 0；只检查标签。这是两遍安全解密法的第一遍 |
+| `AEAD_FLAG_VERIFY_ONLY` | `out` 可为 NULL 且 `out_cap` 为 0；只检查标签。两遍安全解密法的第一遍 |
 | 线程安全 | 是 |
 | 常数时间 | **是**。标签比较是常数时间（`aead_ct_memcmp`） |
 
@@ -224,7 +224,7 @@ aead_status <alg>_seal(const <keytype> *key,
 aead_status <alg>_open(... same, with `const uint8_t *tag` ...);
 ```
 
-seal 与 open 只在 tag 指针的 const 性上不同，所以机器调用约定完全相同，
+seal 与 open 只在 tag 指针的 const 性上不同，两处机器调用约定相同，
 一个 typedef 可以容纳任一者。`aad` 在 `aad_len == 0` 时可为 NULL。
 `out_cap` 必须 ≥ `in_len`。
 
@@ -270,7 +270,7 @@ SM4 变体多一个 `AEAD_ERR_STATE`（密钥 cipher 不匹配）。
 ```
 
 SIV 是**确定性**的：标签是 (AD..., 明文) 的函数，所以 nonce 重用只对**相同
-消息**降低机密性，**永不**影响真实性。这就是为什么当 nonce 唯一性无法保证时，
+消息**降低机密性，**永不**影响真实性。原因在于当 nonce 唯一性无法保证时，
 SIV 是推荐的构造（RFC 5297 1.3.2）。
 
 最多 126 个 AD 分量（RFC 5297 2.6）；更多是 `AEAD_ERR_AD_COUNT`。`tag_len`

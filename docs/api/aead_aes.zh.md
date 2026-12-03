@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 密钥调度位于 `aead_key`（`aead_common.h`），所以一次 `aead_key_init()` 服务
 每个 AES 模式与每个基于 AES 的 AEAD。本头文件中的函数是**纯分组操作**；模式在
@@ -63,7 +63,7 @@ aead_status aead_aes_decrypt_blocks(const aead_key *key,
 | 线程安全 | 是 |
 | 常数时间 | 是 |
 
-**这是并行入口点**：AVX2/VAES/AVX-512 与 ARM CE 在这里每次迭代处理多个分组。
+**并行入口点**：AVX2/VAES/AVX-512 与 ARM CE 在这里每次迭代处理多个分组。
 对批量加密，它比逐块调用快一个数量级。
 
 ---

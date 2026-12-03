@@ -4,7 +4,7 @@ English | [简体中文](aead_pubkey.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 RSA (RFC 8017) and DSA (FIPS 186-5) with DER/PEM serialisation. All functions
 use fixed-size structs (`aead_rsa_priv`, `aead_rsa_pub`, `aead_dsa_*`) with no

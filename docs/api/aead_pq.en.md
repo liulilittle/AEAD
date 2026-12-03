@@ -4,7 +4,7 @@ English | [简体中文](aead_pq.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 ML-KEM supplies only a KEM: Encaps() produces a 32-byte shared secret and a
 ciphertext, Decaps() recovers the same shared secret. **Feeding that secret to a

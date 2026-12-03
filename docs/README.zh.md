@@ -51,7 +51,7 @@ initialisation step.
 | s390x（大端 / big-endian） | 已构建并验证端序 / Built and endian-verified |
 | C99 严格模式 | 必需 / Required（`-std=c99`，无 GNU 扩展） |
 
-上下文大小在 ILP32、LP64、LLP64 上完全一致：结构体只含 `uint8_t[N]` 与
+上下文大小在 ILP32、LP64、LLP64 上相同：结构体只含 `uint8_t[N]` 与
 定宽标量。详见 [PORTABILITY.md](PORTABILITY.md)。
 
 Context sizes are identical on ILP32, LP64 and LLP64: structs contain only

@@ -4,7 +4,7 @@ English | [简体中文](aead_poly1305.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Poly1305 is a **one-time** MAC: a key must never authenticate two messages. The
 API makes that structural: the key is required at init, `final` finalises the

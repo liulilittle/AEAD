@@ -4,7 +4,7 @@ English | [简体中文](aead.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 Including this header pulls in **every** public declaration. A translation unit
 that needs one algorithm may include the narrow header instead; all narrow

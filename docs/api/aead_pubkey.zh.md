@@ -4,7 +4,7 @@
 
 ---
 
-## 概述
+## 函数与常量
 
 RSA（RFC 8017）与 DSA（FIPS 186-5），含 DER/PEM 序列化。所有函数使用无指针的
 定长结构体（`aead_rsa_priv`、`aead_rsa_pub`、`aead_dsa_*`），可复制并在新地址

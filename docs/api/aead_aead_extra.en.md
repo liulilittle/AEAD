@@ -4,7 +4,7 @@ English | [简体中文](aead_aead_extra.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 AEADs that do not fit the `aead_key`/`aead_mode` flow, so they take a raw key on
 every call. All are one-shot; there is no streaming interface.

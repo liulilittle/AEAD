@@ -4,7 +4,7 @@ English | [简体中文](aead_pq_slhdsa.zh.md)
 
 ---
 
-## Overview
+## Functions and constants
 
 SLH-DSA is the **stateless hash-based signature** scheme standardised in FIPS-205.
 It has three components:
