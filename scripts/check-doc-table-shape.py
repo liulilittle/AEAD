@@ -29,20 +29,23 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = os.path.join(ROOT, 'docs')
 INLINE = re.compile(r'`[^`\n]*`')
 
 # Only tracked content is gated.  docs/reports, docs/superpowers and
 # docs/performance.md are excluded from the repository (see .gitignore), so a
 # clean clone has no such files; scanning them would make the gate depend on
 # whatever the author happens to keep locally.
-SKIP_DIRS = {'reports', 'superpowers'}
-SKIP_FILES = {'performance.md', 'perf-floor-gate.md'}
+SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
+             'node_modules'}
+SKIP_FILES = {'performance.md', 'perf-floor-gate.md',
+              'RECOVERED_FILES.md', 'RECOVERED_SCRIPTS.md',
+              'RECOVERED_TESTS.md', 'microbench_evidence.md'}
 
 
 def iter_files():
-    for dp, dn, fn in os.walk(DOCS):
-        dn[:] = [d for d in dn if d not in SKIP_DIRS]
+    """Every tracked Markdown file: docs/ plus the notes under src/ and tests/."""
+    for dp, dn, fn in os.walk(ROOT):
+        dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
         for f in fn:
             if f.endswith('.md') and f not in SKIP_FILES:
                 yield os.path.join(dp, f)
@@ -103,6 +106,9 @@ def main():
                         '%s:%d: unescaped "||" inside a table row'
                         % (rel, start + offset))
 
+    if scanned == 0:
+        print('RESULT: FAIL -- zero Markdown files found; the walk is not working')
+        return 1
     if blocks == 0:
         print('RESULT: FAIL -- zero tables scanned; the scan is not working')
         return 1
