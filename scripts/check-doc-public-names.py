@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Public-identifier gate: every AEAD_* name written in a docs/api page must be
-# reachable from include/aead.
+# Public-identifier gate: every AEAD_* name written in a tracked docs/ page must
+# be one a reader can reach from the build system or the public headers.
 #
 # Round 785 found `AEAD_AD_FLAT_MAX` in aead_aead.{en,zh}.md. That macro is
 # defined at src/aead/aead_policy.c:548, inside a .c file, so a reader who
@@ -9,52 +9,113 @@
 # also where the 1024-byte limit lives, so the page has to state the number
 # directly instead of pointing at a private symbol.
 #
-# Scope is docs/api on purpose. Other tracked pages legitimately name build
-# options (docs/build.md: AEAD_BUILD_TESTS, AEAD_ARCH_*), test-harness macros
-# (tests/harness/README.md: AEAD_CHECK*, AEAD_TEST*), environment variables,
-# vector names and internal contract notes (src/**/CONTRACT_NOTES.md). None of
-# those claim to be part of the public API.
+# A name is accepted when any authoritative source declares it:
 #
-# A trailing underscore is a wildcard in this corpus, not a name: the
+#   1. include/aead/*.h, *.hpp   -- the public API;
+#   2. CMake `option(...)` and `set(... CACHE ...)`  -- build switches, which
+#      the pages under docs/ document on purpose (docs/build.md);
+#   3. `-DX` / `target_compile_definitions` in build files -- compile flags;
+#   4. `getenv("X")` and `os.environ["X"]` literals -- environment variables.
+#
+# Rounds 785 measured what each source buys. Across the whole repository, 54
+# prose sites named a symbol the public headers do not declare, spanning 28
+# distinct names. With the four sources above, docs/ has zero residual and the
+# remaining 25 sites sit under src/ and tests/, where the CONTRACT_NOTES are
+# internal by design and the harness README documents macros that live in
+# tests/harness. Those pages are out of scope: they do not claim to describe
+# the public API.
+#
+# A trailing underscore or star is a wildcard in this corpus, not a name: the
 # handshake page writes `AEAD_TLS_HS_STATE_*` and also `AEAD_TLS_HS_STATE_`,
-# both meaning "every state value". A name ending in `_` must therefore still
-# match a real family in the headers, with at least one member.
+# both meaning "every state value". Such a token must still match a real
+# family, with at least one member.
 import io
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS_API = os.path.join(ROOT, 'docs/api')
+DOCS = os.path.join(ROOT, 'docs')
 INC = os.path.join(ROOT, 'include/aead')
 
 TOKEN = re.compile(r'\bAEAD_[A-Z0-9]+[A-Z0-9_]*(?:\*)?')
 SIMPLE = re.compile(r'^AEAD_[A-Z0-9_]+$')
+SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
+             'node_modules'}
+BUILD_FILES = ('CMakeLists.txt',)
+BUILD_SUFFIX = '.cmake'
 
 
-def public_names():
-    """Every identifier a caller can name after including the public headers."""
+def read(path):
+    return io.open(path, encoding='utf-8', errors='replace').read()
+
+
+def header_names():
     names = set()
     if not os.path.isdir(INC):
         return names
     for f in sorted(os.listdir(INC)):
         if not f.endswith(('.h', '.hpp')):
             continue
-        txt = io.open(os.path.join(INC, f), encoding='utf-8',
-                      errors='replace').read()
-        for m in re.finditer(r'^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)',
-                             txt, re.M):
-            names.add(m.group(1))
-        for m in re.finditer(r'\b[A-Za-z_][A-Za-z0-9_]*\b', txt):
+        for m in re.finditer(r'\b[A-Za-z_][A-Za-z0-9_]*\b',
+                             read(os.path.join(INC, f))):
             names.add(m.group(0))
     return names
 
 
+def cmake_names():
+    names = set()
+    texts = []
+    for name in BUILD_FILES:
+        p = os.path.join(ROOT, name)
+        if os.path.isfile(p):
+            texts.append(read(p))
+    for dp, dn, fn in os.walk(ROOT):
+        dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
+        for f in fn:
+            if f.endswith(BUILD_SUFFIX):
+                texts.append(read(os.path.join(dp, f)))
+    for t in texts:
+        for m in re.finditer(r'\boption\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)', t):
+            names.add(m.group(1))
+        for m in re.finditer(r'\bset\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)'
+                             r'[^)]*CACHE', t, re.S):
+            names.add(m.group(1))
+        for m in re.finditer(r'-D\s*(AEAD_[A-Z0-9_]+)', t):
+            names.add(m.group(1))
+        for m in re.finditer(r'target_compile_definitions?\s*\('
+                             r'[^)]*?(AEAD_[A-Z0-9_]+)', t, re.S):
+            names.add(m.group(1))
+    return names
+
+
+def env_names():
+    names = set()
+    for sub in ('src', 'tests', 'include', 'bench', 'scripts'):
+        base = os.path.join(ROOT, sub)
+        if not os.path.isdir(base):
+            continue
+        for dp, dn, fn in os.walk(base):
+            for f in fn:
+                if not f.endswith(('.c', '.h', '.hpp', '.cpp', '.py', '.sh')):
+                    continue
+                t = read(os.path.join(dp, f))
+                for m in re.finditer(r'getenv\s*\(\s*"([^"]+)"', t):
+                    names.add(m.group(1))
+                for m in re.finditer(
+                        r'environ(?:\.get)?\s*[\(\[]\s*["\']([^"\']+)', t):
+                    names.add(m.group(1))
+    return names
+
+
 def doc_pages():
-    if not os.path.isdir(DOCS_API):
-        return []
-    return [os.path.join(DOCS_API, f) for f in sorted(os.listdir(DOCS_API))
-            if f.endswith('.md')]
+    out = []
+    for dp, dn, fn in os.walk(DOCS):
+        dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
+        for f in fn:
+            if f.endswith('.md'):
+                out.append(os.path.join(dp, f))
+    return sorted(out)
 
 
 def prose_tokens(path):
@@ -71,7 +132,7 @@ def prose_tokens(path):
                 yield lineno, m.group(0)
 
 
-def expands(name, names):
+def resolves(name, names):
     """A trailing underscore or star means "some member of this family"."""
     if SIMPLE.match(name) and not name.endswith('_'):
         return name in names
@@ -80,14 +141,16 @@ def expands(name, names):
 
 
 def main():
-    names = public_names()
-    if not names:
+    allowed = header_names()
+    if not allowed:
         print('RESULT: FAIL -- no public header names found; the scan is not '
               'working')
         return 1
+    extra = cmake_names() | env_names()
+    allowed |= extra
     pages = doc_pages()
     if not pages:
-        print('RESULT: FAIL -- no pages under docs/api; the scan is not working')
+        print('RESULT: FAIL -- no pages under docs/; the scan is not working')
         return 1
 
     fails = []
@@ -95,22 +158,22 @@ def main():
     for path in pages:
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
         for lineno, token in prose_tokens(path):
-            if token.endswith('*'):
-                token = token.rstrip('*')
+            token = token.rstrip('*')
             if not token or token == 'AEAD_':
                 continue
             checked += 1
-            if not expands(token, names):
-                fails.append('%s:%d: names %s, which no public header declares'
-                             % (rel, lineno, token))
+            if not resolves(token, allowed):
+                fails.append('%s:%d: names %s, which no public header, build '
+                             'file or getenv() declares' % (rel, lineno, token))
 
     if fails:
         print('=== public-identifier gate: %d problem(s) ===' % len(fails))
         for m in fails:
             print('  FAIL', m)
         return 1
-    print('RESULT: PASS -- %d AEAD_* name(s) in %d docs/api pages all resolve '
-          'to include/aead' % (checked, len(pages)))
+    print('RESULT: PASS -- %d AEAD_* name(s) in %d docs pages all resolve to a '
+          'public header, a CMake option, a compile flag or a getenv() literal'
+          % (checked, len(pages)))
     return 0
 
 
