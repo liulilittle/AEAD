@@ -81,6 +81,58 @@ def cells(row):
     return row.replace('\\|', '\u0001').count('|') - 1
 
 
+def first_column(row):
+    parts = row.replace('\\|', '\u0001').split('|')
+    return parts[1].strip() if len(parts) > 1 else ''
+
+
+# The en and zh pages of one document translate prose, so their cells are
+# almost never byte-equal. Identifier cells are the exception: a backticked
+# token or a bare AEAD_* macro names an API entity and must be identical. A zh
+# row that renames the constant, drops the row, or swaps two rows shifts these
+# out of alignment and no existing gate notices -- the pair gate compares code
+# fences and row counts only.
+BACKTICKED = re.compile(r'^`[^`]+`$')
+MACRO = re.compile(r'^AEAD_[A-Z0-9_]+$')
+
+
+def identifier(cell):
+    c = cell.strip()
+    return c if (BACKTICKED.match(c) or MACRO.match(c)) else None
+
+
+def pair_fails(root, gate_module):
+    """Compare identifier first-columns of every en/zh table pair."""
+    fails = []
+    for path in sorted(gate_module.iter_files()):
+        if not path.endswith('.en.md'):
+            continue
+        zh = path[:-len('.en.md')] + '.zh.md'
+        if not os.path.isfile(zh):
+            continue
+        rel = os.path.relpath(path, root).replace('\\', '/')
+        en_t = [r for _s, r in gate_module.table_blocks(path) if len(r) >= 2]
+        zh_t = [r for _s, r in gate_module.table_blocks(zh) if len(r) >= 2]
+        if len(en_t) != len(zh_t):
+            fails.append('%s: table count en=%d zh=%d'
+                         % (rel, len(en_t), len(zh_t)))
+            continue
+        for ti, (et, zt) in enumerate(zip(en_t, zh_t), 1):
+            if len(et) != len(zt):
+                fails.append('%s: table %d rows en=%d zh=%d'
+                             % (rel, ti, len(et), len(zt)))
+                continue
+            for ri, (er, zr) in enumerate(zip(et, zt), 1):
+                ei = identifier(first_column(er))
+                zi = identifier(first_column(zr))
+                if ei is None and zi is None:
+                    continue
+                if ei != zi:
+                    fails.append('%s: table %d row %d names %r in en, %r in zh'
+                                 % (rel, ti, ri, ei, zi))
+    return fails
+
+
 def main():
     col_fails, pipe_fails = [], []
     blocks = 0
@@ -106,22 +158,27 @@ def main():
                         '%s:%d: unescaped "||" inside a table row'
                         % (rel, start + offset))
 
+    pair = pair_fails(ROOT, sys.modules[__name__])
+
     if scanned == 0:
         print('RESULT: FAIL -- zero Markdown files found; the walk is not working')
         return 1
     if blocks == 0:
         print('RESULT: FAIL -- zero tables scanned; the scan is not working')
         return 1
-    if col_fails or pipe_fails:
+    if col_fails or pipe_fails or pair:
         print('=== table-shape gate: %d problem(s) ==='
-              % (len(col_fails) + len(pipe_fails)))
+              % (len(col_fails) + len(pipe_fails) + len(pair)))
         for m in col_fails:
             print('  FAIL columns', m)
         for m in pipe_fails:
             print('  FAIL pipe   ', m)
+        for m in pair:
+            print('  FAIL pair   ', m)
         return 1
     print('RESULT: PASS -- %d tables in %d docs: every row matches its header '
-          'width and no unescaped "||"' % (blocks, scanned))
+          'width, no unescaped "||", and every en/zh pair names the same '
+          'identifiers' % (blocks, scanned))
     return 0
 
 
