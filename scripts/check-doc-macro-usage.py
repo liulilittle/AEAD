@@ -10,12 +10,27 @@
 # Exclusions:
 #   - header guards (`..._H`, `AEAD_H_INCLUDED`) -- never meant to be used;
 #   - macros whose name appears in docs/ -- documenting it IS a use.
-import io, os, re, sys
+import io, os, re, subprocess, sys
 
 ROOT = '/mnt/f/AEAD'
 INC = os.path.join(ROOT, 'include/aead')
 
 SOURCE_DIRS = ['src', 'tests', 'bench']
+
+# Only tracked content counts as a use.  docs/ on the author's disk holds 258
+# internal .md files a clean clone lacks; letting them satisfy "this macro is
+# used" would make the verdict depend on local state.  Round 796 measured all
+# gates that read docs/ and found this one and check-doc-orphans contaminated.
+def tracked_paths():
+    try:
+        out = subprocess.run(['git', '-C', ROOT, 'ls-files'],
+                             capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    return {line.strip() for line in out.splitlines() if line.strip()}
+
+
+TRACKED = tracked_paths()
 
 
 def macro_defs():
@@ -36,7 +51,7 @@ def macro_defs():
 
 
 def all_text():
-    """Yield (relpath, text) for every source and doc file."""
+    """Yield (relpath, text) for every tracked source and doc file."""
     for base in SOURCE_DIRS + ['docs', 'scripts']:
         for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, base)):
             dirnames[:] = [d for d in dirnames
@@ -45,9 +60,12 @@ def all_text():
                 if not fn.endswith(('.c', '.cpp', '.h', '.hpp', '.md', '.sh', '.py')):
                     continue
                 p = os.path.join(dirpath, fn)
+                rel = os.path.relpath(p, ROOT).replace('\\', '/')
+                if TRACKED is not None and rel not in TRACKED:
+                    continue
                 try:
-                    yield os.path.relpath(p, ROOT), io.open(p, encoding='utf-8',
-                                                            errors='replace').read()
+                    yield rel, io.open(p, encoding='utf-8',
+                                       errors='replace').read()
                 except Exception:
                     continue
 

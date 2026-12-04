@@ -137,9 +137,6 @@ extern "C" {
 #define AEAD_SM4_RK_BYTES           128u   /* 32 round keys x 4 bytes         */
 #define AEAD_AES_BCAST_BYTES        960u   /* 15 x 64, AVX-512 pre-broadcast  */
 
-#define AEAD_ROUND16(n)             (((n) + 15u) & ~(size_t)15u)
-#define AEAD_ROUND64(n)             (((n) + 63u) & ~(size_t)63u)
-
 /* ------------------------------------------------------------------ */
 /* Status codes                                                        */
 /* ------------------------------------------------------------------ */

@@ -9,7 +9,7 @@
 # This is a REPORT, not a failure: a macro may be intentional API surface
 # (SP260 whitelists ten of them). The report exists so the set is visible and
 # each entry can be justified or removed.
-import io, os, re, sys
+import io, os, re, subprocess, sys
 
 ROOT = '/mnt/f/AEAD'
 HDR = os.path.join(ROOT, 'include/aead')
@@ -17,6 +17,23 @@ SRC = os.path.join(ROOT, 'src')
 TESTS = os.path.join(ROOT, 'tests')
 DOCS = os.path.join(ROOT, 'docs')
 BENCH = os.path.join(ROOT, 'bench')
+
+# Only tracked content counts as "documented" or "consumed".  docs/ on the
+# author's disk holds 258 internal .md files that a clean clone does not have;
+# reading them would let a private note about a macro clear an orphan, so the
+# gate would report a different set locally than in CI.  Round 796 measured
+# both gates that read docs/ and found this one and check-doc-macro-usage
+# contaminated this way.
+def tracked_paths():
+    try:
+        out = subprocess.run(['git', '-C', ROOT, 'ls-files'],
+                             capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    return {line.strip() for line in out.splitlines() if line.strip()}
+
+
+TRACKED = tracked_paths()
 
 def strip_comments(t):
     return re.sub(r'/\*.*?\*/', '', t, flags=re.S)
@@ -52,8 +69,12 @@ def all_text(base, exts=('.c', '.cpp', '.h', '.hpp', '.md', '.sh', '.py')):
         dirnames[:] = [d for d in dirnames if d not in ('CMakeFiles', '.git')]
         for fn in filenames:
             if fn.endswith(exts):
+                p = os.path.join(dirpath, fn)
+                rel = os.path.relpath(p, ROOT).replace('\\', '/')
+                if TRACKED is not None and rel not in TRACKED:
+                    continue
                 try:
-                    out.append(io.open(os.path.join(dirpath, fn), encoding='utf-8',
+                    out.append(io.open(p, encoding='utf-8',
                                        errors='replace').read())
                 except Exception:
                     pass
