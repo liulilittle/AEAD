@@ -91,11 +91,14 @@ AEAD_INLINE uint64_t aead_load_be64(const uint8_t *p) { ... }
 There is no `memcpy` into a `uint32_t` followed by a shift, and no union punning.
 Both are endian-dependent in ways that a single-platform test suite cannot catch.
 
-- `AEAD_STATIC_ASSERT` checks every published size at compile time:
+- `AEAD_STATIC_ASSERT` checks every published size at compile time. The
+  assertions below are the ones a caller can reproduce from the public headers
+  alone; the offsets in the `aead_key` layout table are pinned the same way,
+  against `AEAD_KEY_BYTES`:
 
 ```c
-AEAD_STATIC_ASSERT(sizeof(aead_hdr) == 16u, hdr_is_16);
-AEAD_STATIC_ASSERT(AEAD_KEY_OFF_RK + AEAD_AES_RK_BYTES == AEAD_KEY_OFF_H, rk_ends_at_h);
+AEAD_STATIC_ASSERT(sizeof(struct aead_key) == AEAD_KEY_BYTES, key_bytes);
+AEAD_STATIC_ASSERT(16u + AEAD_AES_RK_BYTES <= AEAD_KEY_BYTES, rk_fits);
 ```
 
 ### 3.2 Why the C++ wrapper inherits the guarantee

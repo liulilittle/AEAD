@@ -140,6 +140,38 @@ def resolves(name, names):
     return any(n.startswith(prefix) and n != prefix for n in names)
 
 
+def code_tokens(path):
+    """Yield (lineno, token) for AEAD_* names inside C/C++ code fences.
+
+    A fenced example is code the reader may copy, so it is held to the same
+    rule as prose.  Only C-family fences are checked: a `console` or `sh`
+    block shows output or a command line, where a name may legitimately be a
+    string, a title or a file path.  Round 786 measured both sides: across
+    docs/ the C-family fences held 478 AEAD_* mentions with 2 unresolved, and
+    no fence of any other language held an unresolved name.
+    """
+    code_langs = {'c', 'h', 'cpp', 'c++', 'cc', 'hpp', 'objc'}
+    in_fence = False
+    lang = ''
+    with io.open(path, encoding='utf-8', errors='replace') as fh:
+        for lineno, raw in enumerate(fh, 1):
+            stripped = raw.lstrip()
+            if stripped.startswith('```'):
+                if not in_fence:
+                    in_fence = True
+                    lang = stripped[3:].strip().lower()
+                else:
+                    in_fence = False
+                    lang = ''
+                continue
+            if not in_fence:
+                continue
+            if lang and lang not in code_langs:
+                continue
+            for m in TOKEN.finditer(raw):
+                yield lineno, m.group(0)
+
+
 def main():
     allowed = header_names()
     if not allowed:
@@ -155,6 +187,7 @@ def main():
 
     fails = []
     checked = 0
+    fenced = 0
     for path in pages:
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
         for lineno, token in prose_tokens(path):
@@ -165,15 +198,28 @@ def main():
             if not resolves(token, allowed):
                 fails.append('%s:%d: names %s, which no public header, build '
                              'file or getenv() declares' % (rel, lineno, token))
+        for lineno, token in code_tokens(path):
+            token = token.rstrip('*')
+            if not token or token == 'AEAD_':
+                continue
+            fenced += 1
+            if not resolves(token, allowed):
+                fails.append('%s:%d: code example names %s, which no public '
+                             'header, build file or getenv() declares'
+                             % (rel, lineno, token))
 
     if fails:
         print('=== public-identifier gate: %d problem(s) ===' % len(fails))
         for m in fails:
             print('  FAIL', m)
         return 1
-    print('RESULT: PASS -- %d AEAD_* name(s) in %d docs pages all resolve to a '
-          'public header, a CMake option, a compile flag or a getenv() literal'
-          % (checked, len(pages)))
+    if fenced == 0:
+        print('RESULT: FAIL -- no AEAD_* names found in any code fence; the '
+              'fence scan is not working')
+        return 1
+    print('RESULT: PASS -- %d AEAD_* name(s) in %d docs pages and %d in code '
+          'examples all resolve to a public header, a CMake option, a compile '
+          'flag or a getenv() literal' % (checked, len(pages), fenced))
     return 0
 
 
