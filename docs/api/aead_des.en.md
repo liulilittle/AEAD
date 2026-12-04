@@ -18,8 +18,8 @@ because the three variants have different schedule shapes.
 | --- | --- | --- |
 | `AEAD_DES_BLOCK_SIZE` | 8 | block size in bytes |
 | `AEAD_DES_KEY_SIZE` | 8 | single-DES key |
-| `AEAD_DES_EDE2_KEY_SIZE` | 16 | K1 || K2 (K3 = K1) |
-| `AEAD_DES_EDE3_KEY_SIZE` | 24 | K1 || K2 || K3 |
+| `AEAD_DES_EDE2_KEY_SIZE` | 16 | K1 \|\| K2 (K3 = K1) |
+| `AEAD_DES_EDE3_KEY_SIZE` | 24 | K1 \|\| K2 \|\| K3 |
 | `AEAD_DES_ROUNDS` | 16 | Feistel rounds |
 | `AEAD_DES_RK_WORDS` | 16 | round-key words stored per DES schedule |
 

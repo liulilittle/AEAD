@@ -360,7 +360,7 @@ aead_status aead_hkdf_sha256_expand(const uint8_t prk[AEAD_HKDF_SHA256_PRK_BYTES
 | 项目 | 说明 |
 | --- | --- |
 | 参数 | `prk` — 32 字节伪随机密钥；`info` — 上下文信息，可为 NULL 且长度为 0；`out` — 输出；`out_len` — 字节数 |
-| 返回 | `AEAD_OK`。`OKM = T(1) || T(2) || ... 截断到 out_len` |
+| 返回 | `AEAD_OK`。`OKM = T(1) \|\| T(2) \|\| ... 截断到 out_len` |
 | 错误码 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_LENGTH_LIMIT`（`out_len > 8160`，T(i) 计数器会在 256 处回绕并静默重复 OKM） |
 | 线程安全 | 是（无状态） |
 | 常数时间 | 是 |

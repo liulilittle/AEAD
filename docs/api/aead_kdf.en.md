@@ -366,7 +366,7 @@ aead_status aead_hkdf_sha256_expand(const uint8_t prk[AEAD_HKDF_SHA256_PRK_BYTES
 | Item | Description |
 | --- | --- |
 | Parameters | `prk` — 32-byte pseudorandom key; `info` — context info, may be NULL with length 0; `out` — output; `out_len` — byte count |
-| Returns | `AEAD_OK`. `OKM = T(1) || T(2) || ... truncated to out_len` |
+| Returns | `AEAD_OK`. `OKM = T(1) \|\| T(2) \|\| ... truncated to out_len` |
 | Errors | `AEAD_ERR_NULL_PTR`, `AEAD_ERR_LENGTH_LIMIT` (`out_len > 8160`; the T(i) counter would wrap at 256 and silently repeat the OKM) |
 | Thread safety | yes (stateless) |
 | Constant time | yes |

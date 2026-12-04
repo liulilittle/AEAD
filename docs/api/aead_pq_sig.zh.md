@@ -67,7 +67,7 @@ aead_status aead_pq_mldsa_keygen_derand(aead_pq_sig_alg a,
 
 | 项目 | 说明 |
 | --- | --- |
-| 参数 | `xi` — 32 字节种子（FIPS-204 算法 6：`H(xi || k || l, 128)`）；`pk`/`sk` — 输出 |
+| 参数 | `xi` — 32 字节种子（FIPS-204 算法 6：`H(xi \|\| k \|\| l, 128)`）；`pk`/`sk` — 输出 |
 | 返回 | `AEAD_OK` |
 | 错误码 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_INVALID_ARG`、`AEAD_ERR_BUFFER_TOO_SMALL` |
 | 线程安全 | 是（无上下文） |

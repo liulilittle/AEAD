@@ -103,7 +103,7 @@ aead_status aead_ecc_ecdsa_verify_digest(aead_ecc_curve c, const uint8_t *pub, a
 
 | Item | Description |
 | --- | --- |
-| Signature format | raw `r || s`, each zero-padded to the group-order width (`aead_ecc_sig_bytes`) |
+| Signature format | raw `r \|\| s`, each zero-padded to the group-order width (`aead_ecc_sig_bytes`) |
 | Accepted hashes | SHA-1, SHA-224, SHA-256, SHA-384, SHA-512; `AEAD_HASH_NONE` is `AEAD_ERR_INVALID_ARG` |
 | Verify failure | always `AEAD_ERR_AUTH_FAILED`, never a structural code, so it cannot be used as an oracle |
 | Nonce | deterministic per RFC 6979 |
