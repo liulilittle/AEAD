@@ -25,7 +25,7 @@ GATES=(
     check-doc-platform-counts.py
     check-doc-qemu-models.py
     check-doc-digest-count.py
-    check-doc-cxx-owner-counts.py
+    check-doc-cxx-counts.py
     check-doc-structs.py
     check-doc-signatures.py
     check-doc-pair-consistency.py
