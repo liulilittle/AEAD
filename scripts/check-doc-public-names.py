@@ -32,6 +32,7 @@
 import io
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +43,11 @@ TOKEN = re.compile(r'\bAEAD_[A-Z0-9]+[A-Z0-9_]*(?:\*)?')
 SIMPLE = re.compile(r'^AEAD_[A-Z0-9_]+$')
 SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
              'node_modules'}
+# Files excluded from the repository (see .gitignore) but still present on the
+# author's disk.  Scanning them would make the gate depend on local state: a
+# clean clone has no such files, so the gate would check a different set of
+# pages on the author's machine than in CI.
+SKIP_FILES = {'performance.md', 'perf-floor-gate.md'}
 BUILD_FILES = ('CMakeLists.txt',)
 BUILD_SUFFIX = '.cmake'
 
@@ -113,9 +119,21 @@ def doc_pages():
     for dp, dn, fn in os.walk(DOCS):
         dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
         for f in fn:
-            if f.endswith('.md'):
+            if f.endswith('.md') and f not in SKIP_FILES:
                 out.append(os.path.join(dp, f))
     return sorted(out)
+
+
+def tracked_pages():
+    """The docs/ pages git actually tracks, so the walk can be held to it."""
+    try:
+        out = subprocess.run(
+            ['git', '-C', ROOT, 'ls-files', 'docs/*.md', 'docs/**/*.md'],
+            capture_output=True, text=True).stdout
+    except OSError:
+        return set()
+    return {line.strip() for line in out.splitlines()
+            if line.strip().endswith('.md')}
 
 
 def prose_tokens(path):
@@ -183,6 +201,22 @@ def main():
     pages = doc_pages()
     if not pages:
         print('RESULT: FAIL -- no pages under docs/; the scan is not working')
+        return 1
+
+    # The walked set must equal the tracked set, or a defect can hide in the
+    # difference.  Round 787 found two pages that were present on disk but
+    # excluded from the repository: the gate was reading files a clean clone
+    # does not have, so it checked more on the author's machine than in CI.
+    tracked = tracked_pages()
+    walked_rel = {os.path.relpath(p, ROOT).replace('\\', '/') for p in pages}
+    missed = tracked - walked_rel
+    spurious = walked_rel - tracked
+    if missed or spurious:
+        print('=== public-identifier gate: scope mismatch ===')
+        for p in sorted(missed):
+            print('  FAIL tracked but not walked: %s' % p)
+        for p in sorted(spurious):
+            print('  FAIL walked but not tracked: %s' % p)
         return 1
 
     fails = []
