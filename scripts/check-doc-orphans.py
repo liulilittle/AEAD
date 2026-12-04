@@ -6,9 +6,9 @@
 # documented nor consumed -- it is either dead weight or an unpublished API
 # promise.
 #
-# This is a REPORT, not a failure: a macro may be intentional API surface
-# (SP260 whitelists ten of them). The report exists so the set is visible and
-# each entry can be justified or removed.
+# This is a REPORT, not a failure: a macro may be intentional API surface and
+# listed in KNOWN below. The report exists so the set is visible and each entry
+# can be justified or removed.
 import io, os, re, subprocess, sys
 
 ROOT = '/mnt/f/AEAD'
@@ -40,12 +40,16 @@ def strip_comments(t):
 
 DEFINE = re.compile(r'#define\s+([A-Z][A-Z0-9_]*)', re.M)
 
-# Macros already justified in check-doc-macro-usage.py's WHITELIST.
+# Macros that are orphaned in tracked content but are intentional API surface.
+# Each entry must be a macro that exists in a header and that the gate would
+# otherwise report: round 797 emptied this set and re-added the entries one at a
+# time, and of the ten that used to be here only six changed the verdict.  The
+# other four are gone -- three (HKDF_MAX_OUT_BYTES, HMAC_CTX_ALIGN,
+# TLS13_SCHEDULE_ALIGN) appear in tracked API pages so they never reach the
+# orphan test, and TLS_HRR_RANDOM_BYTES is not defined in any header at all.
 KNOWN = {
     'AEAD_AES_BCAST_BYTES', 'AEAD_ARIA_KEY_PAD_BYTES', 'AEAD_ARIA_MAX_KEY_SIZE',
-    'AEAD_HKDF_MAX_OUT_BYTES', 'AEAD_HMAC_CTX_ALIGN',
     'AEAD_POLY1305_KEY_BYTES', 'AEAD_POLY1305_TAG_BYTES',
-    'AEAD_TLS13_SCHEDULE_ALIGN', 'AEAD_TLS_HRR_RANDOM_BYTES',
     'AEAD_TLS_HS_MSG_HELLO_REQUEST',
 }
 
@@ -105,14 +109,27 @@ for n, fn in sorted(hdr.items()):
 
 print('=== macros used only in their own header: %d ===' % len(orphans))
 for n, fn in orphans:
-    tag = 'KNOWN (whitelisted elsewhere)' if n in KNOWN else 'NEW'
+    tag = 'KNOWN' if n in KNOWN else 'NEW'
     print('  %-42s %-24s %s' % (n, fn, tag))
 
 new = [n for n, _ in orphans if n not in KNOWN]
 print()
-print('=== not in the SP260 whitelist: %d ===' % len(new))
+print('=== orphaned but not listed in KNOWN: %d ===' % len(new))
 for n in new:
     print('  %s' % n)
+
+# A whitelist entry that no header defines is stale: it excuses nothing, and it
+# hides the fact that the macro once lived here.  Round 797 found four of the ten
+# entries in this state, one of them naming a macro the tree never defines.
+stale = sorted(n for n in KNOWN if n not in hdr)
+if stale:
+    print()
+    print('=== whitelist entries no header defines: %d ===' % len(stale))
+    for n in stale:
+        print('  %s' % n)
+    print('RESULT: FAIL -- %d stale whitelist entr(ies); drop them or restore '
+          'the macro' % len(stale))
+    sys.exit(1)
 
 # A new orphan is a finding worth acting on; a known one is already justified.
 if new:
@@ -122,4 +139,4 @@ if new:
 if not hdr:
     print('RESULT: FAIL -- zero macros examined; the macro scan is not working')
     sys.exit(1)
-print('RESULT: PASS -- every orphan is justified in the SP260 whitelist')
+print('RESULT: PASS -- every orphan is listed in KNOWN')
