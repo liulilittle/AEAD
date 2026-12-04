@@ -15,6 +15,7 @@
 import io
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,9 +34,6 @@ DOCS = os.path.join(ROOT, 'docs')
 COUNT_CLAIM = re.compile(
     r'\b(\d{1,3})\s+(?:digest\s+)?algorithms?\b', re.I)
 CN_CLAIM = re.compile(u'(\\d{1,3})\\s*种算法')
-SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
-             'node_modules'}
-SKIP_FILES = {'performance.md', 'perf-floor-gate.md'}
 
 
 def digest_count():
@@ -55,13 +53,27 @@ def digest_count():
 
 
 def pages():
-    out = []
-    for dp, dn, fn in os.walk(DOCS):
-        dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
-        for f in sorted(fn):
-            if f.endswith('.md') and f not in SKIP_FILES:
-                out.append(os.path.join(dp, f))
-    return out
+    """The tracked docs/ pages, in path order.
+
+    Driven by the git index: the internal notes named in .gitignore exist only
+    on the author's disk, so a worktree walk would check pages a clean clone
+    does not have.  Round 794 replaced the hand-kept exclusion list with this.
+    """
+    tracked = tracked_pages()
+    out = [os.path.join(ROOT, rel) for rel in tracked
+           if os.path.isfile(os.path.join(ROOT, rel))]
+    return sorted(out)
+
+
+def tracked_pages():
+    try:
+        out = subprocess.run(
+            ['git', '-C', ROOT, 'ls-files', 'docs/*.md', 'docs/**/*.md'],
+            capture_output=True, text=True).stdout
+    except OSError:
+        return set()
+    return {line.strip() for line in out.splitlines()
+            if line.strip().endswith('.md')}
 
 
 def prose(path):

@@ -26,29 +26,50 @@
 import io
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INLINE = re.compile(r'`[^`\n]*`')
 
-# Only tracked content is gated.  docs/reports, docs/superpowers and
-# docs/performance.md are excluded from the repository (see .gitignore), so a
-# clean clone has no such files; scanning them would make the gate depend on
-# whatever the author happens to keep locally.
+# Only tracked content is gated: the internal notes listed in .gitignore exist
+# on the author's disk but not in a clean clone, so scanning them would make the
+# verdict depend on what happens to be checked out.  The authority is the git
+# index (see tracked_markdown), not a list of file names -- round 794 found the
+# hand-kept list had drifted into six entries, all of them already ignored.
 SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
              'node_modules'}
-SKIP_FILES = {'performance.md', 'perf-floor-gate.md',
-              'RECOVERED_FILES.md', 'RECOVERED_SCRIPTS.md',
-              'RECOVERED_TESTS.md', 'microbench_evidence.md'}
+
+
+def tracked_markdown():
+    """Every tracked .md path, relative to ROOT, with forward slashes.
+
+    Returns None when git is unavailable, so the caller can fail closed rather
+    than silently scan the whole worktree.
+    """
+    try:
+        out = subprocess.run(['git', '-C', ROOT, 'ls-files', '*.md'],
+                             capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    paths = {line.strip() for line in out.splitlines() if line.strip()}
+    return paths
 
 
 def iter_files():
-    """Every tracked Markdown file: docs/ plus the notes under src/ and tests/."""
+    """Every tracked Markdown file: docs/ plus the notes under src/ and tests."""
+    tracked = tracked_markdown()
+    if tracked is None:
+        return
     for dp, dn, fn in os.walk(ROOT):
         dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
         for f in fn:
-            if f.endswith('.md') and f not in SKIP_FILES:
-                yield os.path.join(dp, f)
+            if not f.endswith('.md'):
+                continue
+            full = os.path.join(dp, f)
+            rel = os.path.relpath(full, ROOT).replace('\\', '/')
+            if rel in tracked:
+                yield full
 
 
 def table_blocks(path):

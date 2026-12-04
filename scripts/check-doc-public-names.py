@@ -43,11 +43,11 @@ TOKEN = re.compile(r'\bAEAD_[A-Z0-9]+[A-Z0-9_]*(?:\*)?')
 SIMPLE = re.compile(r'^AEAD_[A-Z0-9_]+$')
 SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
              'node_modules'}
-# Files excluded from the repository (see .gitignore) but still present on the
-# author's disk.  Scanning them would make the gate depend on local state: a
-# clean clone has no such files, so the gate would check a different set of
-# pages on the author's machine than in CI.
-SKIP_FILES = {'performance.md', 'perf-floor-gate.md'}
+# The gate reads the tracked docs/ pages, not whatever is on disk.  A clean
+# clone has no copy of the internal notes .gitignore names, so walking the
+# worktree would check a different set of pages locally than in CI.  The
+# authority is the git index; round 794 found the hand-kept exclusion list had
+# drifted away from it.
 BUILD_FILES = ('CMakeLists.txt',)
 BUILD_SUFFIX = '.cmake'
 
@@ -115,12 +115,15 @@ def env_names():
 
 
 def doc_pages():
-    out = []
-    for dp, dn, fn in os.walk(DOCS):
-        dn[:] = [d for d in dn if d not in SKIP_DIRS and not d.startswith('.')]
-        for f in fn:
-            if f.endswith('.md') and f not in SKIP_FILES:
-                out.append(os.path.join(dp, f))
+    """The tracked docs/ pages, in path order.
+
+    Driven by the git index rather than a worktree walk: the internal notes in
+    .gitignore sit on the author's disk and nowhere else, so a walk would read
+    pages a clean clone does not have.
+    """
+    tracked = tracked_pages()
+    out = [os.path.join(ROOT, rel) for rel in tracked
+           if os.path.isfile(os.path.join(ROOT, rel))]
     return sorted(out)
 
 
