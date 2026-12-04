@@ -43,7 +43,7 @@ Note that `aead_sha256()` lives in `aead_kdf.h` (because HKDF needs it), not in
 
 ---
 
-## The 16 algorithms
+## The 18 algorithms
 
 | Algorithm | Output | Block | Legacy | vs OpenSSL |
 | --- | --- | --- | --- | --- |
@@ -63,6 +63,10 @@ Note that `aead_sha256()` lives in `aead_kdf.h` (because HKDF needs it), not in
 | SHAKE256 | XOF | 136 | | 0.56x |
 | **BLAKE2b** | 64 | 128 | | **1.08-1.11x** |
 | BLAKE2s | 32 | 64 | | 0.63x |
+| SM3 | 32 | 64 | | — |
+| Ascon-Hash256 | 32 | 8 | | — |
+
+The `—` entries have no OpenSSL counterpart to compare against.
 
 **Only BLAKE2b and SHA-256 reach or exceed OpenSSL.** The rest are slower; the
 reasons follow.

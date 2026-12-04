@@ -143,7 +143,7 @@ is documented but not exercised by this suite:
 
 | Test | Cases | Covers |
 | --- | --- | --- |
-| `cxx_wrapper` | 21 | one-shot round trip for all 8 AEAD constructions + tamper rejection + exact in-place; verify-only; tag-length mismatch; streaming parity vs one-shot (GCM/CCM/EAX/OCB/ChaCha20) + streaming decrypt; SIV streaming refusal; digest parity for all 16 algorithms; XOF squeeze parity and multi-squeeze concatenation; MAC parity (HMAC/CMAC/Poly1305); KDF parity incl. streaming expand; RAII destructor zeroisation for all 17 owners; move zeroises source; default-constructed is uninitialised; runtime `sizeof` checks for all 22 owners; trivially-copyable facade; backend introspection + force-soft round trip; version/ABI; span; algorithm registry |
+| `cxx_wrapper` | 21 | one-shot round trip for all 8 AEAD constructions + tamper rejection + exact in-place; verify-only; tag-length mismatch; streaming parity vs one-shot (GCM/CCM/EAX/OCB/ChaCha20) + streaming decrypt; SIV streaming refusal; digest parity for all 18 algorithms; XOF squeeze parity and multi-squeeze concatenation; MAC parity (HMAC/CMAC/Poly1305); KDF parity incl. streaming expand; RAII destructor zeroisation for all 17 owners; move zeroises source; default-constructed is uninitialised; runtime `sizeof` checks for all 22 owners; trivially-copyable facade; backend introspection + force-soft round trip; version/ABI; span; algorithm registry |
 | `cxx_throw` | 4 | `AEAD_CPP_THROW`: exact `code()` for `AEAD_ERR_KEY_LEN` and `AEAD_ERR_AUTH_FAILED`; `what()` equals `aead_status_str()`; catchable as `std::runtime_error`; wrapper-level checks throw; success path throws nothing |
 
 `cxx_throw` is a **separate translation unit** that defines `AEAD_CPP_THROW` in the

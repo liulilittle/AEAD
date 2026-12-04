@@ -42,7 +42,7 @@ aead_blake2b(data, len, digest);       /* 固定 64 字节 */
 
 ---
 
-## 16 种算法
+## 18 种算法
 
 | 算法 | 输出 | 分组 | 遗留 | 性能 vs OpenSSL |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,10 @@ aead_blake2b(data, len, digest);       /* 固定 64 字节 */
 | SHAKE256 | XOF | 136 | | 0.56x |
 | **BLAKE2b** | 64 | 128 | | **1.08-1.11x** |
 | BLAKE2s | 32 | 64 | | 0.63x |
+| SM3 | 32 | 64 | | — |
+| Ascon-Hash256 | 32 | 8 | | — |
+
+`—` 表示 OpenSSL 没有对应实现，无可比数据。
 
 **只有 BLAKE2b 与 SHA-256 达到或超过 OpenSSL。** 其余更慢，原因见下。
 
