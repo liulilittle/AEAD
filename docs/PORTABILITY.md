@@ -10,17 +10,21 @@ Summary in Chinese at the end. Main text in English.
 
 | Platform | Compiler | Status | How verified |
 | --- | --- | --- | --- |
-| x86-64 Linux | GCC 13.3 | tested | native `ctest`, 82/82 |
-| x86-64 Linux | Clang 18.1 | tested | native `ctest`, 82/82 + `check-cxx-matrix.sh` |
-| x86-64 Windows | MSVC 19.51 | tested | `/W4 /WX`, `scripts/build-msvc.ps1`, 82/82 |
-| AArch64 Linux | GCC (cross) | tested | `qemu-aarch64` via `CMAKE_CROSSCOMPILING_EMULATOR` |
-| AArch64 Linux | Clang (cross) | tested | cross build + `qemu-aarch64`, 80/80 |
+| x86-64 Linux | GCC 13.3 | tested | native `ctest`, 90/90 |
+| x86-64 Linux | Clang 18.1 | tested | native `ctest`, 90/90 + `check-cxx-matrix.sh` |
+| x86-64 Windows | MSVC 19.51 | tested | `/W4 /WX`, `scripts/build-msvc.ps1` |
+| AArch64 Linux | GCC (cross) | tested | cross build + `qemu-aarch64`, 81/81 |
+| AArch64 Linux | Clang (cross) | tested | cross build + `qemu-aarch64`, 81/81 |
 | x86-64 under QEMU | GCC | tested | 7 CPU models x forced backends |
-| s390x (big-endian) | GCC | tested (gate) | `scripts/build-s390x-endian.sh`, 59-test gate |
-| ARMv7 (arm-linux-gnueabihf) | GCC | tested | cross build + `qemu-arm`, 75/75 |
-| RISC-V 64 | GCC | tested | cross build + `qemu-riscv64`, 72/72 |
-| i686 (32-bit x86) | GCC | tested | cross build + `qemu-i386`, 71/71 |
-| MIPS64 (big-endian, n64 ABI) | GCC | tested | cross build + `qemu-mips64`, 72/72 |
+| s390x (big-endian) | GCC | tested (gate) | `scripts/build-s390x-endian.sh`, 61 pass + 8 skip |
+| ARMv7 (arm-linux-gnueabihf) | GCC | tested | cross build + `qemu-arm`, 74/74 |
+| RISC-V 64 | GCC | tested | cross build + `qemu-riscv64`, 70/70 |
+| i686 (32-bit x86) | GCC | tested | cross build + `qemu-i386`, 68/68 |
+| MIPS64 (big-endian, n64 ABI) | GCC | tested | cross build + `qemu-mips64`, 70/70 |
+
+The cross-platform counts above exclude `pq_slhdsa`, which costs about 1e9
+cycles per signature and does not finish under emulation; `tests/pq/CMakeLists.txt`
+documents this and the s390x gate substitutes a cheaper big-endian variant.
 
 Not tested: macOS, and other big-endian targets beyond s390x/MIPS64. The design
 does not preclude them, but no claim is made.
