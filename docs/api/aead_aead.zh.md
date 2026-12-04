@@ -189,9 +189,10 @@ aead_status aead_seal(const aead_aead_params *params);
 | 线程安全 | 是。对密钥上下文只读（不变式 I8） |
 | 常数时间 | 是。耗时只依赖长度，不依赖密钥或明文 |
 
-**多 AD 分量的限制**：非 SIV 模式在拼接多分量 AD 时使用一个 1024 字节的栈缓冲
-（`AEAD_AD_FLAT_MAX`）。总量超过它是 `AEAD_ERR_LENGTH_LIMIT`——另一种选择是
-分配内存，不变式 I1 禁止分配。SIV 不受此限，因为它把分量作为分量处理。
+**多 AD 分量的限制**：除 SIV 外的每个模式都把多个分量拼接进一个 1024 字节的
+栈缓冲，所以拼接总量超过 1024 字节是 `AEAD_ERR_LENGTH_LIMIT`——另一种选择是
+分配内存，不变式 I1 禁止分配。单个分量直接透传，不受此限。SIV 不受此限，
+因为它把分量作为分量处理；SIV 改由 `AEAD_SIV_MAX_AD` 限制为最多 126 个分量。
 
 ### `aead_open`
 

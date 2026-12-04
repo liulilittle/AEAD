@@ -21,6 +21,7 @@ GATES=(
     check-doc-enums.py
     check-doc-enum-tables.py
     check-doc-table-shape.py
+    check-doc-public-names.py
     check-doc-structs.py
     check-doc-signatures.py
     check-doc-pair-consistency.py

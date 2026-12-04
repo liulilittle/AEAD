@@ -199,10 +199,12 @@ aead_status aead_seal(const aead_aead_params *params);
 | Thread safety | yes. Read-only on the key context (invariant I8) |
 | Constant time | yes. Time depends only on lengths, never on key or plaintext |
 
-**Multi-component AD limit**: non-SIV modes flatten multiple AD components into
-a 1024-byte stack buffer (`AEAD_AD_FLAT_MAX`). A total beyond that is
+**Multi-component AD limit**: every mode except SIV concatenates the components
+into a 1024-byte stack buffer, so a combined total above 1024 bytes is
 `AEAD_ERR_LENGTH_LIMIT` -- the alternative would be an allocation, which
-invariant I1 forbids. SIV is exempt because it treats components as components.
+invariant I1 forbids. A single component is passed through and has no such cap.
+SIV is exempt because it treats components as components, and is limited to
+126 components by `AEAD_SIV_MAX_AD` instead.
 
 ### `aead_open`
 
