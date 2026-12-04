@@ -256,8 +256,8 @@ happen.
 
 ## 7. Tested CPU models (QEMU)
 
-`scripts/qemu-matrix.sh` runs the full test suite as a forced-backend x CPU-model
-product. All 11 models pass with `soft` and `auto` (66/66):
+`scripts/qemu-matrix.sh` runs the test suite as a forced-backend x CPU-model
+product. Eleven CPU models are exercised with the `soft` and `auto` backends:
 
 | Arch | CPU | Features covered |
 | --- | --- | --- |
