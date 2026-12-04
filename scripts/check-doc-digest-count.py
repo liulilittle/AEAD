@@ -22,22 +22,20 @@ HEADER = os.path.join(ROOT, 'include/aead/aead_digest.h')
 DOCS = os.path.join(ROOT, 'docs')
 
 # "18 algorithms" and "all 18 algorithms", in the digest context only.  The
-# surrounding word keeps the pattern away from unrelated counts (the PQ pages
-# talk about NIST algorithm suites).  The Chinese pages say "N 种算法", which
-# is the same claim and must be checked too -- round 790's mutation found the
-# English-only pattern would let a wrong Chinese heading through.
+# surrounding word keeps the pattern away from unrelated counts.  The PQ pages
+# contain "FIPS-203 algorithms" and "FIPS-204 Algorithms 6/7/8": there the
+# number is part of a standard's name, not a count, and the "all N" / heading
+# filter in main() already rejects them.  They are not skipped by file, because
+# round 793 showed an excluded page lets "all 17 algorithms" pass unnoticed.
+# The Chinese pages say "N 种算法", the same claim, which must be checked too --
+# round 790's mutation found an English-only pattern would let a wrong Chinese
+# heading through.
 COUNT_CLAIM = re.compile(
     r'\b(\d{1,3})\s+(?:digest\s+)?algorithms?\b', re.I)
 CN_CLAIM = re.compile(u'(\\d{1,3})\\s*种算法')
 SKIP_DIRS = {'.git', 'build', 'reports', 'superpowers', '__pycache__',
              'node_modules'}
 SKIP_FILES = {'performance.md', 'perf-floor-gate.md'}
-# Pages where "N algorithms" means something else (PQ parameter sets, cipher
-# modes).  Each entry must name the reason.
-UNRELATED = {
-    'docs/api/aead_pq.en.md': 'NIST PQ algorithm suite count, not digests',
-    'docs/api/aead_pq_sig.en.md': 'FIPS-204/205 suite count, not digests',
-}
 
 
 def digest_count():
@@ -93,8 +91,6 @@ def main():
     fails = []
     for path in pages():
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
-        if rel in UNRELATED:
-            continue
         for lineno, raw in prose(path):
             line = raw.strip()
             candidates = [(int(m.group(1)), m) for m in
