@@ -21,6 +21,17 @@ checked = 0
 if not os.path.isdir(src):
     print('RESULT: FAIL -- source directory %s is missing; the scan is not working' % src)
     sys.exit(1)
+
+# An exclusion naming a directory that is not there excuses nothing, and it hides
+# that the layer it was written for has moved or gone.  Round 798 verified each
+# entry by deleting it and watching thirteen allocation sites appear, then made
+# the name itself checkable.
+stale = sorted(d for d in EXEMPT if not os.path.isdir(os.path.join(src, d)))
+if stale:
+    print('RESULT: FAIL -- EXEMPT names %s, which is not a directory under src/'
+          % ', '.join(stale))
+    sys.exit(1)
+
 for d in sorted(os.listdir(src)):
     p = os.path.join(src, d)
     if not os.path.isdir(p) or d in EXEMPT:
