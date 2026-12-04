@@ -120,7 +120,7 @@ def main():
         return 1
     skip_claims, skip_fails = check_s390x_skips()
     fails.extend(skip_fails)
-    if skip_claims == 0:
+    if skip_claims == 'row':
         print('RESULT: FAIL -- the s390x row no longer states "N pass + M '
               'skip"; the parser is not working')
         return 1
@@ -131,42 +131,87 @@ def main():
             print('  FAIL', f)
         return 1
     print('RESULT: PASS -- %d local row(s) state the %d tests ctest reports; '
-          'the s390x skip count matches the manifest' % (claims, actual))
+          'the s390x pass and skip counts match the tree' % (claims, actual))
     return 0
 
 
 S390X_ROW = re.compile(r'^\|\s*s390x[^|]*\|[^|]*\|[^|]*\|\s*[^|]*?'
                        r'(\d+)\s+pass\s*\+\s*(\d+)\s+skip')
 EXPECT = os.path.join(ROOT, 'tests/qemu-s390x.expect')
-SKIP_ENTRY = re.compile(r'^\s*test_[a-z0-9_]+\s+s390x\s+SKIP', re.M)
+EXPECT_ENTRY = re.compile(
+    r'^\s*(test_[a-z0-9_]+)\s+s390x\s+(PASS|PARTIAL|SKIP)', re.M)
+# The directories build-s390x-endian.sh globs for tests, and the sources it
+# refuses to compile because they need the target's libcrypto.
+S390X_GROUPS = ('tests/smoke', 'tests/selftest', 'tests/soft', 'tests/pq',
+                'tests/modes', 'tests/aead', 'tests/api', 'tests/digest')
+S390X_UNBUILDABLE = {'test_aead_diff.c', 'test_digest_openssl.c',
+                     'test_digest_sm3_openssl.c',
+                     'test_digest_sm3_batch_openssl.c'}
+
+
+def s390x_run_count():
+    """How many tests the s390x gate selects, derived from the tree.
+
+    The script globs eight directories, drops four sources it cannot link, then
+    drops any test the manifest marks SKIP.  What remains is the run set, and
+    every one of them is counted as passed: a failure aborts the gate.
+    """
+    manifest = {}
+    for m in EXPECT_ENTRY.finditer(
+            io.open(EXPECT, encoding='utf-8', errors='replace').read()):
+        manifest[m.group(1)] = m.group(2)
+    picked = set()
+    for group in S390X_GROUPS:
+        base = os.path.join(ROOT, group)
+        if not os.path.isdir(base):
+            return None, manifest
+        for name in os.listdir(base):
+            if name.startswith('test_') and name.endswith('.c') \
+                    and name not in S390X_UNBUILDABLE:
+                picked.add(name[:-2])
+    return len([p for p in picked if manifest.get(p) != 'SKIP']), manifest
 
 
 def check_s390x_skips():
-    """Compare the row's "N pass + M skip" against the expectation manifest.
+    """Compare the row's "N pass + M skip" against the tree and the manifest.
 
-    Returns (claims_found, fails).  claims_found is 0 when the row no longer
-    states a skip count, which the caller treats as a parser failure; the
-    manifest having gone missing is a separate, explicit failure there.
+    Returns (status, fails).  status is 'ok' when the row stated the pair,
+    'row' when it no longer does (the caller reports a parser failure), and
+    'tree' when the trees needed to derive the numbers are missing (the failure
+    text says which).
     """
-    manifest = len(SKIP_ENTRY.findall(
-        io.open(EXPECT, encoding='utf-8', errors='replace').read()))
-    claimed = None
+    manifest = {}
+    for m in EXPECT_ENTRY.finditer(
+            io.open(EXPECT, encoding='utf-8', errors='replace').read()):
+        manifest[m.group(1)] = m.group(2)
+    skipped = len([n for n, o in manifest.items() if o == 'SKIP'])
+    runs, _ = s390x_run_count()
+    if runs is None:
+        return 'tree', ['one of the s390x test directories is missing; the '
+                        'pass count cannot be derived']
+    claimed_pass = claimed_skip = None
     lineno_seen = 0
     for lineno, raw in enumerate(
             io.open(DOC, encoding='utf-8', errors='replace'), 1):
         m = S390X_ROW.match(raw.rstrip('\n'))
         if m:
-            claimed = int(m.group(2))
+            claimed_pass = int(m.group(1))
+            claimed_skip = int(m.group(2))
             lineno_seen = lineno
             break
-    if claimed is None:
-        return 0, []
+    if claimed_pass is None:
+        return 'row', []
     fails = []
-    if claimed != manifest:
+    if claimed_pass != runs:
+        fails.append('%s:%d: claims %d passing tests, the gate selects %d '
+                     '(eight globbed directories, minus four unbuildable '
+                     'sources, minus the SKIP entries in scope)'
+                     % ('docs/PORTABILITY.md', lineno_seen, claimed_pass, runs))
+    if claimed_skip != skipped:
         fails.append('%s:%d: claims %d skipped tests, %s lists %d SKIP entries'
-                     % ('docs/PORTABILITY.md', lineno_seen, claimed,
-                        os.path.relpath(EXPECT, ROOT), manifest))
-    return 1, fails
+                     % ('docs/PORTABILITY.md', lineno_seen, claimed_skip,
+                        os.path.relpath(EXPECT, ROOT), skipped))
+    return 'ok', fails
 
 
 if __name__ == '__main__':
