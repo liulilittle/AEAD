@@ -173,9 +173,11 @@ def main():
     col_fails, pipe_fails = [], []
     blocks = 0
     scanned = 0
+    walked = set()
     for path in iter_files():
         scanned += 1
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
+        walked.add(rel)
         for start, rows in table_blocks(path):
             if len(rows) < 2:
                 continue
@@ -202,6 +204,18 @@ def main():
     if blocks == 0:
         print('RESULT: FAIL -- zero tables scanned; the scan is not working')
         return 1
+
+    # The files actually read must equal the files the index lists.  Without
+    # this, a tracked page missing from the worktree drops out silently: round
+    # 795 removed docs/guide/digests.en.md and the gate still passed at 634
+    # tables in 83 files, one file short, with no complaint.
+    missed = (tracked_markdown() or set()) - walked
+    if missed:
+        print('=== table-shape gate: scope mismatch ===')
+        for p in sorted(missed):
+            print('  FAIL tracked but not readable: %s' % p)
+        return 1
+
     if col_fails or pipe_fails or pair:
         print('=== table-shape gate: %d problem(s) ==='
               % (len(col_fails) + len(pipe_fails) + len(pair)))

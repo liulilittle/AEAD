@@ -101,8 +101,10 @@ def main():
 
     checked = 0
     fails = []
+    scanned = set()
     for path in pages():
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
+        scanned.add(rel)
         for lineno, raw in prose(path):
             line = raw.strip()
             candidates = [(int(m.group(1)), m) for m in
@@ -127,6 +129,18 @@ def main():
         print('RESULT: FAIL -- no "all N algorithms" claim found; the parser is '
               'not working')
         return 1
+
+    # The pages actually read must equal the pages the index lists.  Without
+    # this, a tracked page that is missing from the worktree (deleted, or a
+    # case-folding rename) drops out silently: round 795 removed
+    # docs/guide/digests.en.md and the gate still passed, with one claim fewer.
+    missed = tracked_pages() - scanned
+    if missed:
+        print('=== digest-count gate: scope mismatch ===')
+        for p in sorted(missed):
+            print('  FAIL tracked but not readable: %s' % p)
+        return 1
+
     if fails:
         print('=== digest-count gate: %d problem(s) ===' % len(fails))
         for f in fails:
