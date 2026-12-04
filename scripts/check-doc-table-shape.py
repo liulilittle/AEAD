@@ -81,9 +81,14 @@ def cells(row):
     return row.replace('\\|', '\u0001').count('|') - 1
 
 
-def first_column(row):
-    parts = row.replace('\\|', '\u0001').split('|')
-    return parts[1].strip() if len(parts) > 1 else ''
+def row_cells(row):
+    """Every cell of a row, in order, with escaped bars kept literal."""
+    body = row.replace('\\|', '\u0001').strip()
+    if body.startswith('|'):
+        body = body[1:]
+    if body.endswith('|'):
+        body = body[:-1]
+    return body.split('|')
 
 
 # The en and zh pages of one document translate prose, so their cells are
@@ -92,6 +97,9 @@ def first_column(row):
 # row that renames the constant, drops the row, or swaps two rows shifts these
 # out of alignment and no existing gate notices -- the pair gate compares code
 # fences and row counts only.
+#
+# Every column is compared, not just the first: rank tables put the value in
+# column 0 and the name in column 1, and flag tables name entities in both.
 BACKTICKED = re.compile(r'^`[^`]+`$')
 MACRO = re.compile(r'^AEAD_[A-Z0-9_]+$')
 
@@ -102,7 +110,7 @@ def identifier(cell):
 
 
 def pair_fails(root, gate_module):
-    """Compare identifier first-columns of every en/zh table pair."""
+    """Compare identifier cells, column by column, in every en/zh table pair."""
     fails = []
     for path in sorted(gate_module.iter_files()):
         if not path.endswith('.en.md'):
@@ -123,13 +131,20 @@ def pair_fails(root, gate_module):
                              % (rel, ti, len(et), len(zt)))
                 continue
             for ri, (er, zr) in enumerate(zip(et, zt), 1):
-                ei = identifier(first_column(er))
-                zi = identifier(first_column(zr))
-                if ei is None and zi is None:
+                ec, zc = row_cells(er), row_cells(zr)
+                if len(ec) != len(zc):
+                    fails.append('%s: table %d row %d has %d cells in en, '
+                                 '%d in zh' % (rel, ti, ri, len(ec), len(zc)))
                     continue
-                if ei != zi:
-                    fails.append('%s: table %d row %d names %r in en, %r in zh'
-                                 % (rel, ti, ri, ei, zi))
+                for ci, (ece, zce) in enumerate(zip(ec, zc)):
+                    ei = identifier(ece)
+                    zi = identifier(zce)
+                    if ei is None and zi is None:
+                        continue
+                    if ei != zi:
+                        fails.append(
+                            '%s: table %d row %d column %d names %r in en, '
+                            '%r in zh' % (rel, ti, ri, ci, ei, zi))
     return fails
 
 
