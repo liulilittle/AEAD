@@ -95,7 +95,7 @@ aead_status aead_aria_decrypt_blocks(const aead_aria_key *key,
 | `nblocks == 0` | successful no-op that still validates the context |
 | In-place | supported; partial overlap rejected before the first write |
 
-Measured 4.4-5.3x slower than OpenSSL; see `docs/performance.md` §9.
+Measured 4.4-5.3x slower than OpenSSL.
 
 ---
 

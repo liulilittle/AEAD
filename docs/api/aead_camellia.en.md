@@ -94,7 +94,7 @@ aead_status aead_camellia_decrypt_blocks(const aead_camellia_key *ctx,
 | `nblocks == 0` | successful no-op that still validates the context |
 | In-place | supported; partial overlap rejected before the first write |
 
-Measured 3.8-3.9x slower than OpenSSL's Camellia; see `docs/performance.md` §9.
+Measured 3.8-3.9x slower than OpenSSL's Camellia.
 
 ---
 

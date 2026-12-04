@@ -97,7 +97,7 @@ aead_status aead_idea_decrypt_blocks(const aead_idea_key *ctx,
 | `nblocks == 0` | 成功空操作，仍会校验上下文 |
 | 原地 | 支持；部分重叠在首次写入前拒绝 |
 
-实测约 28-34 TSC cpb；无 OpenSSL IDEA 可对比。见 `docs/performance.md` §9。
+实测约 28-34 TSC cpb；无 OpenSSL IDEA 可对比。
 
 ---
 

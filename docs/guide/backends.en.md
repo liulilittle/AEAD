@@ -251,8 +251,7 @@ Reference machine (AMD Ryzen 9 7945HX, WSL2, 64 KiB, TSC cpb):
 
 **Note**: these are **kernel** numbers from `bench_x86`. The public one-shot
 `aead_ghash()` does not go through the dispatch table and measures about 326 cpb;
-AES-GCM is affected by the same gap and measures about 319 cpb. See the "known
-gaps" section of [performance.md](../performance.md).
+AES-GCM is affected by the same gap and measures about 319 cpb.
 
 ---
 
@@ -272,5 +271,4 @@ gaps" section of [performance.md](../performance.md).
 
 - [`aead_cpu.h`](../api/aead_cpu.en.md) — full reference for every function
 - [security.en.md](security.en.md) — constant-time guarantees
-- [performance.md](../performance.md) — full performance data
 - `docs/snippets/snippet_backends.c` — compilable example

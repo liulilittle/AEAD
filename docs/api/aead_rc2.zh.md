@@ -110,7 +110,7 @@ aead_status aead_rc2_decrypt_blocks(const aead_rc2_key *ctx,
 | `nblocks == 0` | 成功空操作，仍会校验上下文 |
 | 原地 | 支持；部分重叠在首次写入前拒绝 |
 
-128 位有效密钥下实测比 OpenSSL 慢 1.6-2.0 倍；见 `docs/performance.md` §9。
+128 位有效密钥下实测比 OpenSSL 慢 1.6-2.0 倍。
 
 ---
 

@@ -119,7 +119,6 @@ SM4-CTR 的实测值（本机，64 KiB，TSC cpb）：
 | **GFNI** | **3.49** | **6.90x** |
 
 只有 GFNI 路径显著更快，并且它是常数时间的。详见
-[performance.md](../performance.md)。
 
 ---
 

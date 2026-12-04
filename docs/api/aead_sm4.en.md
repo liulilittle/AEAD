@@ -123,7 +123,6 @@ Measured SM4-CTR (reference machine, 64 KiB, TSC cpb):
 | **GFNI** | **3.49** | **6.90x** |
 
 Only the GFNI path is significantly faster, and it is the constant-time one.
-See [performance.md](../performance.md).
 
 ---
 

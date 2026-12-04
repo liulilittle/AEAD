@@ -94,7 +94,7 @@ aead_status aead_seed_decrypt_blocks(const aead_seed_key *ctx,
 | `nblocks == 0` | successful no-op that still validates the context |
 | In-place | supported; partial overlap rejected before the first write |
 
-Measured 2.0-2.3x slower than OpenSSL; see `docs/performance.md` §9.
+Measured 2.0-2.3x slower than OpenSSL.
 
 ---
 

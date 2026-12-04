@@ -164,4 +164,3 @@ context. `subkey` **must not** overlap `key` or `nonce16`.
 
 - [`aead_aead.h`](aead_aead.en.md) — ChaCha20-Poly1305 / XChaCha20-Poly1305 (fused path)
 - [`aead_poly1305.h`](aead_poly1305.en.md) — Poly1305 one-time authenticator
-- [performance.md](../performance.md) — the measured gap between the two paths

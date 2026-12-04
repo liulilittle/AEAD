@@ -235,4 +235,3 @@ SHA-384，87 用 SHA-512）哈希。参数列表与纯变体相同；只有格�
 
 - [`aead_pq.h`](aead_pq.zh.md) — ML-KEM
 - [guide/post-quantum.zh.md](../guide/post-quantum.zh.md) — 用法与安全注意事项
-- [performance.md](../performance.md) — 完整性能数据

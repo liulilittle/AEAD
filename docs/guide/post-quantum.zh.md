@@ -279,5 +279,4 @@ aead_secure_zero(sk, sizeof(sk));
 - [`aead_pq.h`](../api/aead_pq.zh.md) — ML-KEM 完整参考
 - [`aead_pq_sig.h`](../api/aead_pq_sig.zh.md) — ML-DSA 完整参考
 - [security.zh.md](security.zh.md) — 安全模型
-- [performance.md](../performance.md) — 完整性能数据
 - `docs/snippets/snippet_pq.c` — 可编译示例

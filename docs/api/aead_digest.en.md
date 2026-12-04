@@ -334,7 +334,6 @@ only a limited part can be vectorised on the AVX-512 path.
 **BLAKE2b is the only digest faster than OpenSSL** (1.03–1.10x depending on
 measurement conditions), because its round function is naturally SIMD-friendly.
 
-See [performance.md](../performance.md).
 
 ---
 

@@ -114,8 +114,7 @@ aead_status aead_rc2_decrypt_blocks(const aead_rc2_key *ctx,
 | `nblocks == 0` | successful no-op that still validates the context |
 | In-place | supported; partial overlap rejected before the first write |
 
-Measured 1.6-2.0x slower than OpenSSL at 128 effective bits; see
-`docs/performance.md` §9.
+Measured 1.6-2.0x slower than OpenSSL at 128 effective bits.
 
 ---
 

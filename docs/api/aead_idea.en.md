@@ -101,8 +101,7 @@ aead_status aead_idea_decrypt_blocks(const aead_idea_key *ctx,
 | `nblocks == 0` | successful no-op that still validates the context |
 | In-place | supported; partial overlap rejected before the first write |
 
-Measured ~28-34 TSC cpb; there is no OpenSSL IDEA to compare against. See
-`docs/performance.md` §9.
+Measured ~28-34 TSC cpb; there is no OpenSSL IDEA to compare against.
 
 ---
 

@@ -186,4 +186,3 @@ aead_status aead_pq_mlkem_decaps(aead_pq_kem k,
 
 - [`aead_pq_sig.h`](aead_pq_sig.zh.md) — ML-DSA 签名
 - [guide/post-quantum.zh.md](../guide/post-quantum.zh.md) — 用法与安全注意事项
-- [performance.md](../performance.md) — 完整性能数据

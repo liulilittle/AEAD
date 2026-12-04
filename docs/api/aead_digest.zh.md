@@ -327,7 +327,6 @@ aead_status aead_xof_squeeze(aead_digest_ctx *ctx, uint8_t *out,
 **BLAKE2b 是唯一超过 OpenSSL 的摘要**（1.03–1.10x，取决于测量条件），因为它的
 轮函数天然适合 SIMD。
 
-详见 [performance.md](../performance.md)。
 
 ---
 

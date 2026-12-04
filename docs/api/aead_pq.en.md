@@ -199,4 +199,3 @@ trade-off: correctness and constant time first, speed afterwards.
 
 - [`aead_pq_sig.h`](aead_pq_sig.en.md) — ML-DSA signatures
 - [guide/post-quantum.en.md](../guide/post-quantum.en.md) — usage and security notes
-- [performance.md](../performance.md) — full performance data

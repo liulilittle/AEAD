@@ -113,7 +113,7 @@ aead_status aead_des_ede3_decrypt_blocks(const aead_des_ede3_key *ctx,
 | In-place | `in == out` supported; partial overlap rejected **before** the first write |
 
 These walk one block at a time. OpenSSL uses a bitsliced implementation and is
-**14-16x faster**; see `docs/performance.md` §9.
+**14-16x faster**.
 
 ---
 

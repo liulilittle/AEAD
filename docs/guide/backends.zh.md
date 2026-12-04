@@ -238,8 +238,7 @@ printf("vaes kernel invocations: %llu\n",
 | GHASH（内核） | 332 | 0.46 | 0.45 | 0.50 | **0.25** | 0.25 |
 
 **注意**：这些是**内核**数字，来自 `bench_x86`。公开的一次性 `aead_ghash()`
-不走分派表，实测约 326 cpb；AES-GCM 也受此影响，实测约 319 cpb。详见
-[performance.md](../performance.md) 的"已知缺口"一节。
+不走分派表，实测约 326 cpb；AES-GCM 也受此影响，实测约 319 cpb。
 
 ---
 
@@ -259,5 +258,4 @@ printf("vaes kernel invocations: %llu\n",
 
 - [`aead_cpu.h`](../api/aead_cpu.zh.md) — 每个函数的完整参考
 - [security.zh.md](security.zh.md) — 常数时间保证
-- [performance.md](../performance.md) — 完整性能数据
 - `docs/snippets/snippet_backends.c` — 可编译示例

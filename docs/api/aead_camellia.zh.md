@@ -91,7 +91,7 @@ aead_status aead_camellia_decrypt_blocks(const aead_camellia_key *ctx,
 | `nblocks == 0` | 成功空操作，仍会校验上下文 |
 | 原地 | 支持；部分重叠在首次写入前拒绝 |
 
-实测比 OpenSSL 的 Camellia 慢 3.8-3.9 倍；见 `docs/performance.md` §9。
+实测比 OpenSSL 的 Camellia 慢 3.8-3.9 倍。
 
 ---
 

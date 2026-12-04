@@ -5,6 +5,9 @@ docs/superpowers/
 docs/performance.md
 docs/perf-floor-gate.md
 RECOVERED_FILES.md
+scripts/RECOVERED_SCRIPTS.md
+tests/arm/RECOVERED_TESTS.md
+scripts/floor-model/microbench_evidence.md
 build/
 build-deliver/
 build-deliver-aarch64/

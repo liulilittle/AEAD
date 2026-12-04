@@ -268,5 +268,4 @@ Methodology:
 - [`aead_digest.h`](../api/aead_digest.en.md) — full reference
 - [`aead_kdf.h`](../api/aead_kdf.en.md) — SHA-256 / HMAC / HKDF
 - [`aead_modes.h`](../api/aead_modes.en.md) — CMAC / GHASH / POLYVAL
-- [performance.md](../performance.md) — full performance data
 - `docs/snippets/snippet_digests.c` — compilable example

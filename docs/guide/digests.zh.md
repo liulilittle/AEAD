@@ -254,5 +254,4 @@ cmake --build <build-dir> --target bench_digest
 - [`aead_digest.h`](../api/aead_digest.zh.md) — 完整参考
 - [`aead_kdf.h`](../api/aead_kdf.zh.md) — SHA-256 / HMAC / HKDF
 - [`aead_modes.h`](../api/aead_modes.zh.md) — CMAC / GHASH / POLYVAL
-- [performance.md](../performance.md) — 完整性能数据
 - `docs/snippets/snippet_digests.c` — 可编译示例

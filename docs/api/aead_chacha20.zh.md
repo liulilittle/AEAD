@@ -161,4 +161,3 @@ subkey。独立提供，使 XChaCha20-Poly1305 无需流式上下文即可构建
 
 - [`aead_aead.h`](aead_aead.zh.md) — ChaCha20-Poly1305 / XChaCha20-Poly1305（融合路径）
 - [`aead_poly1305.h`](aead_poly1305.zh.md) — Poly1305 一次性认证器
-- [performance.md](../performance.md) — 两条路径的实测差距

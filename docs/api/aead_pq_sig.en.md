@@ -251,4 +251,3 @@ slower than an optimised implementation.
 
 - [`aead_pq.h`](aead_pq.en.md) — ML-KEM
 - [guide/post-quantum.en.md](../guide/post-quantum.en.md) — usage and security notes
-- [performance.md](../performance.md) — full performance data
