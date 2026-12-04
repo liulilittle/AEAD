@@ -7,16 +7,16 @@
 ## 函数与常量
 
 `aead_tls_handshake.h` 是 TLS 栈的 L2 握手层。它是
-**纯内存、传输无关**的:输入收到的握手消息,输出自己拥有的待发握手消息,并以事件形式
-报告下一步动作。分片、帧化与 socket 属于 L3(`aead::tls::stream`),绝不在此层。
+**纯内存、传输无关**的：输入收到的握手消息，输出自己拥有的待发握手消息，并以事件形式
+报告下一步动作。分片、帧化与 socket 属于 L3(`aead::tls::stream`)，绝不在此层。
 
 消息顺序与 Transcript-Hash 严格遵循 RFC 8446 §4.4.1 与 RFC 5246 §7.4.9;Finished
-构造遵循 RFC 8446 §4.4.3 与 RFC 5246 §7.4.9;密钥调度遵循 RFC 8446 §7.1 与
+构造遵循 RFC 8446 §4.4.3 与 RFC 5246 §7.4.9；密钥调度遵循 RFC 8446 §7.1 与
 RFC 5246 §6.3/§8.1。每个构造都与 **RFC 8448** 及 **OpenSSL 3.0.13** 字节级一致。
 
-状态机拥有它能计算的消息(Finished,以及 TLS 1.2 的 ChangeCipherSpec)。调用方拥有
-携带扩展的消息(ClientHello、ServerHello、Certificate 等),并通过
-`aead_tls_handshake_step()` 输入,使其进入 transcript。
+状态机拥有它能计算的消息(Finished，以及 TLS 1.2 的 ChangeCipherSpec)。调用方拥有
+携带扩展的消息(ClientHello、ServerHello、Certificate 等)，并通过
+`aead_tls_handshake_step()` 输入，使其进入 transcript。
 
 ---
 
@@ -38,7 +38,7 @@ RFC 5246 §6.3/§8.1。每个构造都与 **RFC 8448** 及 **OpenSSL 3.0.13** �
 #define AEAD_TLS_HS_MSG_KEY_UPDATE           24u
 ```
 
-`ChangeCipherSpec`(记录内容类型 20)故意缺席:它是记录层消息,绝不进入 transcript。
+`ChangeCipherSpec`(记录内容类型 20)故意缺席：它是记录层消息，绝不进入 transcript。
 
 ---
 
@@ -48,12 +48,12 @@ RFC 5246 §6.3/§8.1。每个构造都与 **RFC 8448** 及 **OpenSSL 3.0.13** �
 typedef enum aead_tls_hs_event {
     AEAD_TLS_HS_WANT_READ = 0,   /* 需从对端读更多字节                    */
     AEAD_TLS_HS_WANT_WRITE,      /* out[] 持有完整待发消息                */
-    AEAD_TLS_HS_DONE,            /* 握手完成,进入记录层                   */
+    AEAD_TLS_HS_DONE,            /* 握手完成，进入记录层                   */
     AEAD_TLS_HS_ERROR            /* 协议违规                              */
 } aead_tls_hs_event;
 ```
 
-状态取值(`AEAD_TLS_HS_STATE_*`)见头文件;里程碑
+状态取值(`AEAD_TLS_HS_STATE_*`)见头文件；里程碑
 `AEAD_TLS_HS_MILESTONE_EARLY/HANDSHAKE/APPLICATION/COMPLETE` 表示密钥可用的时刻。
 
 ---
@@ -90,12 +90,12 @@ aead_status aead_tls_handshake_init(aead_tls_handshake *hs,
 
 | 项 | 说明 |
 | --- | --- |
-| 参数 | `role` — 客户端/服务端;`version` — `AEAD_TLS_VERSION_TLS1_2`/`_TLS1_3`;`alg` — 协商哈希;`suite` — 注册表行,可为 `NULL`;`keys` — 密钥材料,可为 `NULL` |
+| 参数 | `role` — 客户端/服务端；`version` — `AEAD_TLS_VERSION_TLS1_2`/`_TLS1_3`;`alg` — 协商哈希；`suite` — 注册表行，可为 `NULL`;`keys` — 密钥材料，可为 `NULL` |
 | 返回 | `AEAD_OK` |
 | 错误 | `AEAD_ERR_NULL_PTR`、`AEAD_ERR_INVALID_ARG`(role/version/digest 非法) |
-| 副作用 | 若提供 PSK,计算 TLS 1.3 early secret |
+| 副作用 | 若提供 PSK，计算 TLS 1.3 early secret |
 
-`aead_tls_hs_keys` 携带密钥调度所需密钥:
+`aead_tls_hs_keys` 携带密钥调度所需密钥：
 
 ```c
 typedef struct aead_tls_hs_keys {
@@ -107,7 +107,7 @@ typedef struct aead_tls_hs_keys {
 } aead_tls_hs_keys;
 ```
 
-输入在 init 时**复制**进上下文,调用方可立即释放。
+输入在 init 时**复制**进上下文，调用方可立即释放。
 
 ### `aead_tls_handshake_set_keys`
 
@@ -133,12 +133,12 @@ aead_tls_hs_event aead_tls_handshake_step(aead_tls_handshake *hs,
 
 | 项 | 说明 |
 | --- | --- |
-| `in`/`in_len` | 零到多条**完整**握手消息(4 字节头 + body),本端发送或对端收到;`NULL`/0 表示"产生下一条出站消息" |
+| `in`/`in_len` | 零到多条**完整**握手消息(4 字节头 + body)，本端发送或对端收到；`NULL`/0 表示"产生下一条出站消息" |
 | `out`/`out_cap` | 当返回 `AEAD_TLS_HS_WANT_WRITE` 时接收完整出站握手消息 |
 | 返回 | `AEAD_TLS_HS_WANT_READ`、`_WANT_WRITE`、`_DONE`、`_ERROR` |
 
-每条消息(含头部)进入 Transcript-Hash,推进消息顺序状态机,并在每个里程碑运行
-密钥调度。乱序消息返回 `_ERROR`;可选消息(未请求客户端认证时的 Certificate、
+每条消息(含头部)进入 Transcript-Hash，推进消息顺序状态机，并在每个里程碑运行
+密钥调度。乱序消息返回 `_ERROR`；可选消息(未请求客户端认证时的 Certificate、
 静态 RSA 的 ServerKeyExchange、CertificateRequest、EndOfEarlyData、握手后
 NewSessionTicket/KeyUpdate)可跳过。
 
@@ -167,12 +167,12 @@ aead_status aead_tls_handshake_alert(aead_tls_handshake *hs, uint8_t level,
 
 | 函数 | 说明 |
 | --- | --- |
-| `aead_tls_handshake_finished` | 计算 verify_data(TLS 1.2 为 12 字节,TLS 1.3 为 HashLen);transcript **不得**已包含该 Finished |
+| `aead_tls_handshake_finished` | 计算 verify_data(TLS 1.2 为 12 字节，TLS 1.3 为 HashLen);transcript **不得**已包含该 Finished |
 | `aead_tls_handshake_verify_finished` | 常数时间比较收到的 verify_data |
 | `aead_tls_handshake_transcript_hash` | 当前 Transcript-Hash |
 | `aead_tls_handshake_secret` | 复制派生密钥(`AEAD_TLS_HS_MILESTONE_*`) |
-| `aead_tls_handshake_change_cipher_spec` | 记录 CCS;绝不进入 transcript |
-| `aead_tls_handshake_alert` | 致命告警(level 2)使握手失败;警告(level 1)关闭,除非已完成 |
+| `aead_tls_handshake_change_cipher_spec` | 记录 CCS；绝不进入 transcript |
+| `aead_tls_handshake_alert` | 致命告警(level 2)使握手失败；警告(level 1)关闭，除非已完成 |
 
 ```c
 aead_tls_hs_state   aead_tls_handshake_state(const aead_tls_handshake *hs);

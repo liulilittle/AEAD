@@ -442,8 +442,8 @@ aead_status aead_tls12_exporter(aead_digest_alg alg,
 | `aead_tls12_finished` | `PRF(master_secret, "client finished"/"server finished", Hash(handshake_messages))[0..11]`（RFC 5246 §7.4.9） |
 | `aead_tls12_exporter` | `PRF(master_secret, label, client_random \|\| server_random \|\| context_value_length \|\| context_value)`（RFC 5705 §4） |
 
-`use_context` 对应 OpenSSL 的 `SSL_export_keying_material(..., use_context)`:
-为 0 时省略 context;为 1 时即使 context 为空也追加**2 字节大端 context 长度**。
+`use_context` 对应 OpenSSL 的 `SSL_export_keying_material(..., use_context)`：
+为 0 时省略 context；为 1 时即使 context 为空也追加**2 字节大端 context 长度**。
 两种情形不可互换。
 
 ### `aead_tls12_prf`
