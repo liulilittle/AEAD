@@ -35,6 +35,7 @@ GATES=(
     check-doc-macro-values.py
     check-doc-macro-usage.py
     check-header-self-containment.sh
+    check-script-interpreter.sh
     check-no-allocation.py
     check-doc-snippets.sh
 )

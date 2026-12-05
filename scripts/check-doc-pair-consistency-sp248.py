@@ -5,7 +5,10 @@
 # the translation defers to the header) are whitelisted by pair+block index.
 #
 # SUPERSEDED by check-doc-pair-consistency.py; do not wire this file into any
-# gate set.  This copy scans only docs/api (29 pairs) and therefore never sees
+# gate set.  It was named check-doc-pair-consistency.sh until round 802: the
+# file has always been Python, and the .sh name made check-doc-gates.sh's
+# extension dispatcher run it under bash, where it hangs instead of failing.
+# This copy scans only docs/api (29 pairs) and therefore never sees
 # the 7 pairs under docs/ and docs/guide/.  It also has no stale-whitelist
 # check, so a whitelist entry that no longer matches a real difference would
 # silently suppress future drift.  Kept only as a record of the SP248 shape.
