@@ -343,6 +343,13 @@ fi
 # ---------------------------------------------------------------------------
 if [ "${QUICK}" -eq 0 ] && [ "${RUN_QEMU}" -eq 1 ]; then
     run_stage "s390x big-endian" ./scripts/build-s390x-endian.sh --log build/s390x-endian.log
+    # Cheap wiring check, not a run: verify-s390x-gate.sh is the negative
+    # control for this gate (mutate aead_load_be32, assert the gate fails)
+    # but re-runs the whole gate three times (~786 s measured: one --quick
+    # run is 262 s), so it is a manual step, not a stage. This stage only
+    # asserts the gate and its control both exist and are mutually
+    # referenced, so deleting either does not go unnoticed.
+    run_stage "s390x gate wiring" ./scripts/check-s390x-gate-wiring.sh
 else
     skip_stage "s390x big-endian" "$([ "${QUICK}" -eq 1 ] && echo '--quick' || echo '--no-qemu')"
 fi
