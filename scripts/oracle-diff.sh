@@ -2,8 +2,9 @@
 # oracle-diff.sh -- differential test a candidate implementation against the
 # OpenSSL oracle.
 #
-# The oracle generates a deterministic request stream (--repeat/--seed), both
-# sides answer it, and the answers are compared line by line. The first
+# The oracle generates a deterministic request stream (--repeat/--seed, the
+# oracle's own options, see ossl_oracle --help), both sides answer it, and the
+# answers are compared line by line. The first
 # mismatch prints the complete request (algorithm, key, iv, aad, pt) and both
 # outputs.
 #
@@ -15,7 +16,10 @@
 #   scripts/oracle-diff.sh --candidate ./build/my_cli
 #   scripts/oracle-diff.sh --algo aes-128-gcm --count 2000 --seed 1 \
 #                          --candidate ./build/my_cli --stop-on-first
-#   scripts/oracle-diff.sh --count 500 --candidate ./build/my_cli --jobs 4
+#   scripts/oracle-diff.sh --count 500 --candidate ./build/my_cli
+#
+# --jobs is not implemented (the comparison is sequential); it is deliberately
+# not advertised here, and passing it exits 2 as an unknown argument.
 #
 # Exit: 0 = all compared lines match, 1 = mismatch or failure, 2 = usage.
 set -u

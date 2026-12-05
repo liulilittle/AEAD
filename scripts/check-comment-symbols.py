@@ -192,9 +192,9 @@ def strip_c_comments_and_strings(text):
     return ''.join(out)
 
 
-def build_symbol_universe():
+def build_symbol_universe(extra_roots=()):
     names = set()
-    for path in code_files(SYMBOL_ROOTS):
+    for path in code_files(tuple(SYMBOL_ROOTS) + tuple(extra_roots)):
         try:
             text = io.open(path, encoding='utf-8', errors='replace').read()
         except OSError:
@@ -219,10 +219,34 @@ def family_has_member(family_prefix, names):
 
 def main():
     global CHECKED
-    verbose = '--verbose' in sys.argv or '-v' in sys.argv
-    universe = build_symbol_universe()
+    args = sys.argv[1:]
+    verbose = '--verbose' in args or '-v' in args
 
-    for path in code_files(COMMENT_ROOTS):
+    # --src DIR: scan DIR instead of the default roots.  The usage advertises
+    # it as the scan target ([--src DIR]); it replaces COMMENT_ROOTS, it does
+    # not add to them -- a caller passing --src expects exactly that subtree.
+    # (Implementing it as an addition made --src bench still scan everything,
+    # so the flag appeared to do nothing while the usage promised a scope.)
+    extra = []
+    i = 0
+    while i < len(args):
+        if args[i] in ('--src', '-s') and i + 1 < len(args):
+            extra.append(args[i + 1])
+            i += 2
+        else:
+            i += 1
+    if extra:
+        roots = tuple(dict.fromkeys(extra))
+        for r in roots:
+            if not os.path.isdir(r):
+                print('RESULT: FAIL -- --src %r is not a directory; the scan '
+                      'would silently check nothing' % r)
+                return 1
+    else:
+        roots = COMMENT_ROOTS
+    universe = build_symbol_universe(extra)
+
+    for path in code_files(roots):
         rel = os.path.relpath(path, ROOT).replace('\\', '/')
         if rel in EXEMPT_FILES:
             continue
