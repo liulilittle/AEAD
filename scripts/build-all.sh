@@ -419,6 +419,13 @@ run_stage "ISA claim verification" ./scripts/verify-isa-claims.sh
 # headers, so both the binary and the source have to agree with the data.
 run_stage "KAT oracle sync" ./scripts/check-kat-binary-sync.py
 
+# Static counterpart to the stage above, and the one that names the defect:
+# every kat_*.h must be #included by verify_kats.c AND have its *_COUNT macro
+# drive a for-loop.  The runtime row accounting cannot tell "loop truncated"
+# from "header never included" -- it only sees a different total -- while this
+# gate prints the header and the macro.  It had no wire at all before round 809.
+run_stage "KAT header coverage" bash tests/oracle/check_kat_coverage.sh
+
 # A comment that names a function in call form, or a symbol family with the
 # `_*` wildcard, must name something the tree actually declares.  Two such
 # claims were fiction in this tree: aead_ccp.c described its Poly1305 bulk path

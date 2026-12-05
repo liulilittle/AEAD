@@ -21,7 +21,19 @@ if [ ! -f "$VERIFY" ]; then
 fi
 
 # 1. every kat_*.h in ../vectors must be #included by verify_kats.c
-for header in ../vectors/kat_*.h; do
+#
+# An unmatched glob expands to the literal pattern, which would make the loop
+# report "kat_*.h exists but is not #included" when in fact no header exists at
+# all -- a misleading message that hides the real problem (wrong directory or
+# an empty vectors tree).  Collect the headers first and fail closed if none.
+KAT_HEADERS=$(ls ../vectors/kat_*.h 2>/dev/null || true)
+if [ -z "$KAT_HEADERS" ]; then
+    echo "FAIL: no ../vectors/kat_*.h found; the scan is not working" >&2
+    echo "COVERAGE FAIL"
+    exit 1
+fi
+
+for header in $KAT_HEADERS; do
     base=$(basename "$header")
     if ! grep -q "^#include \"$base\"" "$VERIFY"; then
         echo "FAIL: $base exists but is not #included by $VERIFY"
@@ -31,7 +43,7 @@ done
 
 # 2. every included header must contribute a *_COUNT macro, and that macro
 #    must appear inside a for-loop bound (i.e. actually drive iteration)
-for header in ../vectors/kat_*.h; do
+for header in $KAT_HEADERS; do
     base=$(basename "$header")
     grep -q "^#include \"$base\"" "$VERIFY" || continue
     # the generated macro name is the upper-cased array name; derive it from
@@ -62,6 +74,15 @@ done
 
 echo "headers iterated: $checked"
 if [ "$fail" -ne 0 ]; then
+    echo "COVERAGE FAIL"
+    exit 1
+fi
+# A run that iterated zero headers proves nothing: every header missing its
+# include, or a verify_kats.c that no longer contains the loops, produces this
+# state and would otherwise report COVERAGE OK.  The caller is build-all, which
+# reads only the exit status.
+if [ "$checked" -eq 0 ]; then
+    echo "FAIL: no header was checked at all; the scan is not working" >&2
     echo "COVERAGE FAIL"
     exit 1
 fi
