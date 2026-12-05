@@ -26,6 +26,7 @@ GATES=(
     check-doc-test-count.py
     check-doc-qemu-models.py
     check-doc-digest-count.py
+    check-doc-oracle-count.py
     check-doc-cxx-counts.py
     check-doc-structs.py
     check-doc-signatures.py
