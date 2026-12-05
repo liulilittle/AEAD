@@ -399,6 +399,21 @@ else
     skip_stage "mips64 MSA gate" "--no-qemu"
 fi
 
+# Execution coverage for the mips64 cross tree: build-all's mips64 stage only
+# cross-compiles (build-wsl.sh release mips64) and never runs a single test.
+# build/mips64-check is a persistent tree in rebuild-known-trees.sh, so the
+# suite it holds is present whenever the tree is. This runs those tests under
+# qemu-mips64 (70 tests, excluding the ~426 s SLH-DSA parameter sweep) and is
+# measured at 97-114 s. It is SKIPPED without the emulator, since the suite
+# exits 3 (fail-closed) when the build declares no working emulator.
+if [ "${RUN_QEMU}" -eq 1 ] && command -v qemu-mips64 >/dev/null 2>&1; then
+    run_stage "mips64 cross suite (qemu)" \
+        ./scripts/qemu-cross-suite.sh --build-dir build/mips64-check \
+        --exclude pq_slhdsa
+else
+    skip_stage "mips64 cross suite (qemu)" "no qemu-mips64 or --no-qemu"
+fi
+
 # Behaviour gates cannot see a backend that lost its ISA instructions: every
 # SP4 backend falls back to portable when its probe says the extension is
 # absent, so the KAT stays green while the hardware path is gone.  This stage
