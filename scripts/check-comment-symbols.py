@@ -268,6 +268,14 @@ def main():
     if FAILURES:
         print('\nRESULT: FAIL (%d unresolvable comment symbol(s))' % len(FAILURES))
         return 1
+    # A run that resolved zero names proves nothing: an unreadable tree, a
+    # changed SYM_RE, or a COMMENT_ROOTS that no longer matches the layout all
+    # produce this state and would otherwise report PASS.  build-all's
+    # run_stage only reads the exit status, so PASS here means "verified".
+    if CHECKED == 0:
+        print('\nRESULT: FAIL -- zero comment symbols were checked; the scan is '
+              'not working (COMMENT_ROOTS=%s)' % (COMMENT_ROOTS,))
+        return 1
     print('RESULT: PASS')
     return 0
 

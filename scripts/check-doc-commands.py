@@ -110,7 +110,15 @@ def main():
     if failures:
         print('RESULT: FAIL -- %d documented command(s) refer to nothing real' % failures)
         return 1
-    print('RESULT: PASS -- every documented script/test-dir/target exists')
+    # Nothing matched means the documentation or the three patterns changed;
+    # either way no command was verified.  build-all's run_stage reads only the
+    # exit status, so a silent PASS here is recorded as a passing stage.
+    if not seen:
+        print('RESULT: FAIL -- no documented command was found at all; the scan '
+              'is not working (%d doc file(s) read)' % len(documented_files()))
+        return 1
+    print('RESULT: PASS -- every documented script/test-dir/target exists '
+          '(%d reference(s) checked)' % len(seen))
     return 0
 
 
