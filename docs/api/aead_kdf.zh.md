@@ -625,5 +625,5 @@ TLS 1.3 exporter 是**两步**构造（RFC 8446 §7.5）；无 context 与空 co
 ## 另见
 
 - [`aead_tls_handshake.h`](aead_tls_handshake.zh.md) — L2 握手状态机
-- [`aead_digest.h`](aead_digest.zh.md) — 16 种摘要与 XOF
+- [`aead_digest.h`](aead_digest.zh.md) — 18 种摘要与 XOF
 - [guide/digests.zh.md](../guide/digests.zh.md) — 摘要库用法

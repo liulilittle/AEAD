@@ -34,6 +34,11 @@ DOCS = os.path.join(ROOT, 'docs')
 COUNT_CLAIM = re.compile(
     r'\b(\d{1,3})\s+(?:digest\s+)?algorithms?\b', re.I)
 CN_CLAIM = re.compile(u'(\\d{1,3})\\s*种算法')
+# A cross-reference that names the digest library by size: "18 digests and
+# XOFs" / "18 种摘要与 XOF".  Distinct from the "all N algorithms" heading
+# form because the noun is "digest", not "algorithm".
+XREF_CLAIM = re.compile(r'(\d{1,3})\s+digests?\b', re.I)
+XREF_CN_CLAIM = re.compile(u'(\\d{1,3})\\s*种摘要')
 
 
 def digest_count():
@@ -111,14 +116,25 @@ def main():
                           COUNT_CLAIM.finditer(line)]
             candidates += [(int(m.group(1)), m) for m in
                            CN_CLAIM.finditer(line)]
+            candidates += [(int(m.group(1)), m) for m in
+                           XREF_CLAIM.finditer(line)]
+            candidates += [(int(m.group(1)), m) for m in
+                           XREF_CN_CLAIM.finditer(line)]
             for n, _m in candidates:
                 # Only a claim that this is the whole set is checkable: the
-                # text must say "all", or be a section heading "The N
-                # algorithms" / "N 种算法".
+                # text must say "all", be a section heading "The N
+                # algorithms" / "N 种算法", or be a cross-reference that
+                # names the whole library ("— N digests and XOFs").  The last
+                # form was ungated until round 806: docs/api/aead_kdf.{en,zh}.md
+                # both pointed at aead_digest.h as "16 digests" while the enum
+                # defined 18, and neither the "all N" nor the heading pattern
+                # matched a bullet link.
                 if not (re.search(r'\ball\s+%d\b' % n, line, re.I)
                         or re.match(r'^#+\s*(?:The\s+)?\d+\s+'
                                     r'(?:digest\s+)?algorithms?', line, re.I)
-                        or re.match(u'^#+\\s*\\d+\\s*种算法', line)):
+                        or re.match(u'^#+\\s*\\d+\\s*种算法', line)
+                        or re.search(r'[-\u2014]\s*%d\s+digests?\b' % n, line, re.I)
+                        or re.search(u'[-\u2014]\\s*%d\\s*种摘要' % n, line)):
                     continue
                 checked += 1
                 if n != actual:

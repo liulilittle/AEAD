@@ -633,5 +633,5 @@ empty context produce the same value.
 ## See also
 
 - [`aead_tls_handshake.h`](aead_tls_handshake.en.md) — L2 handshake state machine
-- [`aead_digest.h`](aead_digest.en.md) — 16 digests and XOFs
+- [`aead_digest.h`](aead_digest.en.md) — 18 digests and XOFs
 - [guide/digests.en.md](../guide/digests.en.md) — digest library usage
