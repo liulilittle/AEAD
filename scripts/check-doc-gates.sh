@@ -23,6 +23,7 @@ GATES=(
     check-doc-table-shape.py
     check-doc-public-names.py
     check-doc-platform-counts.py
+    check-doc-test-count.py
     check-doc-qemu-models.py
     check-doc-digest-count.py
     check-doc-cxx-counts.py

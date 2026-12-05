@@ -120,7 +120,9 @@ target_link_libraries(myapp PRIVATE aead::cxx)    # C++ (pulls in aead)
 ctest --test-dir build/wsl-release-native --output-on-failure
 ```
 
-37 tests in the default configuration. `include/aead/aead_pq_slhdsa.h` was added
+90 tests in the default configuration; the table below names the groups that
+matter for a first read rather than every registered target. `ctest -N` is the
+authority for the exact set. `include/aead/aead_pq_slhdsa.h` was added
 by a separate work stream and currently has no test target registered here, so it
 is documented but not exercised by this suite:
 
