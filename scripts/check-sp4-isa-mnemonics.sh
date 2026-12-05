@@ -189,9 +189,17 @@ while IFS='|' read -r arch src sym name; do
 done <<< "${SLOT_SOURCE_CHECKS}"
 
 echo
+# A run that checked nothing proves nothing, and exiting 0 for it makes an
+# empty build look like a passing gate: build-all's run_stage records rc=0 as
+# PASS and prints no reason.  The five backends are the whole subject of this
+# gate, so the absence of every one of them is a broken invocation (wrong
+# --build-root, or the SP4 trees were never configured), not a clean skip.
+# Individual missing objects are still a legitimate SKIP below, because a
+# partially-configured tree is normal while the same run can still verify the
+# rest.
 if [ "${CHECKED}" -eq 0 ]; then
-    echo "RESULT: SKIP -- no SP4 backend object present under ${BUILD_ROOT}"
-    exit 0
+    echo "RESULT: FAIL -- no SP4 backend object or source was checked under ${BUILD_ROOT}; the scan is not working" >&2
+    exit 1
 fi
 if [ "${FAILURES}" -ne 0 ]; then
     echo "RESULT: FAIL (${FAILURES} of ${CHECKED} below the minimum, ${SKIPPED} skipped)"
