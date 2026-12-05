@@ -485,8 +485,8 @@ floor_for() {
         poly1305)    printf '0.1400' ;;
         sm4-ctr)     printf '3.4500' ;;
         sha-512)     printf '2.5000' ;;
-        sha-256)     printf '0.9500' ;;
-        sha-224)     printf '0.9500' ;;
+        sha-256)     printf '1.0000' ;;
+        sha-224)     printf '1.0000' ;;
         sha3-256)    printf '5.2000' ;;
         sha3-512)    printf '13.9000' ;;
         blake2b)     printf '1.8500' ;;
