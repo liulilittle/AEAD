@@ -406,11 +406,18 @@ run_stage "sp4 ISA mnemonics" ./scripts/check-sp4-isa-mnemonics.sh
 # path forever.  Neither the mnemonics stage above nor any behaviour test can
 # see that, so the flags themselves are asserted here.
 run_stage "ISA flag propagation" ./scripts/verify-isa-flags.sh
-
 # A file named after an ISA extension must implement that extension, or carry
 # an explicit exemption.  Scoped to src/x86; recorded here because it was an
 # independent gate that nothing ran -- its regression was unguarded.
 run_stage "ISA claim verification" ./scripts/verify-isa-claims.sh
+
+# tests/oracle/verify_kats ships as a committed binary and is the only thing
+# that checks the RFC KAT headers against an OpenSSL oracle.  Round 808 found
+# it 243 rows stale: a source change added check_camellia() but the binary was
+# never rebuilt, so the shipped executable silently verified the pre-camellia
+# set.  This rebuilds from the current source and compares row totals with the
+# headers, so both the binary and the source have to agree with the data.
+run_stage "KAT oracle sync" ./scripts/check-kat-binary-sync.py
 
 # A comment that names a function in call form, or a symbol family with the
 # `_*` wildcard, must name something the tree actually declares.  Two such

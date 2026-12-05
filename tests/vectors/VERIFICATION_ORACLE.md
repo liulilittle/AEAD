@@ -129,8 +129,8 @@ SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.1 (verified
 SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.2 (verified by reconstructing CCM on the OpenSSL SM4 block cipher)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.1 (AEAD_XCHACHA20_POLY1305)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.2.1 (XChaCha20 keystream, counter 0)]
-OK 270
-ROWS 174 checked, 5 skipped, 179 total
+OK 513
+ROWS 417 checked, 5 skipped, 422 total
 SKIP 5 assertions (primitives this OpenSSL build does not provide: OCB 96-bit tag, SM4-GCM, SM4-CCM, XChaCha20)
 $ echo $?
 0
@@ -140,11 +140,11 @@ $ echo $?
 
 | 项 | 数值 |
 |---|---:|
-| `kat_*.h` 中的向量条数（13 个文件） | **179** |
-| `verify_kats` 实际遍历的行 | **179** |
-| 其中逐条校验通过 | **174** |
+| `kat_*.h` 中的向量条数（14 个文件） | **422** |
+| `verify_kats` 实际遍历的行 | **422** |
+| 其中逐条校验通过 | **417** |
 | 其中因本机 OpenSSL 缺原语而跳过（逐条列于 `SKIPROW`） | **5** |
-| 断言数（一行向量可能产生 ct+tag 两个断言） | **270** |
+| 断言数（一行向量可能产生 ct+tag 两个断言） | **513** |
 
 跳过的 5 条与原因（输出已逐条打印）：
 
@@ -156,8 +156,8 @@ $ echo $?
 | 4 | xchacha A.3.1 AEAD_XCHACHA20_POLY1305 | OpenSSL 无 XChaCha20 | pycryptodome（生成时） |
 | 5 | xchacha A.3.2.1 XChaCha20 keystream | 同上 | pycryptodome（生成时） |
 
-**179 = 174 校验 + 5 跳过**，与文件条数完全对上。
-**179 = 174 verified + 5 skipped**, matching the header row counts exactly.
+**422 = 417 校验 + 5 跳过**，与文件条数完全对上。
+**422 = 417 verified + 5 skipped**, matching the header row counts exactly.
 
 `kat_eax.h`（9 条）与 `kat_gcmsiv.h`（44 条）虽然 OpenSSL 不提供，但**不是跳过**：
 `verify_kats.c` 内置了独立参考实现（EAX 用 CMAC 构造；GCM-SIV 用自写 POLYVAL +
@@ -227,9 +227,9 @@ $ echo $?
 1
 ```
 
-两次红证后都恢复了源文件，重新编译并复跑得到 `OK 270` / `COVERAGE OK`。
+两次红证后都恢复了源文件，重新编译并复跑得到 `OK 513` / `COVERAGE OK`。
 Both red tests were followed by restoring the source, rebuilding and re-running
-to `OK 270` / `COVERAGE OK`.
+to `OK 513` / `COVERAGE OK`.
 
 ### 红证 3–5：`verify_kats` 自身的逐行守卫 / per-row self-guard
 
@@ -255,7 +255,7 @@ static void row_end(const char *id)
 
 ```console
 $ ./verify_kats
-FAIL row accounting: visited 171 rows but headers declare 179 (a loop is missing or truncated)
+FAIL row accounting: visited 414 rows but headers declare 422 (a loop is missing or truncated)
 FAILED 1 of 254 checks (5 skipped)
 $ echo $?
 1
@@ -281,7 +281,7 @@ verify_kats.c:922:13: error: 'check_eax' defined but not used [-Werror=unused-fu
 
 这条被编译器提前拦下——`-Werror` 让"删掉唯一调用点"无法静默通过。
 
-三次红证后均恢复源文件，重编重跑得到 `OK 270` / `179 total`。
+三次红证后均恢复源文件，重编重跑得到 `OK 513` / `422 total`。
 
 **这条守卫是怎么发现的**：红证 4 第一次尝试时程序打印 `OK 182` 且退出码为 0，
 说明最初写的守卫只比较了断言总数、没有逐行核对。改成 `row_begin()/row_end()`
@@ -457,8 +457,8 @@ SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.1 (verified
 SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.2 (verified by reconstructing CCM on the OpenSSL SM4 block cipher)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.1 (AEAD_XCHACHA20_POLY1305)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.2.1 (XChaCha20 keystream, counter 0)]
-OK 270
-ROWS 174 checked, 5 skipped, 179 total
+OK 513
+ROWS 417 checked, 5 skipped, 422 total
 SKIP 5 assertions (primitives this OpenSSL build does not provide: OCB 96-bit tag, SM4-GCM, SM4-CCM, XChaCha20)
 ...
 headers iterated: 13

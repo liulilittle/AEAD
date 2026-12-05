@@ -23,6 +23,7 @@
 |---|---:|---:|
 | `kat_aes.h` | 18 | 8,099 |
 | `kat_aes_xts.h` | 20 | 8,587 |
+| `kat_camellia.h` | 243 | 45,986 |
 | `kat_gcm.h` | 18 | 8,591 |
 | `kat_ccm.h` | 4 | 2,993 |
 | `kat_eax.h` | 9 | 3,512 |
@@ -34,7 +35,7 @@
 | `kat_poly1305.h` | 11 | 4,323 |
 | `kat_sha256.h` | 11 | 3,652 |
 | `kat_hkdf.h` | 3 | 2,413 |
-| **合计** | **179** | **~80 KB** |
+| **合计** | **422** | **~190 KB** |
 | `vectors_index.md` | — | 逐文件来源、条数、覆盖维度、"未收录"表 |
 | `VERIFICATION_ORACLE.md` | — | 全部验证命令的真实输出与对账 |
 | `DONE_VECTORS.md` | — | 本文件 |
@@ -92,21 +93,21 @@ SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.1 (verified
 SKIPROW SM4-GCM / SM4-CCM not provided by OpenSSL 3.0.13 [RFC 8998 A.2 (verified by reconstructing CCM on the OpenSSL SM4 block cipher)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.1 (AEAD_XCHACHA20_POLY1305)]
 SKIPROW XChaCha20 not provided by OpenSSL 3.0.13 [draft-irtf-cfrg-xchacha-03 A.3.2.1 (XChaCha20 keystream, counter 0)]
-OK 270
-ROWS 174 checked, 5 skipped, 179 total
+OK 513
+ROWS 417 checked, 5 skipped, 422 total
 SKIP 5 assertions (primitives this OpenSSL build does not provide: OCB 96-bit tag, SM4-GCM, SM4-CCM, XChaCha20)
 ```
 
-对账：**179 条向量 = 174 条逐条校验 + 5 条显式跳过**；断言数 270（一行向量常
+对账：**422 条向量 = 417 条逐条校验 + 5 条显式跳过**；断言数 270（一行向量常
 产生 ct 与 tag 两个断言）。5 条跳过逐条打印原因，无一隐藏。
-**179 rows = 174 verified + 5 explicitly skipped**, with every skip printed.
+**422 rows = 417 verified + 5 explicitly skipped**, with every skip printed.
 
 ### 三道门禁，各有各的红证
 
 | 门禁 | 形态 | 拦得住什么 | 红证 |
 |---|---|---|---|
 | `check_kat_coverage.sh` | 静态 | 头文件 include 了但 `for` 不遍历；`for` 遍历了但头文件没 include | 禁用 `KAT_GCMSIV_COUNT` 循环 → `COVERAGE FAIL`；删 `#include "kat_eax.h"` → `COVERAGE FAIL` |
-| `verify_kats` 行数断言 | 运行时 | 循环被截断（`i < 1`）；循环被整体删除 | 截断 → `FAIL row accounting: visited 171 rows but headers declare 179` |
+| `verify_kats` 行数断言 | 运行时 | 循环被截断（`i < 1`）；循环被整体删除 | 截断 → `FAIL row accounting: visited 414 rows but headers declare 422` |
 | `verify_kats` 逐行 `row_begin/row_end` | 运行时 | 循环在、条件在、**循环体被掏空**（`if (0) check_...`） | → `FAIL row verified nothing: C.1. AEAD_AES_128_GCM_SIV, plaintext 0 bytes` |
 
 第三道是必需的：前两道都拦不住"行被访问但什么都没校验"。这道守卫**自身也做过

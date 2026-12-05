@@ -89,7 +89,7 @@ Output lands in `tests/vectors/generated/*.txt` as alternating
 
 ```bash
 cd tests/oracle
-./verify_kats          # 期望：OK 270 / ROWS 174 checked, 5 skipped, 179 total
+./verify_kats          # 期望：OK 513 / ROWS 417 checked, 5 skipped, 422 total
 ./check_kat_coverage.sh
 ```
 
