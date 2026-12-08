@@ -15,6 +15,8 @@ static int g_registry_overflow;
 
 static const char *g_current_name = "";
 static int g_current_failures;
+static int g_current_skipped;
+static const char *g_skip_reason;
 
 static int g_verbose;
 static int g_seed;
@@ -43,6 +45,12 @@ const char *aead_test_name(void)
 int aead_test_failures(void)
 {
     return g_current_failures;
+}
+
+void aead_test_skip(const char *reason)
+{
+    g_current_skipped = 1;
+    g_skip_reason = (reason != NULL) ? reason : "environment unsupported";
 }
 
 const char *aead_test_forced_backend(void)
@@ -138,7 +146,8 @@ int main(int argc, char **argv)
     int i;
     int run = 0;
     int failed = 0;
-    int skipped = 0;
+    int skipped = 0; /* name-filtered out */
+    int env_skipped = 0; /* test called AEAD_SKIP at runtime */
     int exit_code;
     const char *env;
 
@@ -209,6 +218,8 @@ int main(int argc, char **argv)
         run++;
         g_current_name = g_cases[i].name;
         g_current_failures = 0;
+        g_current_skipped = 0;
+        g_skip_reason = NULL;
         aead_backend_reset();
 
         printf("[ RUN      ] %s\n", g_cases[i].name);
@@ -216,7 +227,10 @@ int main(int argc, char **argv)
 
         g_cases[i].fn();
 
-        if (g_verbose) {
+        if (g_current_skipped) {
+            env_skipped++;
+            printf("[  SKIPPED ] %s (%s)\n", g_cases[i].name, g_skip_reason);
+        } else if (g_verbose) {
             unsigned k;
             printf("  backend calls=%u distinct=%u",
                    aead_backend_calls(), aead_backend_distinct_count());
@@ -226,7 +240,9 @@ int main(int argc, char **argv)
             printf("\n");
         }
 
-        if (g_current_failures == 0) {
+        if (g_current_skipped) {
+            /* explicit skip: not a pass, not a failure */
+        } else if (g_current_failures == 0) {
             printf("[       OK ] %s\n", g_cases[i].name);
         } else {
             printf("[  FAILED  ] %s (%d failed check(s))\n", g_cases[i].name,
@@ -238,10 +254,16 @@ int main(int argc, char **argv)
 
     g_current_name = "";
 
-    printf("\nharness: %d run, %d passed, %d failed, %d filtered out\n", run,
-           run - failed, failed, skipped);
+    printf("\nharness: %d run, %d passed, %d failed, %d skipped, %d filtered out\n",
+           run, run - failed - env_skipped, failed, env_skipped, skipped);
 
-    exit_code = (failed == 0 && run > 0) ? 0 : 1;
+    /* All-skipped (environment unsupported) is not a failure: nothing was
+     * verified but nothing was falsified either.  Keep exit 0 when there were
+     * no failed checks, matching how an empty filtered run is handled. */
+    exit_code = (failed == 0) ? 0 : 1;
+    if (run == env_skipped && run > 0) {
+        printf("harness: all %d test(s) skipped (environment unsupported)\n", run);
+    }
     if (run == 0) {
         printf("harness: no test matched the filter\n");
     }

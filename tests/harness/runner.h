@@ -51,6 +51,14 @@ int aead_test_failures(void);
  * this variable: the library under test reads it itself. */
 const char *aead_test_forced_backend(void);
 
+/* Skip the running test because the environment cannot exercise it (for
+ * example AEAD_FORCE_BACKEND names a backend the host CPU lacks).  A skipped
+ * test is neither passed nor failed; it is reported separately so it cannot
+ * masquerade as coverage.  The test function should return immediately after
+ * calling this. */
+void aead_test_skip(const char *reason);
+#define AEAD_SKIP(reason) aead_test_skip(reason)
+
 /* ------------------------------------------------------------------ */
 /* Auto-registration                                                   */
 /* ------------------------------------------------------------------ */

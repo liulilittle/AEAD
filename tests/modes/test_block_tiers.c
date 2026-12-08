@@ -88,12 +88,29 @@ static aead_cipher cipher_for_key_len(size_t key_len)
 
 AEAD_TEST(block_tiers_ecb_cbc_kat)
 {
+    const char *forced = aead_test_forced_backend();
     uint8_t key[32];
     uint8_t iv[16];
     uint8_t pt[16];
     uint8_t want[16];
     uint8_t got[16];
     uint8_t back[16];
+
+    /* Each ctest entry forces one backend via AEAD_FORCE_BACKEND.  On a host
+     * whose CPU lacks that backend's ISA the force is refused and key init
+     * would fail, leaving an uninitialised key for every vector below.  Skip
+     * explicitly instead of reporting spurious KAT failures (or a false pass
+     * with no checks). */
+    if (forced != NULL && forced[0] != '\0') {
+        aead_backend be = AEAD_BACKEND_AUTO;
+        if (aead_backend_from_name(forced, &be) != AEAD_OK ||
+            be == AEAD_BACKEND_AUTO ||
+            aead_backend_compiled(be) == 0 ||
+            aead_backend_available(be) == 0) {
+            AEAD_SKIP("forced backend unavailable on this CPU");
+            return;
+        }
+    }
     size_t out_len = 0u;
     size_t i;
 

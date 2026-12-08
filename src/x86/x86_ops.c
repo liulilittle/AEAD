@@ -260,9 +260,12 @@ const aead_backend_ops aead_avx2_ops = AEAD_X86_TABLE(
     avx2_c_des, avx2_c_des3, avx2_c_seed);
 
 const aead_backend_ops aead_vaes_ops = AEAD_X86_TABLE(
+    /* xts_bulk stays NULL: aead_xts_vaes512 is a ZMM kernel needing
+     * AVX-512F/VL/BW, but the VAES gate only requires YMM.  On a VAES-without-
+     * AVX512 CPU the kernel would SIGILL, so XTS takes the portable path. */
     vaes_c_enc, vaes_c_dec, vaes_c_ctr, vaes_c_cbc_enc, vaes_c_cbc_dec,
     vaes_c_sm4_enc, vaes_c_sm4_dec, vaes_c_sm4_ctr, vaes_c_ghash,
-    vaes_c_chacha, NULL, aead_xts_vaes512, vaes_c_aria,
+    vaes_c_chacha, NULL, NULL, vaes_c_aria,
     vaes_c_camellia,
     vaes_c_des, vaes_c_des3, vaes_c_seed);
 
@@ -309,7 +312,7 @@ const aead_backend_ops aead_vaes_ops = {
     aead_vaes_cbc_encrypt, aead_vaes_cbc_decrypt,
     aead_sm4_encrypt_block_soft, aead_sm4_decrypt_block_soft,
     aead_sm4_ctr_soft, aead_ghash_pclmul,
-    aead_chacha20_xor_avx2, aead_poly1305_soft, NULL, aead_xts_vaes512,
+    aead_chacha20_xor_avx2, aead_poly1305_soft, NULL, NULL,
     aead_aria_aesni_blocks, aead_camellia_aesni_blocks,
     aead_des_bitsliced_blocks, aead_des_ede3_bitsliced_blocks,
     aead_seed_aesni_blocks
