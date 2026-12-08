@@ -90,6 +90,20 @@ jobs:
           ${{ matrix.cc }} --version
           ${{ matrix.cxx }} --version
 
+      # The mips64 toolchain file pins CMAKE_CXX_COMPILER to a -13 suffix,
+      # but Ubuntu 24.04's g++-mips64-linux-gnuabi64 may ship a different
+      # version (e.g. -14) depending on the archive snapshot.  Alias whatever
+      # version is installed to the pinned name so the toolchain is portable.
+      - name: Align mips64 toolchain compiler name
+        if: matrix.arch == 'mips64'
+        run: |
+          if [ ! -x /usr/bin/mips64-linux-gnuabi64-g++-13 ]; then
+            cxx=$(ls /usr/bin/mips64-linux-gnuabi64-g++-* 2>/dev/null | head -1)
+            test -n "$cxx" || { echo "no mips64 cross g++ installed" >&2; exit 1; }
+            sudo ln -sf "$(basename "$cxx")" /usr/bin/mips64-linux-gnuabi64-g++-13
+          fi
+          /usr/bin/mips64-linux-gnuabi64-g++-13 --version
+
       # --build-only compiles the full test-enabled tree (the shared harness
       # included) with AEAD_STRICT_WARNINGS=ON, but does not run ctest: these
       # cross binaries cannot execute on the x86_64 host.  This is what gives
