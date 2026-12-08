@@ -774,7 +774,15 @@ bool destroyed_bytes_are_zero()
     obj->~T();
 
     for (std::size_t i = 0; i < sizeof(T); i++) {
-        if (buf[i] != 0u) {
+        /* Read through a volatile pointer: GCC vectorises a plain byte loop
+         * into a __vector(32) load and, because the bytes were written through
+         * the placement-new `obj` pointer, loses the alias chain back to
+         * `buf` and reports "used uninitialized" under -Werror.  The buffer is
+         * fully initialised by the memset above; volatile only forces the
+         * byte-at-a-time read that reflects the actual contract being tested.
+         */
+        const volatile unsigned char *p = buf + i;
+        if (*p != 0u) {
             return false;
         }
     }
