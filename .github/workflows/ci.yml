@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ninja-build cmake gcc g++ python3 bash coreutils
+          sudo apt-get install -y -qq ninja-build cmake gcc g++ python3 bash coreutils libssl-dev
 
       - name: Configure and build (GCC, native, release)
         run: bash scripts/build-wsl.sh release native --jobs "$(nproc)"
@@ -41,6 +41,12 @@ jobs:
             cat build.log >&2
             echo "::error::build produced warnings or errors" && exit 1
           fi
+
+      - name: Build the oracle helper used by the doc gates
+        run: |
+          cd tests/oracle
+          gcc -std=c99 -O2 -Wall -Wextra -Werror -o ossl_oracle ossl_oracle.c -lcrypto
+          ./ossl_oracle --list
 
       - name: Run documentation/code gates
         run: bash scripts/check-doc-gates.sh
