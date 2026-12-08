@@ -54,6 +54,48 @@ jobs:
       - name: Run script interpreter gate
         run: bash scripts/check-script-interpreter.sh
 
+  build-cross:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: riscv64
+            cc: riscv64-linux-gnu-gcc
+            pkg: gcc-riscv64-linux-gnu
+          - arch: mips64
+            cc: mips64-linux-gnuabi64-gcc
+            pkg: gcc-mips64-linux-gnuabi64
+          - arch: s390x
+            cc: s390x-linux-gnu-gcc
+            pkg: gcc-s390x-linux-gnu
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake python3 bash coreutils ${{ matrix.pkg }}
+          ${{ matrix.cc }} --version
+
+      # --build-only compiles the full test-enabled tree (the shared harness
+      # included) with AEAD_STRICT_WARNINGS=ON, but does not run ctest: these
+      # cross binaries cannot execute on the x86_64 host.  This is what gives
+      # harness changes cross-architecture warning coverage.
+      - name: Cross-build (${{ matrix.arch }}, ${{ matrix.cc }})
+        run: |
+          bash scripts/build-wsl.sh release ${{ matrix.arch }} --build-only --jobs "$(nproc)" 2>&1 | tee cross-build.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Check for cross-build warnings
+        run: |
+          if grep -Ei 'warning:|error:' cross-build.log; then
+            cat cross-build.log >&2
+            echo "::error::cross build produced warnings or errors" && exit 1
+          fi
+
   build-msvc:
     runs-on: windows-latest
     timeout-minutes: 20

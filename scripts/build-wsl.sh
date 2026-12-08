@@ -6,7 +6,7 @@
 #   scripts/build-wsl.sh [debug|release] [native|aarch64|s390x|riscv64|mips64
 #                        |loongarch64|ppc64le] [--sanitize]
 #                        [--compiler gcc|clang] [--clean] [--jobs N]
-#                        [--no-tests]
+#                        [--no-tests] [--build-only]
 #
 # Output directory:
 #   build/wsl-<mode>-<arch>          (gcc, the default)
@@ -20,6 +20,11 @@
 # catches defects a test build cannot, for example an unused parameter that only
 # becomes unused once the reporting macro compiles away.  ctest is skipped
 # because there is nothing to run.
+#
+# --build-only compiles the full test-enabled tree (harness included) but does
+# not run ctest.  This is for cross toolchains whose binaries cannot execute on
+# the host: CI still gets strict-warning coverage of every translation unit,
+# including the shared test harness, without needing an emulator.
 #
 # The script is idempotent: re-running it reconfigures the existing build tree
 # and rebuilds only what changed. A cached tree produced by a different
@@ -37,9 +42,10 @@ SANITIZE=0
 CLEAN=0
 JOBS=""
 NO_TESTS=0
+BUILD_ONLY=0
 
 usage() {
-    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit "${1:-0}"
 }
 
@@ -49,6 +55,7 @@ while [ $# -gt 0 ]; do
         native|aarch64|riscv64|mips64|loongarch64|s390x|ppc64le) ARCH="$1" ;;
         --sanitize)      SANITIZE=1 ;;
         --no-tests)      NO_TESTS=1 ;;
+        --build-only)    BUILD_ONLY=1 ;;
         --clean)         CLEAN=1 ;;
         --compiler)      shift; COMPILER="${1:-}" ;;
         --compiler=*)    COMPILER="${1#*=}" ;;
@@ -201,6 +208,8 @@ cmake "${BUILD_ARGS[@]}"
 echo "== ctest"
 if [ "${NO_TESTS}" -eq 1 ]; then
     echo "   (shipped configuration: AEAD_BUILD_TESTS=OFF, nothing to run)"
+elif [ "${BUILD_ONLY}" -eq 1 ]; then
+    echo "   (build-only: cross binaries cannot execute on this host)"
 elif [ "${ARCH}" = "aarch64" ]; then
     echo "   (cross build: tests are executed through qemu-aarch64 via CMAKE_CROSSCOMPILING_EMULATOR)"
     ctest --test-dir "${BUILD_DIR}" --output-on-failure
