@@ -53,3 +53,29 @@ jobs:
 
       - name: Run script interpreter gate
         run: bash scripts/check-script-interpreter.sh
+
+  build-msvc:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # build-msvc.ps1 compiles with /W4 /WX and runs the full smoke/harness/
+      # C++ link suites; its build.log is the authoritative warning record.
+      - name: Build and test (MSVC, x64, /W4 /WX)
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-msvc.ps1 -Config Release -RunTests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check for MSVC warnings
+        shell: pwsh
+        run: |
+          $log = Get-Content -LiteralPath build\msvc-x64\build.log
+          $bad = $log | Select-String -Pattern 'warning [A-Z]+\d+:|error [A-Z]+\d+:'
+          if ($bad) {
+            $bad | ForEach-Object { Write-Host $_.Line }
+            Write-Error 'MSVC build produced warnings or errors'
+            exit 1
+          }
