@@ -1,6 +1,6 @@
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(ROOT, 'src')
 
 # The cryptographic core: everything except the optional transport layer.

@@ -25,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORACLE_DIR = os.path.join(ROOT, 'tests', 'oracle')
 SRC = os.path.join(ORACLE_DIR, 'verify_kats.c')
 BIN = os.path.join(ORACLE_DIR, 'verify_kats')

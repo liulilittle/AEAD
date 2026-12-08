@@ -8,7 +8,7 @@
 # SP286: a blank line between members is legal).
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
 
 INLINE = re.compile(

@@ -8,7 +8,7 @@
 # documents a member while sitting on its own line.
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HDR = os.path.join(ROOT, 'include/aead')
 
 ENUM = re.compile(

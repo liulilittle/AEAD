@@ -20,7 +20,7 @@ import os
 import re
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGETS = [
     os.path.join(ROOT, 'scripts', 'build-all.sh'),
     os.path.join(ROOT, 'scripts', 'rebuild-known-trees.sh'),

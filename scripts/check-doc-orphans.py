@@ -11,7 +11,7 @@
 # can be justified or removed.
 import io, os, re, subprocess, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HDR = os.path.join(ROOT, 'include/aead')
 SRC = os.path.join(ROOT, 'src')
 TESTS = os.path.join(ROOT, 'tests')

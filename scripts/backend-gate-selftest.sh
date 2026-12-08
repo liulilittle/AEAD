@@ -10,7 +10,7 @@
 # harness, so it exercises exactly the same reporting channel the library will
 # use once it calls aead_backend_report().
 set -u
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 
 W=/tmp/backend-gate
 rm -rf "$W"

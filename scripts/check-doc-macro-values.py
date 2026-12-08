@@ -11,7 +11,7 @@
 # problem -- see the separate macro-usage report).
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs/api')
 INC = os.path.join(ROOT, 'include/aead')
 

@@ -24,7 +24,7 @@ import re
 import subprocess
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, 'tests', 'vectors', 'VERIFICATION_ORACLE.md')
 ORACLE = os.path.join(ROOT, 'tests', 'oracle', 'ossl_oracle')
 GENERATED = os.path.join(ROOT, 'tests', 'vectors', 'generated')

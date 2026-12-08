@@ -12,7 +12,7 @@
 #   - macros whose name appears in docs/ -- documenting it IS a use.
 import io, os, re, subprocess, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INC = os.path.join(ROOT, 'include/aead')
 
 SOURCE_DIRS = ['src', 'tests', 'bench']

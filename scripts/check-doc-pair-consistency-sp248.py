@@ -14,7 +14,7 @@
 # silently suppress future drift.  Kept only as a record of the SP248 shape.
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs/api')
 
 # pair stem -> set of block indices whose CODE difference is deliberate.

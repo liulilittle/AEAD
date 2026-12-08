@@ -2,7 +2,7 @@
 # Compile only the digest-layer translation units with the shipped-build flags
 # (AEAD_BUILD_TESTS=OFF => no AEAD_TESTING define, no test harness include).
 set -uo pipefail
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 OUT=/tmp/digest-ship-obj
 rm -rf "$OUT"; mkdir -p "$OUT"
 

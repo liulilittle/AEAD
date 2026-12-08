@@ -11,7 +11,7 @@
 # and lack any range guard.
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HDR = os.path.join(ROOT, 'include/aead')
 
 def strip_comments(t):

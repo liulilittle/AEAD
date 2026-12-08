@@ -5,7 +5,7 @@
 # the translation defers to the header) are whitelisted by pair+block index.
 import io, os, re, sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs/api')
 
 # pair stem -> set of block indices whose CODE difference is deliberate.

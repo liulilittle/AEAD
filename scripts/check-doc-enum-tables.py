@@ -30,7 +30,7 @@ import os
 import re
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HDR = os.path.join(ROOT, 'include/aead')
 DOCS = os.path.join(ROOT, 'docs/api')
 

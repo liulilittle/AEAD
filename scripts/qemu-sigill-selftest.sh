@@ -4,7 +4,7 @@
 #   1. the matrix classifies its traps as SIGILL(unexpected) and fails, and
 #   2. with an expectation manifest it classifies them as SIGILL(expected).
 set -u
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 
 PROBE_DIR=/tmp/sigill
 mkdir -p "$PROBE_DIR"

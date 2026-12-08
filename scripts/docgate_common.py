@@ -10,7 +10,7 @@ single fact.
 import os
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # A narrowed scan scope fails silently: the gates simply check fewer files and
 # still print PASS (measured: flattening this function to os.listdir dropped

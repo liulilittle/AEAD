@@ -20,7 +20,7 @@ import re
 import subprocess
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, 'docs', 'build.md')
 
 CLAIM = re.compile(r'(\d+)\s+tests? in the default configuration')

@@ -20,7 +20,7 @@
 # REFUSED implementation fails the selftest.
 #
 set -u
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 
 W=/tmp/refused-probe
 rm -rf "$W"

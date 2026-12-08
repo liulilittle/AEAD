@@ -26,7 +26,7 @@ import os
 import re
 import sys
 
-ROOT = '/mnt/f/AEAD'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Files are checked under these roots; the symbol universe is the union of all
 # of them, so a comment in src/ may name a test-only helper and vice versa.

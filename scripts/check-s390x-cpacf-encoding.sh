@@ -14,7 +14,7 @@
 #     (authoritative: Linux arch/s390/include/asm/cpacf.h:333 and
 #      OpenSSL crypto/aes/asm/aes-s390x.pl:264 `km %r4,%r2`, R2=src, R4=dst)
 set -u
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 OBJ=build/sp4-s390x/CMakeFiles/aead.dir/src/sp4/s390x.c.o
 SRC=src/sp4/s390x.c
 [ -f "$OBJ" ] || { echo "RESULT: SKIP (no s390x object)"; exit 0; }

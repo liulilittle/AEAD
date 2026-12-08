@@ -6,7 +6,7 @@
 # worthless, and all five of these defects were real at some point in this
 # session.
 set -u
-cd /mnt/f/AEAD || exit 1
+cd "$(cd "$(dirname "$0")/.." && pwd)" || exit 1
 
 BK=.opencode/tmp/icbak
 mkdir -p "$BK"
