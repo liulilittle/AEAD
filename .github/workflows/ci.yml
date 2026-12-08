@@ -55,7 +55,10 @@ jobs:
         run: bash scripts/check-script-interpreter.sh
 
   build-cross:
-    runs-on: ubuntu-latest
+    # MIPS cross compilers were dropped from Ubuntu 26.04 (Debian removed them
+    # in 2025-11); 24.04 still carries gcc/g++-mips64-linux-gnuabi64.  Pin the
+    # runner so every matrix entry has a available toolchain.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -63,13 +66,19 @@ jobs:
         include:
           - arch: riscv64
             cc: riscv64-linux-gnu-gcc
+            cxx: riscv64-linux-gnu-g++
             pkg: gcc-riscv64-linux-gnu
+            cxxpkg: g++-riscv64-linux-gnu
           - arch: mips64
             cc: mips64-linux-gnuabi64-gcc
+            cxx: mips64-linux-gnuabi64-g++
             pkg: gcc-mips64-linux-gnuabi64
+            cxxpkg: g++-mips64-linux-gnuabi64
           - arch: s390x
             cc: s390x-linux-gnu-gcc
+            cxx: s390x-linux-gnu-g++
             pkg: gcc-s390x-linux-gnu
+            cxxpkg: g++-s390x-linux-gnu
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -77,8 +86,9 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ninja-build cmake python3 bash coreutils ${{ matrix.pkg }}
+          sudo apt-get install -y -qq ninja-build cmake python3 bash coreutils ${{ matrix.pkg }} ${{ matrix.cxxpkg }}
           ${{ matrix.cc }} --version
+          ${{ matrix.cxx }} --version
 
       # --build-only compiles the full test-enabled tree (the shared harness
       # included) with AEAD_STRICT_WARNINGS=ON, but does not run ctest: these
