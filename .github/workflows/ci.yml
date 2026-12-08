@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake gcc g++ python3 bash coreutils
+
+      - name: Configure and build (GCC, native, release)
+        run: bash scripts/build-wsl.sh release native --jobs "$(nproc)"
+
+      - name: Run test suite
+        run: ctest --test-dir build/wsl-release-native --output-on-failure --parallel "$(nproc)"
+
+      - name: Check for build warnings
+        run: |
+          cmake --build build/wsl-release-native --parallel "$(nproc)" > build.log 2>&1 || true
+          if grep -Ei 'warning:|error:' build.log; then
+            cat build.log >&2
+            echo "::error::build produced warnings or errors" && exit 1
+          fi
+
+      - name: Run documentation/code gates
+        run: bash scripts/check-doc-gates.sh
+
+      - name: Run script interpreter gate
+        run: bash scripts/check-script-interpreter.sh
