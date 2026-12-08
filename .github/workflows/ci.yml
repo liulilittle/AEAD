@@ -54,6 +54,14 @@ jobs:
       - name: Run script interpreter gate
         run: bash scripts/check-script-interpreter.sh
 
+      # The in-tree suite links aead directly, so it can be green while the
+      # INSTALLED package is unusable (missing aeadConfig.cmake, wrong version,
+      # misnamed export target -- all real past defects).  This gate builds,
+      # installs into a throwaway prefix and builds a separate find_package
+      # consumer against it, using only what the package exports.
+      - name: Install-and-consume gate
+        run: bash scripts/install-consume.sh build/install-consume-ci "$(nproc)"
+
   build-cross:
     # MIPS cross compilers were dropped from Ubuntu 26.04 (Debian removed them
     # in 2025-11); 24.04 still carries gcc/g++-mips64-linux-gnuabi64.  Pin the
