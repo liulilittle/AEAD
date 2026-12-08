@@ -257,10 +257,11 @@ int main(int argc, char **argv)
     printf("\nharness: %d run, %d passed, %d failed, %d skipped, %d filtered out\n",
            run, run - failed - env_skipped, failed, env_skipped, skipped);
 
-    /* All-skipped (environment unsupported) is not a failure: nothing was
-     * verified but nothing was falsified either.  Keep exit 0 when there were
-     * no failed checks, matching how an empty filtered run is handled. */
-    exit_code = (failed == 0) ? 0 : 1;
+    /* Two distinct non-pass outcomes must stay distinguishable from a real
+     * pass: (1) nothing ran at all (bad filter / empty registry) and (2) a
+     * failed check.  An all-skipped run (run>0, every case called AEAD_SKIP)
+     * is not a failure: nothing was verified but nothing was falsified. */
+    exit_code = (run > 0 && failed == 0) ? 0 : 1;
     if (run == env_skipped && run > 0) {
         printf("harness: all %d test(s) skipped (environment unsupported)\n", run);
     }
