@@ -14,6 +14,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # The documentation/code gates resolve the repository root through a
+      # fixed path (/mnt/f/AEAD).  Establish that layout in the runner so the
+      # gates scan the checked-out tree instead of an absent directory.
+      - name: Establish expected repository path
+        run: |
+          sudo mkdir -p /mnt/f
+          sudo ln -sfn "$GITHUB_WORKSPACE" /mnt/f/AEAD
+          test -f /mnt/f/AEAD/CMakeLists.txt
+
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
